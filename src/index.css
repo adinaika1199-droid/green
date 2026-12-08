@@ -130,12 +130,13 @@ img {
 
 .navbar {
   height: 76px;
-  background: rgba(245, 242, 233, 0.94);
-  border-bottom: 1px solid rgba(23, 61, 44, 0.08);
+  background: var(--bg-nav, rgba(245, 242, 233, 0.94));
+  border-bottom: 1px solid var(--border, rgba(23, 61, 44, 0.08));
   position: sticky;
   top: 0;
   z-index: 10000;
   backdrop-filter: blur(14px);
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
 .nav-inner {
@@ -152,10 +153,12 @@ img {
   font-size: 18px;
   letter-spacing: 0.6px;
   white-space: nowrap;
+  color: var(--text-primary, #173d2c);
+  transition: color 0.3s;
 }
 
 .brand b {
-  color: #628b68;
+  color: var(--accent-mid, #628b68);
 }
 
 .brand-mark {
@@ -178,15 +181,15 @@ img {
 .nav-links a {
   font-size: 14px;
   font-weight: 600;
-  color: #53665d;
-  transition: 0.2s;
+  color: var(--text-secondary, #53665d);
+  transition: color 0.2s;
   cursor: pointer;
   pointer-events: auto;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
-  color: var(--green);
+  color: var(--accent-mid, var(--green));
 }
 
 .nav-actions {
@@ -195,6 +198,7 @@ img {
   gap: 9px;
 }
 
+/* ── Language selector — custom pill ── */
 .language {
   border: 0;
   background: transparent;
@@ -206,10 +210,19 @@ img {
 .profile-button {
   width: 40px;
   height: 40px;
-  border: 1px solid #dfe5df;
+  border: 1px solid var(--border, #dfe5df);
   border-radius: 50%;
   display: grid;
   place-items: center;
+  color: var(--text-secondary, #53665d);
+  background: transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.profile-button:hover {
+  background: var(--accent-glow, rgba(23, 61, 44, 0.07));
+  color: var(--accent-mid, #173d2c);
+  border-color: var(--accent-mid, #173d2c);
 }
 
 .menu-button {
@@ -217,4 +230,32 @@ img {
   border: 0;
   background: transparent;
   color: var(--green);
+}
+
+/* ── Dark mode navbar ── */
+[data-theme="dark"] .navbar {
+  background: var(--bg-nav);
+  border-bottom-color: var(--border);
+}
+[data-theme="dark"] .brand {
+  color: var(--text-primary);
+}
+[data-theme="dark"] .brand b {
+  color: var(--accent-bright);
+}
+[data-theme="dark"] .nav-links a {
+  color: var(--text-secondary);
+}
+[data-theme="dark"] .nav-links a:hover,
+[data-theme="dark"] .nav-links a.active {
+  color: var(--accent-bright);
+}
+[data-theme="dark"] .profile-button {
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+[data-theme="dark"] .profile-button:hover {
+  background: var(--accent-glow);
+  color: var(--accent-bright);
+  border-color: var(--accent-mid);
 }

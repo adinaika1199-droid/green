@@ -606,3 +606,471 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   SCAN PAGE — AI Plant Scanner redesign (6-сурот стили)
+═══════════════════════════════════════════════════════════════ */
+
+/* Override page background to dark tech-nature */
+.scan-page {
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 20%, rgba(0,180,70,0.08), transparent),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(0,150,60,0.06), transparent),
+    linear-gradient(180deg, #060e09 0%, #071510 50%, #060e09 100%) !important;
+  min-height: calc(100svh - 76px);
+  padding: 40px 0 80px !important;
+}
+
+/* ── Hero header ── */
+.scan-intro {
+  position: relative;
+  margin: 0 0 36px !important;
+  padding: 28px 32px 32px !important;
+  background: linear-gradient(135deg, rgba(0,40,20,0.7), rgba(0,20,10,0.9));
+  border: 1px solid rgba(0,180,70,0.20) !important;
+  border-radius: 24px !important;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.scan-intro::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -40px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(0,200,80,0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.scan-intro .kicker {
+  color: #00e060 !important;
+  background: rgba(0,200,80,0.10) !important;
+  border: 1px solid rgba(0,200,80,0.25) !important;
+  border-radius: 100px !important;
+  padding: 5px 14px !important;
+  font-size: 11.5px !important;
+}
+
+.scan-intro h1 {
+  font-size: clamp(28px, 4vw, 48px) !important;
+  color: #e8f5e9 !important;
+  margin: 12px 0 8px !important;
+}
+
+.scan-intro p {
+  color: rgba(180,230,200,0.70) !important;
+  font-size: 14.5px !important;
+}
+
+/* AI Robot badge — top right of header */
+.scan-intro .scan-ai-robot {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 56px;
+  opacity: 0.85;
+  pointer-events: none;
+  animation: scan-robot-float 3s ease-in-out infinite;
+}
+
+@keyframes scan-robot-float {
+  0%, 100% { transform: translateY(-50%) translateY(0); }
+  50%       { transform: translateY(-50%) translateY(-8px); }
+}
+
+/* ── Upload card ── */
+.scan-upload-card {
+  background: rgba(6,20,10,0.80) !important;
+  border: 1px solid rgba(0,180,70,0.22) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5) !important;
+}
+
+/* Drop zone */
+.scan-photo-frame {
+  border: 2px dashed rgba(0,180,70,0.35) !important;
+  background: linear-gradient(135deg, rgba(0,30,15,0.8), rgba(0,15,8,0.9)) !important;
+  border-radius: 18px !important;
+  transition: border-color 0.25s, background 0.25s !important;
+}
+
+.scan-photo-frame:hover {
+  border-color: rgba(0,200,80,0.60) !important;
+  background: linear-gradient(135deg, rgba(0,40,20,0.85), rgba(0,20,10,0.95)) !important;
+}
+
+.scan-empty-icon {
+  background: rgba(0,200,80,0.12) !important;
+  color: #00e060 !important;
+}
+
+.scan-empty h2 {
+  color: #e8f5e9 !important;
+}
+.scan-empty p {
+  color: rgba(180,230,200,0.60) !important;
+}
+
+/* Primary button — green */
+.scan-upload-card .button.primary {
+  background: linear-gradient(135deg, #009940, #00c851) !important;
+  border: 0 !important;
+  box-shadow: 0 4px 18px rgba(0,200,81,0.35) !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+}
+.scan-upload-card .button.primary:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+/* Secondary button */
+.scan-upload-card .button.scan-secondary,
+.scan-secondary {
+  background: rgba(0,180,70,0.10) !important;
+  border: 1px solid rgba(0,180,70,0.28) !important;
+  color: rgba(100,230,140,0.90) !important;
+  border-radius: 12px !important;
+}
+.scan-upload-card .button.scan-secondary:hover,
+.scan-secondary:hover {
+  background: rgba(0,180,70,0.20) !important;
+  border-color: rgba(0,200,80,0.50) !important;
+}
+
+/* Identify button */
+.scan-identify {
+  background: linear-gradient(135deg, #009940, #00c851) !important;
+  border: 0 !important;
+  box-shadow: 0 4px 20px rgba(0,200,81,0.40) !important;
+  border-radius: 14px !important;
+  font-size: 15px !important;
+  color: #fff !important;
+  width: 100% !important;
+}
+.scan-identify:hover:not(:disabled) {
+  opacity: 0.88 !important;
+  transform: translateY(-1px) !important;
+}
+.scan-identify:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+/* File note */
+.scan-file-note {
+  color: rgba(180,230,200,0.50) !important;
+}
+
+/* Remove image button */
+.scan-remove-image {
+  color: rgba(255,120,120,0.75) !important;
+  border-color: rgba(255,80,80,0.20) !important;
+}
+
+/* ── Results column ── */
+.scan-output-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Empty result */
+.scan-empty-result {
+  background: rgba(6,20,10,0.75) !important;
+  border: 1px solid rgba(0,180,70,0.15) !important;
+  border-radius: 20px !important;
+  color: rgba(180,230,200,0.65) !important;
+  padding: 48px 24px !important;
+}
+
+.scan-empty-result span {
+  background: rgba(0,200,80,0.12) !important;
+  color: #00e060 !important;
+}
+
+.scan-empty-result h2 {
+  color: #e8f5e9 !important;
+}
+
+/* Waiting / analyzing */
+.scan-waiting {
+  background: linear-gradient(135deg, rgba(0,40,20,0.80), rgba(0,20,10,0.90)) !important;
+}
+
+.scan-spinner {
+  color: #00e060 !important;
+}
+
+/* Error banner */
+.scan-error {
+  background: rgba(200,30,30,0.12) !important;
+  border: 1px solid rgba(239,68,68,0.30) !important;
+  color: #fca5a5 !important;
+  border-radius: 14px !important;
+}
+
+/* ── Plant card ── */
+.scan-plant-card {
+  background: rgba(6,20,10,0.85) !important;
+  border: 1px solid rgba(0,180,70,0.22) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45) !important;
+}
+
+.scan-result-leaf {
+  background: rgba(0,200,80,0.15) !important;
+  color: #00e060 !important;
+}
+
+.scan-plant-title h2,
+.scan-result-label {
+  color: #e8f5e9 !important;
+}
+
+.scan-confidence {
+  background: rgba(0,200,80,0.12) !important;
+  color: #00e060 !important;
+  border: 1px solid rgba(0,200,80,0.25) !important;
+}
+
+.scan-plant-names {
+  background: rgba(0,30,15,0.60) !important;
+  border: 1px solid rgba(0,180,70,0.15) !important;
+  border-radius: 14px !important;
+  color: rgba(200,240,210,0.80) !important;
+}
+
+.scan-source-badge {
+  background: rgba(0,200,80,0.12) !important;
+  color: #00e060 !important;
+}
+
+/* Result action buttons */
+.scan-result-actions .button.primary {
+  background: linear-gradient(135deg, #009940, #00c851) !important;
+  border: 0 !important;
+  box-shadow: 0 4px 16px rgba(0,200,81,0.35) !important;
+}
+
+/* ── Info sections ── */
+.scan-advisor-section {
+  background: rgba(6,20,10,0.75) !important;
+  border: 1px solid rgba(0,180,70,0.15) !important;
+  border-radius: 18px !important;
+}
+
+.scan-advisor-section h2 {
+  color: #e8f5e9 !important;
+  border-bottom-color: rgba(0,180,70,0.15) !important;
+}
+
+.scan-advisor-card {
+  background: rgba(0,30,15,0.65) !important;
+  border: 1px solid rgba(0,180,70,0.12) !important;
+  border-radius: 14px !important;
+}
+
+.scan-advisor-card h3 {
+  color: rgba(100,230,140,0.90) !important;
+}
+
+.scan-advisor-card p,
+.scan-advisor-card li {
+  color: rgba(180,230,200,0.75) !important;
+}
+
+/* ── Care cards ── */
+.scan-care-section {
+  background: rgba(6,20,10,0.75) !important;
+  border: 1px solid rgba(0,180,70,0.15) !important;
+  border-radius: 18px !important;
+}
+
+.scan-care-section h2 {
+  color: #e8f5e9 !important;
+}
+
+.scan-care-card {
+  background: rgba(0,30,15,0.65) !important;
+  border: 1px solid rgba(0,180,70,0.12) !important;
+  border-radius: 14px !important;
+}
+
+.scan-care-card h3 {
+  color: rgba(100,230,140,0.85) !important;
+}
+
+.scan-care-card p {
+  color: rgba(180,230,200,0.75) !important;
+}
+
+.scan-care-icon {
+  font-size: 22px;
+}
+
+/* ── Chat section ── */
+.scan-chat-card {
+  background: rgba(6,20,10,0.80) !important;
+  border: 1px solid rgba(0,180,70,0.20) !important;
+  border-radius: 20px !important;
+}
+
+.scan-chat-card h2 {
+  color: #e8f5e9 !important;
+}
+
+.scan-chat-message.user {
+  background: rgba(0,200,80,0.12) !important;
+  color: rgba(200,240,210,0.90) !important;
+}
+
+.scan-chat-message.assistant {
+  background: rgba(0,30,15,0.70) !important;
+  color: rgba(180,230,200,0.85) !important;
+}
+
+.scan-chat-form input {
+  background: rgba(0,25,12,0.70) !important;
+  border-color: rgba(0,180,70,0.25) !important;
+  color: #e8f5e9 !important;
+}
+
+.scan-chat-form input::placeholder {
+  color: rgba(180,230,200,0.40) !important;
+}
+
+.scan-chat-form input:focus {
+  border-color: rgba(0,200,80,0.55) !important;
+  box-shadow: 0 0 0 3px rgba(0,200,80,0.12) !important;
+}
+
+.scan-chat-form .button.primary {
+  background: linear-gradient(135deg, #009940, #00c851) !important;
+  border: 0 !important;
+}
+
+/* Progress dots */
+.scan-progress span {
+  background: rgba(0,200,80,0.40) !important;
+}
+
+/* Uncertain state */
+.scan-uncertain {
+  background: rgba(6,20,10,0.75) !important;
+  border: 1px solid rgba(0,180,70,0.15) !important;
+  border-radius: 18px !important;
+  color: rgba(180,230,200,0.75) !important;
+}
+
+.scan-uncertain h2 { color: #e8f5e9 !important; }
+
+/* Saved note */
+.scan-saved-note {
+  background: rgba(0,200,80,0.12) !important;
+  border: 1px solid rgba(0,200,80,0.25) !important;
+  color: #00e060 !important;
+  border-radius: 12px !important;
+}
+
+/* Camera modal */
+.scan-camera-backdrop {
+  background: rgba(0,0,0,0.75) !important;
+}
+
+.scan-camera-dialog {
+  background: rgba(6,20,10,0.95) !important;
+  border: 1px solid rgba(0,180,70,0.25) !important;
+  border-radius: 24px !important;
+}
+
+.scan-camera-dialog header {
+  border-bottom-color: rgba(0,180,70,0.15) !important;
+}
+
+.scan-camera-dialog header h2 {
+  color: #e8f5e9 !important;
+}
+
+/* AI Scan — balanced light and dark themes */
+.scan-page {
+  background: radial-gradient(ellipse at 12% 0%, rgba(16,185,129,.09), transparent 34rem), #f7faf8 !important;
+  padding: 48px 0 80px !important;
+}
+.scan-intro { max-width: 900px; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+.scan-intro::before, .scan-intro .scan-ai-robot { display: none !important; }
+.scan-intro h1 { color: #0f172a !important; }
+.scan-intro p { color: #475569 !important; }
+.recognition-workspace { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; gap: 24px !important; align-items: stretch; }
+.recognition-workspace { grid-template-columns: repeat(12,minmax(0,1fr)) !important; gap: 32px !important; align-items: start; }
+.scan-upload-column, .scan-result-column { grid-column: span 6 / span 6; min-width: 0; }
+.scan-upload-card, .scan-output-column > .scan-empty-result, .scan-output-column > .scan-waiting,
+.scan-output-column > .scan-uncertain, .scan-output-column > .scan-plant-card {
+  background: #fff !important; border: 1px solid #dce8e1 !important; border-radius: 24px !important;
+  box-shadow: 0 14px 38px rgba(15,23,42,.06) !important; padding: 28px !important;
+}
+.scan-upload-card { position: static; }
+.scan-upload-card { padding: 24px !important; }
+.scan-result-column > .scan-empty-result, .scan-result-column > .scan-waiting, .scan-result-column > .scan-uncertain,
+.scan-result-column > .scan-plant-card { min-height: 420px; }
+.scan-photo-frame { min-height: 300px; height: 330px; background: #f5faf7 !important; border: 2px dashed #a8c9b6 !important; border-radius: 20px !important; }
+.scan-empty h2 { color: #0f172a !important; font-size: 17px; }
+.scan-empty-icon { width: 64px; height: 64px; border-radius: 20px; }
+.scan-format-badge { display: inline-flex; margin-top: 8px; padding: 7px 12px; border-radius: 999px; background: #eaf6ee; color: #47705a; font-size: 12px; font-weight: 650; }
+.scan-upload-actions { gap: 12px; margin-top: 18px; }
+.scan-upload-actions .button { min-height: 50px; font-size: 14px; }
+.scan-upload-card .button.primary, .scan-identify, .scan-result-actions .button.primary, .scan-chat-form .button.primary {
+  background: #059669 !important; color: #fff !important; box-shadow: 0 8px 18px rgba(5,150,105,.18) !important; border-radius: 14px !important;
+}
+.scan-upload-card .button.primary:hover, .scan-identify:hover:not(:disabled) { background: #047857 !important; }
+.scan-upload-card .button.scan-secondary, .scan-secondary { background: #f8fbf9 !important; color: #334155 !important; border: 1px solid #dce8e1 !important; }
+.scan-identify { min-height: 54px; margin-top: 16px; font-size: 15px !important; }
+.scan-identify:disabled { background: #a7cbb8 !important; color: #fff !important; opacity: 1 !important; box-shadow: none !important; }
+.scan-upload-card button, .scan-output-column button { white-space: nowrap; }
+.scan-photo-frame { position: relative; }
+.scan-preview-remove { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(15,23,42,.76); color: white; cursor: pointer; backdrop-filter: blur(8px); }
+.scan-preview-remove:hover { background: #be123c; }
+.scan-loading-leaf { display: grid !important; place-items: center; color: #059669; animation: scan-breathe 2.3s ease-in-out infinite; }
+@keyframes scan-breathe { 0%,100% { transform: translateY(0) rotate(-9deg) scale(1); filter: drop-shadow(0 0 0 rgba(16,185,129,0)); } 50% { transform: translateY(-8px) rotate(9deg) scale(1.08); filter: drop-shadow(0 7px 12px rgba(16,185,129,.25)); } }
+.scan-file-note { color: #64748b !important; overflow-wrap: anywhere; }
+.scan-output-column { gap: 18px; }
+.scan-output-column > .scan-empty-result, .scan-output-column > .scan-waiting, .scan-output-column > .scan-uncertain { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.scan-empty-result > span { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 24px; animation: scan-leaf-float 3s ease-in-out infinite; }
+@keyframes scan-leaf-float { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-7px) rotate(5deg); } }
+.scan-empty-result h2, .scan-plant-title h2, .scan-advisor-section h2, .scan-care-section h2, .scan-chat-card h2 { color: #0f172a !important; }
+.scan-empty-result p, .scan-empty p { color: #64748b !important; }
+.scan-plant-card, .scan-advisor-section, .scan-chat-card { background: #fff !important; border-color: #dce8e1 !important; color: #334155 !important; }
+.scan-advisor-section h3, .scan-care-section h3, .scan-traits h3 { color: #0f172a !important; }
+.scan-advisor-card, .scan-care-card, .scan-plant-names, .scan-chat-messages { background: #f5faf7 !important; border-color: #dce8e1 !important; color: #334155 !important; }
+.scan-advisor-card p, .scan-care-card p, .scan-plant-names span, .scan-kind, .scan-traits li, .scan-chat-message { color: #475569 !important; }
+.scan-file-note { margin: 10px 0 0; text-align: center; }
+[data-theme="dark"] .scan-page { background: radial-gradient(ellipse at 12% 0%, rgba(16,185,129,.10), transparent 34rem), #0b1210 !important; }
+[data-theme="dark"] .scan-intro h1, [data-theme="dark"] .scan-empty-result h2,
+[data-theme="dark"] .scan-plant-title h2, [data-theme="dark"] .scan-advisor-section h2,
+[data-theme="dark"] .scan-care-section h2, [data-theme="dark"] .scan-chat-card h2,
+[data-theme="dark"] .scan-advisor-section h3, [data-theme="dark"] .scan-care-section h3,
+[data-theme="dark"] .scan-traits h3, [data-theme="dark"] .scan-empty h2 { color: #fff !important; }
+[data-theme="dark"] .scan-intro p, [data-theme="dark"] .scan-advisor-card p,
+[data-theme="dark"] .scan-care-card p, [data-theme="dark"] .scan-plant-names span,
+[data-theme="dark"] .scan-kind, [data-theme="dark"] .scan-traits li,
+[data-theme="dark"] .scan-chat-message { color: #e2e8f0 !important; }
+[data-theme="dark"] .scan-file-note, [data-theme="dark"] .scan-empty-result p,
+[data-theme="dark"] .scan-empty p { color: #94a3b8 !important; }
+[data-theme="dark"] .scan-upload-card, [data-theme="dark"] .scan-output-column > .scan-empty-result,
+[data-theme="dark"] .scan-output-column > .scan-waiting, [data-theme="dark"] .scan-output-column > .scan-uncertain,
+[data-theme="dark"] .scan-output-column > .scan-plant-card, [data-theme="dark"] .scan-plant-card,
+[data-theme="dark"] .scan-advisor-section, [data-theme="dark"] .scan-chat-card {
+  background: #131e1a !important; border-color: rgba(16,185,129,.2) !important; color: #e2e8f0 !important;
+}
+[data-theme="dark"] .scan-photo-frame, [data-theme="dark"] .scan-advisor-card,
+[data-theme="dark"] .scan-care-card, [data-theme="dark"] .scan-plant-names,
+[data-theme="dark"] .scan-chat-messages { background: #0f1915 !important; border-color: rgba(16,185,129,.2) !important; }
+[data-theme="dark"] .scan-format-badge { background: rgba(16,185,129,.12); color: #a7f3d0; }
+[data-theme="dark"] .scan-upload-card .button.scan-secondary, [data-theme="dark"] .scan-secondary { background: #17251f !important; color: #e2e8f0 !important; border-color: rgba(16,185,129,.24) !important; }
+[data-theme="dark"] .scan-chat-form input { background: #0f1915 !important; color: #f8fafc !important; border-color: rgba(16,185,129,.24) !important; }
+[data-theme="dark"] .scan-identify:disabled { background: #285d48 !important; color: #d1fae5 !important; }
+[data-theme="dark"] .scan-loading-leaf { color: #34d399; }
+@media (max-width: 900px) { .recognition-workspace { grid-template-columns: 1fr !important; } .scan-upload-column, .scan-result-column { grid-column: 1 / -1; } .scan-upload-card { position: static; } }
+@media (max-width: 560px) { .scan-upload-card, .scan-output-column > .scan-empty-result, .scan-output-column > .scan-waiting, .scan-output-column > .scan-uncertain, .scan-output-column > .scan-plant-card { padding: 20px !important; } .scan-photo-frame { height: 270px; min-height: 250px; } .scan-upload-actions { grid-template-columns: 1fr; } }
+

@@ -106,6 +106,10 @@ export default function PlantCatalog() {
   const categories = [['all',t.all],['indoor',t.indoor],['flower',t.flower],['succulent',t.succulent],['garden',t.garden],['popular',t.popular]]
 
   return <main className="page-section catalog-page">
+
+    {/* ══════════════════════════════════════════════
+        FULL-SCREEN HERO — Strong Wild Free style
+    ══════════════════════════════════════════════ */}
     <div className="container">
       <header className="catalog-hero"><div><span className="kicker">GREEN WORLD</span><h1>{language === 'ky' ? 'Өсүмдүктөр каталогу' : language === 'ru' ? 'Каталог растений' : 'Plant Catalog'}</h1><p>{language === 'ky' ? 'Өсүмдүктү табыңыз, кам көрүү жолун үйрөнүңүз жана бакчаңызга кошуңуз.' : language === 'ru' ? 'Найдите растение, узнайте правила ухода и добавьте его в сад.' : 'Find plants, learn care tips and add them to your garden.'}</p></div><div className="catalog-stat"><strong>{plants.length}</strong><span>{t.results}</span></div></header>
 

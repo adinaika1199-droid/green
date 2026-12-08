@@ -37,24 +37,24 @@ function AppRoutes() {
     <ScrollToTop />
     {!isAdminRoute && <Navbar />}
     <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/plants" element={<PlantCatalog />} />
-          <Route path="/catalog" element={<PlantCatalog />} />
-          <Route path="/plants/:id" element={<PlantDetail />} />
-          <Route path="/scan" element={<Scan />} />
-          <Route path="/ai-scan" element={<Scan />} />
-          <Route path="/garden" element={<MyGarden />} />
-          <Route path="/my-garden" element={<MyGarden />} />
-          <Route path="/calendar" element={<CalendarPage />} />
-          <Route path="/health" element={<Health />} />
-          <Route path="/community" element={<Community />} />
-          <Route path="/map" element={<MapPage />} />
-          <Route path="/eco-map" element={<MapPage />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/tree" element={<Tree />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/gallery" element={<Gallery />} />
+      <Route path="/" element={<Home />} />
+      <Route path="/plants" element={<PlantCatalog />} />
+      <Route path="/catalog" element={<PlantCatalog />} />
+      <Route path="/plants/:id" element={<PlantDetail />} />
+      <Route path="/scan" element={<Scan />} />
+      <Route path="/ai-scan" element={<Scan />} />
+      <Route path="/garden" element={<MyGarden />} />
+      <Route path="/my-garden" element={<MyGarden />} />
+      <Route path="/calendar" element={<CalendarPage />} />
+      <Route path="/health" element={<Health />} />
+      <Route path="/community" element={<Community />} />
+      <Route path="/map" element={<MapPage />} />
+      <Route path="/eco-map" element={<MapPage />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/tree" element={<Tree />} />
+      <Route path="/admin" element={<Admin />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/gallery" element={<Gallery />} />
     </Routes>
     {!isAdminRoute && <Footer />}
   </>

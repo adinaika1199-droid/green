@@ -202,52 +202,110 @@ export default function Profile() {
   return (
     <main className="page-section profile-page">
       <div className="container profile-layout">
+        {/* ── Left decorative panel ── */}
         <aside className="profile-card">
-          <div className="profile-avatar"><UserRound size={30} /></div>
-          <h2>{t('profile.title')}</h2>
-          <p className="profile-email"><Mail size={15} /> {auth?.currentUser?.email || t('profile.notLogged')}</p>
-          <div className="profile-stats">
-            <div><Sprout size={18} /><strong>0</strong><span>{t('profile.plants')}</span></div>
-            <div><Heart size={18} /><strong>0</strong><span>{t('profile.favorites')}</span></div>
-            <div><Leaf size={18} /><strong>0</strong><span>{t('profile.trees')}</span></div>
+          <div className="profile-card-inner">
+            {/* Brand */}
+            <div className="profile-brand">
+              <span className="profile-brand-mark"><Leaf size={20} /></span>
+              <span>GREENGRAM</span>
+            </div>
+
+            {/* Hero text */}
+            <div className="profile-hero-text">
+              <h2>
+                {lang === 'ru' ? 'Зелёный мир — залог будущего' :
+                 lang === 'en' ? 'Green world — for the future' :
+                 'Жашыл дүйнө — келечек кепили'}
+              </h2>
+              <p>
+                {lang === 'ru' ? 'Определяйте растения, ухаживайте за садом и делитесь опытом с сообществом.' :
+                 lang === 'en' ? 'Identify plants, care for your garden and share with the community.' :
+                 'Өсүмдүктөрдү таанып, бакчаңды жакшырт жана коомчулук менен бөлүш.'}
+              </p>
+              <div className="profile-features">
+                {(lang === 'ru'
+                  ? ['AI распознавание растений', 'Персональный сад', 'Сообщество садоводов']
+                  : lang === 'en'
+                  ? ['AI plant identification', 'Personal garden', 'Gardening community']
+                  : ['AI өсүмдүк таануу', 'Жеке бакча', 'Өсүмдүкчүлөр коомчулугу']
+                ).map((f) => (
+                  <div className="profile-feature" key={f}>
+                    <span className="profile-feature-dot" />
+                    {f}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Stats */}
+            <div className="profile-stats">
+              <div><Sprout size={18} /><strong>12K+</strong><span>{t('stats.plants')}</span></div>
+              <div><Heart size={18} /><strong>2.4K</strong><span>{t('stats.users')}</span></div>
+              <div><Leaf size={18} /><strong>26</strong><span>{t('stats.trees')}</span></div>
+            </div>
           </div>
         </aside>
 
+        {/* ── Right auth panel ── */}
         <section className="auth-card">
-          <div className="auth-tabs">
-            <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
-              {t('profile.login')}
-            </button>
-            <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>
-              {t('profile.signup')}
-            </button>
-          </div>
+          <div className="auth-card-inner">
+            <div className="auth-card-header">
+              <h1>
+                {mode === 'login'
+                  ? (lang === 'ru' ? 'Добро пожаловать' : lang === 'en' ? 'Welcome back' : 'Кош келиңиз')
+                  : (lang === 'ru' ? 'Создать аккаунт' : lang === 'en' ? 'Create account' : 'Аккаунт түзүү')}
+              </h1>
+              <p>
+                {mode === 'login'
+                  ? (lang === 'ru' ? 'Войдите в свой аккаунт' : lang === 'en' ? 'Sign in to continue' : 'Улантуу үчүн кириңиз')
+                  : (lang === 'ru' ? 'Присоединяйтесь к сообществу' : lang === 'en' ? 'Join the community' : 'Коомчулукка кошулуңуз')}
+              </p>
+            </div>
 
-          <form onSubmit={submit}>
-            <label>
-              {t('profile.email')}
-              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-            </label>
-            <label>
-              {t('profile.password')}
-              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} required />
-            </label>
-            {mode === 'login' && (
-              <button type="button" className="forgot-password-button" onClick={() => setResetOpen(true)}>
-                {t('profile.forgotPassword')}
+            <div className="auth-tabs">
+              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
+                {t('profile.login')}
+              </button>
+              <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>
+                {t('profile.signup')}
+              </button>
+            </div>
+
+            <form onSubmit={submit}>
+              <label>
+                {t('profile.email')}
+                <div className="auth-input-wrap">
+                  <Mail size={17} />
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" required />
+                </div>
+              </label>
+              <label>
+                {t('profile.password')}
+                <div className="auth-input-wrap">
+                  <KeyRound size={17} />
+                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" minLength={6} required />
+                </div>
+              </label>
+              {mode === 'login' && (
+                <button type="button" className="forgot-password-button" onClick={() => setResetOpen(true)}>
+                  {lang === 'ru' ? 'Забыли пароль?' : lang === 'en' ? 'Forgot password?' : 'Сыр сөздү унуттуңузбу?'}
+                </button>
+              )}
+              {message && <p className="form-message">{message}</p>}
+              <button type="submit" className="button primary full">
+                {mode === 'login'
+                  ? (lang === 'ru' ? 'Войти' : lang === 'en' ? 'Sign in' : 'Кирүү')
+                  : (lang === 'ru' ? 'Зарегистрироваться' : lang === 'en' ? 'Create account' : 'Катталуу')}
+              </button>
+            </form>
+
+            {auth?.currentUser && (
+              <button type="button" className="text-button" onClick={() => signOut(auth)}>
+                <LogOut size={17} /> {t('profile.logout')}
               </button>
             )}
-            {message && <p className="form-message">{message}</p>}
-            <button type="submit" className="button primary full">
-              {mode === 'login' ? t('profile.login') : t('profile.signup')}
-            </button>
-          </form>
-
-          {auth?.currentUser && (
-            <button type="button" className="button text-button" onClick={() => signOut(auth)}>
-              <LogOut size={17} /> {t('profile.logout')}
-            </button>
-          )}
+          </div>
         </section>
       </div>
       {resetOpen && <ForgotPasswordModal initialEmail={email} lang={lang} onClose={closeReset} />}

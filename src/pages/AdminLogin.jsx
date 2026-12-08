@@ -1,67 +1,169 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { Leaf, LockKeyhole, Mail } from 'lucide-react'
+import { Leaf, LockKeyhole, Mail, Shield, Sprout, Users, BarChart2 } from 'lucide-react'
 import { auth, isFirebaseConfigured } from '../services/firebase'
 
 const messages = {
-  'auth/invalid-credential': 'Неверный email или пароль.',
-  'auth/user-not-found': 'Пользователь с таким email не найден.',
-  'auth/wrong-password': 'Неверный пароль.',
-  'auth/invalid-email': 'Проверьте формат email.',
-  'auth/too-many-requests': 'Слишком много попыток. Попробуйте позже.',
-  'auth/network-request-failed': 'Не удалось подключиться. Проверьте интернет.',
+  'auth/invalid-credential':     'Неверный email или пароль.',
+  'auth/user-not-found':         'Пользователь с таким email не найден.',
+  'auth/wrong-password':         'Неверный пароль.',
+  'auth/invalid-email':          'Проверьте формат email.',
+  'auth/too-many-requests':      'Слишком много попыток. Попробуйте позже.',
+  'auth/network-request-failed': 'Нет подключения к интернету.',
 }
 const ADMIN_EMAIL = 'admin@adina.com'
 
+const STATS = [
+  { icon: Sprout,   value: '12K+', label: 'Растений'      },
+  { icon: Users,    value: '2.4K', label: 'Пользователей' },
+  { icon: BarChart2,value: '86%',  label: 'AI точность'   },
+]
+
 export default function AdminLogin() {
-  const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const navigate  = useNavigate()
+  const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [error,    setError]    = useState('')
+  const [loading,  setLoading]  = useState(false)
 
   if (auth?.currentUser?.email === ADMIN_EMAIL) return <Navigate to="/admin" replace />
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
+  const handleSubmit = async (e) => {
+    e.preventDefault()
     setError('')
     if (!isFirebaseConfigured || !auth) {
       setError('Firebase не настроен. Проверьте переменные VITE_FIREBASE_* в .env.')
       return
     }
-
     setLoading(true)
     try {
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), password)
-      if (credential.user.email !== ADMIN_EMAIL) {
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password)
+      if (cred.user.email !== ADMIN_EMAIL) {
         await signOut(auth)
-        setError('У этой учетной записи нет доступа к админ-панели.')
+        setError('У этой учётной записи нет доступа к панели администратора.')
         return
       }
       navigate('/admin', { replace: true })
-    } catch (loginError) {
-      setError(messages[loginError.code] || 'Не удалось войти. Проверьте данные и попробуйте снова.')
+    } catch (err) {
+      setError(messages[err.code] || 'Не удалось войти. Проверьте данные.')
     } finally {
       setLoading(false)
     }
   }
 
-  return <main className="admin-login-page">
-    <section className="admin-login-card" aria-labelledby="admin-login-title">
-      <div className="admin-login-brand"><span><Leaf size={25} /></span><span>GREEN <b>WORLD</b></span></div>
-      <p className="admin-login-eyebrow">Закрытый доступ</p>
-      <h1 id="admin-login-title">Вход в админ-панель</h1>
-      <p className="admin-login-description">Войдите с учетной записью администратора.</p>
-      <form onSubmit={handleSubmit} className="admin-login-form">
-        <label htmlFor="admin-email">Email</label>
-        <div className="admin-login-input"><Mail size={18} aria-hidden="true" /><input id="admin-email" type="email" autoComplete="username" placeholder="name@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
-        <label htmlFor="admin-password">Пароль</label>
-        <div className="admin-login-input"><LockKeyhole size={18} aria-hidden="true" /><input id="admin-password" type="password" autoComplete="current-password" placeholder="Введите пароль" value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
-        {error && <p className="admin-login-error" role="alert">{error}</p>}
-        <button className="button primary admin-login-submit" type="submit" disabled={loading}>{loading ? 'Входим…' : 'Войти'}</button>
-      </form>
-      <a className="admin-login-back" href="/">Вернуться на сайт</a>
-    </section>
-  </main>
+  return (
+    <main className="adl-page">
+
+      {/* ── Left decorative panel ── */}
+      <div className="adl-left">
+        {/* Background image overlay */}
+        <div className="adl-bg-img" aria-hidden="true" />
+        <div className="adl-bg-overlay" aria-hidden="true" />
+
+        <div className="adl-left-inner">
+          {/* Brand */}
+          <div className="adl-brand">
+            <span className="adl-brand-mark"><Leaf size={22} /></span>
+            <span className="adl-brand-name">GREEN <b>GRAM</b></span>
+          </div>
+
+          {/* Hero text */}
+          <div className="adl-hero">
+            <span className="adl-eyebrow">
+              <Shield size={13} /> Панель администратора
+            </span>
+            <h1 className="adl-title">
+              Управляйте<br />зелёным миром
+            </h1>
+            <p className="adl-subtitle">
+              Добавляйте растения, управляйте событиями и
+              следите за активностью пользователей платформы.
+            </p>
+          </div>
+
+          {/* Stats row */}
+          <div className="adl-stats">
+            {STATS.map(({ icon: Icon, value, label }) => (
+              <div className="adl-stat" key={label}>
+                <span className="adl-stat-icon"><Icon size={16} /></span>
+                <strong>{value}</strong>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Right form panel ── */}
+      <div className="adl-right">
+        <section className="adl-card" aria-labelledby="adl-title">
+
+          {/* Top badge */}
+          <div className="adl-secure-badge">
+            <Shield size={14} />
+            Защищённый вход
+          </div>
+
+          <h2 id="adl-title">Вход в панель</h2>
+          <p className="adl-desc">Войдите с учётной записью администратора</p>
+
+          <form className="adl-form" onSubmit={handleSubmit} noValidate>
+            {/* Email */}
+            <div className="adl-field">
+              <label htmlFor="adl-email">Email</label>
+              <div className="adl-input-wrap">
+                <Mail size={17} />
+                <input
+                  id="adl-email"
+                  type="email"
+                  autoComplete="username"
+                  placeholder="admin@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="adl-field">
+              <label htmlFor="adl-password">Пароль</label>
+              <div className="adl-input-wrap">
+                <LockKeyhole size={17} />
+                <input
+                  id="adl-password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="••••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div className="adl-error" role="alert">{error}</div>
+            )}
+
+            <button
+              type="submit"
+              className="adl-submit"
+              disabled={loading}
+            >
+              {loading
+                ? <><span className="adl-spinner" />Входим…</>
+                : <><Shield size={16} />Войти в панель</>
+              }
+            </button>
+          </form>
+
+          <a className="adl-back" href="/">
+            ← Вернуться на сайт
+          </a>
+        </section>
+      </div>
+    </main>
+  )
 }

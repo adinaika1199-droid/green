@@ -1,8 +1,60 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Leaf, Menu, X, UserRound, Sun, Moon } from 'lucide-react'
+import { Leaf, Menu, X, UserRound, Sun, Moon, ChevronDown } from 'lucide-react'
 import { useApp } from '../context/useApp'
+
+const LANGS = [
+  { code: 'ky', flag: '🇰🇬', label: 'KY' },
+  { code: 'ru', flag: '🇷🇺', label: 'RU' },
+  { code: 'en', flag: '🇬🇧', label: 'EN' },
+]
+
+function LangDropdown({ current, onChange }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const active = LANGS.find((l) => l.code === current) || LANGS[0]
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [])
+
+  return (
+    <div className="lang-dropdown" ref={ref}>
+      <button
+        type="button"
+        className="lang-trigger"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span className="lang-flag">{active.flag}</span>
+        <span className="lang-label">{active.label}</span>
+        <ChevronDown size={13} className={`lang-chevron${open ? ' open' : ''}`} />
+      </button>
+
+      {open && (
+        <ul className="lang-menu" role="listbox">
+          {LANGS.map((lang) => (
+            <li
+              key={lang.code}
+              role="option"
+              aria-selected={lang.code === current}
+              className={lang.code === current ? 'active' : ''}
+              onClick={() => { onChange(lang.code); setOpen(false) }}
+            >
+              <span className="lang-flag">{lang.flag}</span>
+              <span className="lang-label">{lang.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -56,17 +108,8 @@ export default function Navbar() {
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          {/* Language selector */}
-          <select
-            className="language"
-            value={i18n.resolvedLanguage}
-            onChange={(e) => setLanguage(e.target.value)}
-            aria-label={t('common.language')}
-          >
-            <option value="ky">🇰🇬 KY</option>
-            <option value="ru">🇷🇺 RU</option>
-            <option value="en">🇬🇧 EN</option>
-          </select>
+          {/* Custom language dropdown */}
+          <LangDropdown current={i18n.resolvedLanguage} onChange={setLanguage} />
 
           <Link className="profile-button" to="/profile" aria-label={t('common.profile')}>
             <UserRound size={20} />

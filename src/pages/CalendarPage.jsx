@@ -54,6 +54,20 @@ export default function CalendarPage() {
   const [newTask, setNewTask] = useState({ name: '', date: today, note: '' })
   const [selectedDate, setSelectedDate] = useState(today) // басылган күн
 
+  useEffect(() => {
+    if (!addModalOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setAddModalOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [addModalOpen])
+
   // Бакчадан өзгөрүүлөрдү угуу
   useEffect(() => {
     const refresh = () => {
@@ -151,6 +165,9 @@ export default function CalendarPage() {
     const next = [...customTasks, task]
     setCustomTasks(next)
     localStorage.setItem(TASKS_KEY, JSON.stringify(next))
+    setSelectedDate(task.date)
+    setViewDate(fromIso(task.date))
+    setTaskFilter('all')
     setNewTask({ name: '', date: today, note: '' })
     setAddModalOpen(false)
     setToast(lang === 'ru' ? 'Задача добавлена' : lang === 'en' ? 'Task added' : 'Тапшырма кошулду')
@@ -342,14 +359,11 @@ export default function CalendarPage() {
 
         {/* Тапшырма кошуу модалы */}
         {addModalOpen && (
-          <div className="community-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setAddModalOpen(false) }}>
-            <form className="community-modal" onSubmit={addCustomTask}>
-              <header>
-                <div>
-                  <span className="kicker">{copy.addTask}</span>
-                  <h2>{copy.addTask}</h2>
-                </div>
-                <button type="button" onClick={() => setAddModalOpen(false)} aria-label="Жабуу"><X size={18} /></button>
+          <div className="calendar-task-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setAddModalOpen(false) }}>
+            <form className="calendar-task-modal" onSubmit={addCustomTask} role="dialog" aria-modal="true" aria-labelledby="calendar-task-modal-title">
+              <header className="calendar-task-modal-head">
+                <h2 id="calendar-task-modal-title">{copy.addTask}</h2>
+                <button type="button" className="calendar-task-modal-close" onClick={() => setAddModalOpen(false)} aria-label={copy.cancel}><X size={18} /></button>
               </header>
 
               <label>
@@ -374,7 +388,7 @@ export default function CalendarPage() {
               <label>
                 {lang === 'ru' ? 'Заметка (необязательно)' : lang === 'en' ? 'Note (optional)' : 'Эскертме (каалоо боюнча)'}
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={newTask.note}
                   onChange={(e) => setNewTask((p) => ({ ...p, note: e.target.value }))}
                   placeholder={lang === 'ru' ? 'Дополнительная информация…' : lang === 'en' ? 'Additional info…' : 'Кошумча маалымат…'}

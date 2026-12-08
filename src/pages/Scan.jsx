@@ -34,7 +34,7 @@ function loadSaved() {
 function LoadingState({ text }) {
   return (
     <div className="scan-empty-result scan-waiting" role="status" aria-live="polite">
-      <LoaderCircle className="scan-spinner" size={42} aria-hidden="true" />
+      <span className="scan-loading-leaf" aria-hidden="true"><Leaf size={34} /></span>
       <h2>{text.analyzing}</h2>
       <p>{text.analyzingHint}</p>
       <div className="scan-progress" aria-hidden="true">
@@ -297,8 +297,6 @@ function ChatSection({ visibleChat, asking, question, onQuestionChange, onSubmit
 }
 
 // ─── Main page component ──────────────────────────────────────────────────────
-const cameraFileName = () => `camera-${Date.now()}.jpg`
-
 export default function Scan() {
   const galleryRef = useRef(null)
   const videoRef   = useRef(null)
@@ -376,7 +374,7 @@ export default function Scan() {
     console.log('Size       :', Math.round(dataUrl.length / 1024), 'KB')
     console.groupEnd()
 
-    const capturedImage = { name: cameraFileName(), dataUrl }
+    const capturedImage = { name: `camera-${Date.now()}.jpg`, dataUrl }
     setImage(capturedImage)
     setResult(null); setSaved(false); setChat([]); setError('')
     closeCamera()
@@ -597,7 +595,7 @@ export default function Scan() {
           {/* ════════════════════════════════════
               LEFT COLUMN — Upload / Camera
           ════════════════════════════════════ */}
-          <div className="scan-upload-card">
+          <div className="scan-upload-card scan-upload-column">
 
             {/* Drop zone */}
             <div
@@ -606,12 +604,17 @@ export default function Scan() {
               onDrop={(e) => { e.preventDefault(); acceptFile(e.dataTransfer.files?.[0]) }}
             >
               {image
-                ? <img className="scan-preview" src={image.dataUrl} alt={text.selected} />
+                ? <>
+                    <img className="scan-preview" src={image.dataUrl} alt={text.selected} />
+                    <button type="button" className="scan-preview-remove" onClick={clearImage} aria-label={text.removeImage} title={text.removeImage}>
+                      <X size={17} />
+                    </button>
+                  </>
                 : (
                   <div className="scan-empty">
                     <span className="scan-empty-icon"><Leaf size={32} /></span>
                     <h2>{text.drop}</h2>
-                    <p>{text.formats}</p>
+                    <span className="scan-format-badge">PNG, JPG, JPEG · до 10 МБ</span>
                   </div>
                 )
               }
@@ -634,13 +637,7 @@ export default function Scan() {
               </button>
             </div>
 
-            <p className="scan-file-note">{image ? image.name : text.formats}</p>
-
-            {image && (
-              <button type="button" className="scan-remove-image" onClick={clearImage}>
-                <X size={16} /> {text.removeImage}
-              </button>
-            )}
+            {image && <p className="scan-file-note">{image.name}</p>}
 
             {/* ── Main action button ── */}
             <button
@@ -666,7 +663,7 @@ export default function Scan() {
           {/* ════════════════════════════════════
               RIGHT COLUMN — Results
           ════════════════════════════════════ */}
-          <div className="scan-output-column">
+          <div className="scan-output-column scan-result-column">
 
             {/* Error banner — always on top if present */}
             {errorMsg && <ErrorBanner message={errorMsg} detail={errorDetail} />}

@@ -1,179 +1,305 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Camera, Leaf, Droplets, Sprout, Scan, Brain, HeartHandshake, Star } from 'lucide-react'
+import { ArrowRight, Camera, Leaf, Droplets, Sprout, Brain,
+         HeartHandshake, Scan, TreePine, CalendarDays,
+         Users, BarChart3, ChevronRight, Sparkles } from 'lucide-react'
 import { plants, localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 
-// Care difficulty badge
-const DIFFICULTY = {
-  ky: ['Оңой', 'Орточо', 'Татаал'],
-  ru: ['Лёгко', 'Средне', 'Сложно'],
-  en: ['Easy', 'Medium', 'Hard'],
-}
-
-const HOW_STEPS = {
-  ky: [
-    { icon: Camera,       title: 'Сүрөткө тартыңыз',          text: 'Өсүмдүгүңүздүн сүрөтүн камераңыздан же галереяңыздан жүктөңүз.' },
-    { icon: Brain,        title: 'AI анализ жасайт',           text: 'Жасалма интеллект бир секундда өсүмдүктүн түрүн, абалын жана муктаждыктарын аныктайт.' },
-    { icon: HeartHandshake, title: 'Кам көрүү кеңештерин алыңыз', text: 'Суугаруу, жарык, топурак жана ооруларды дарылоо боюнча жекече план аласыз.' },
-  ],
-  ru: [
-    { icon: Camera,       title: 'Сфотографируйте',           text: 'Загрузите фото растения из камеры или галереи вашего устройства.' },
-    { icon: Brain,        title: 'AI анализирует',            text: 'ИИ за секунду определяет вид, состояние и потребности растения.' },
-    { icon: HeartHandshake, title: 'Получите советы по уходу', text: 'Вы получите персональный план полива, освещения и лечения болезней.' },
-  ],
-  en: [
-    { icon: Camera,       title: 'Take a photo',              text: 'Upload a plant photo from your camera or photo gallery.' },
-    { icon: Brain,        title: 'AI analyses',               text: 'AI identifies the species, health, and needs in seconds.' },
-    { icon: HeartHandshake, title: 'Get care advice',         text: 'Receive a personal plan for watering, light, soil and disease treatment.' },
-  ],
-}
-
-const SECTION_LABELS = {
-  ky: { how: 'Кантип иштейт?', howSub: 'Үч жөнөкөй кадам', popular: 'Популярдуу өсүмдүктөр', popularSub: 'Каталогдон тандалган', viewAll: 'Баарын көрүү', diffLabels: DIFFICULTY.ky },
-  ru: { how: 'Как это работает?', howSub: 'Три простых шага', popular: 'Популярные растения', popularSub: 'Из каталога', viewAll: 'Смотреть все', diffLabels: DIFFICULTY.ru },
-  en: { how: 'How it works?', howSub: 'Three simple steps', popular: 'Popular plants', popularSub: 'From catalog', viewAll: 'View all', diffLabels: DIFFICULTY.en },
-}
-
-const TRUST_LABELS = {
-  ky: 'Активдүү өсүмдүк сүйүүчүлөр',
-  ru: 'Активных любителей растений',
-  en: 'Active plant lovers',
+/* ── Localized copy ───────────────────────────────────────────── */
+const L = {
+  ky: {
+    badge:   'AI Технология · Жаратылыш',
+    h1a:     'Жашыл',
+    h1b:     'Дүйнө',
+    sub:     'Өсүмдүктөрдү таанып-билиңиз, бакчаңызды башкарыңыз жана жаратылышка кам көрүңүз.',
+    more:    'Кеңири окуу',
+    start:   'Баштоо',
+    badge1:  'Жашыл инновация',
+    badge1t: 'Технология менен жаратылышты бириктиребиз.',
+    badge2:  'Келечек үчүн жаратылыш',
+    trust:   '578М +',
+    trustL:  'Активдүү колдонуучулар',
+    innov:   'Инновациялык жаратылыш',
+    innovT:  'Планетаны сактоого арналган.',
+    howSub:  'Үч кадам',
+    how:     'Кантип иштейт?',
+    popular: 'Популярдуу өсүмдүктөр',
+    popSub:  'Каталогдон тандалган',
+    viewAll: 'Баарын көрүү',
+    statT:   'Биздин статистика',
+    statS:   'Платформа маалыматтары',
+    watering:'Сугаруу маалымдамасы',
+    waterS:  'Өсүмдүктөрүңүз сугарылышы керекпи?',
+    waterT:  'Бүгүн сугаруу керек:',
+    waterN:  'өсүмдүк',
+    waterBtn:'Бакчаны ачуу',
+    s1v: '12K+',  s1l: 'Өсүмдүк',
+    s2v: '2.4K',  s2l: 'Колдонуучу',
+    s3v: '98%',   s3l: 'AI тактыгы',
+    s4v: '26',    s4l: 'Дарак тигилди',
+    s5v: '500+',  s5l: 'Коомчулук постторы',
+    steps: [
+      { icon: Camera,         t: 'Сүрөткө тартыңыз',          d: 'Өсүмдүктүн сүрөтүн жүктөңүз.' },
+      { icon: Brain,          t: 'AI анализ жасайт',           d: 'Түрүн жана абалын аныктайт.' },
+      { icon: HeartHandshake, t: 'Кам көрүү кеңеши',           d: 'Жекече план аласыз.' },
+    ],
+  },
+  ru: {
+    badge:   'AI Технология · Природа',
+    h1a:     'Зелёный',
+    h1b:     'Мир',
+    sub:     'Определяйте растения, управляйте садом и заботьтесь о природе.',
+    more:    'Узнать больше',
+    start:   'Начать',
+    badge1:  'Зелёные инновации',
+    badge1t: 'Гармония технологий и природы.',
+    badge2:  'Природа для будущего',
+    trust:   '578М +',
+    trustL:  'Активных пользователей',
+    innov:   'Инновационная природа',
+    innovT:  'Посвящаем себя сохранению планеты.',
+    howSub:  'Три шага',
+    how:     'Как это работает?',
+    popular: 'Популярные растения',
+    popSub:  'Из каталога',
+    viewAll: 'Смотреть все',
+    statT:   'Наша статистика',
+    statS:   'Данные платформы',
+    watering:'Информация о поливе',
+    waterS:  'Нужно ли поливать ваши растения?',
+    waterT:  'Сегодня нужен полив:',
+    waterN:  'растений',
+    waterBtn:'Открыть сад',
+    s1v: '12K+',  s1l: 'Растений',
+    s2v: '2.4K',  s2l: 'Пользователей',
+    s3v: '98%',   s3l: 'Точность AI',
+    s4v: '26',    s4l: 'Деревьев посажено',
+    s5v: '500+',  s5l: 'Постов сообщества',
+    steps: [
+      { icon: Camera,         t: 'Сфотографируйте',    d: 'Загрузите фото растения.' },
+      { icon: Brain,          t: 'AI анализирует',     d: 'Определяет вид и состояние.' },
+      { icon: HeartHandshake, t: 'Советы по уходу',    d: 'Получите персональный план.' },
+    ],
+  },
+  en: {
+    badge:   'AI Technology · Nature',
+    h1a:     'Green',
+    h1b:     'World',
+    sub:     'Identify plants, manage your garden and care for nature.',
+    more:    'Read More',
+    start:   'Get Started',
+    badge1:  'Green innovation',
+    badge1t: 'Building harmony between technology and nature.',
+    badge2:  'Nature for a sustainable future',
+    trust:   '578M +',
+    trustL:  'Clients Active',
+    innov:   'Innovative nature',
+    innovT:  'Dedicated to preserving the planet.',
+    howSub:  'Three steps',
+    how:     'How it works?',
+    popular: 'Popular plants',
+    popSub:  'From catalog',
+    viewAll: 'View all',
+    statT:   'Our statistics',
+    statS:   'Platform data',
+    watering:'Watering reminder',
+    waterS:  'Do your plants need watering today?',
+    waterT:  'Need watering today:',
+    waterN:  'plants',
+    waterBtn:'Open Garden',
+    s1v: '12K+',  s1l: 'Plants',
+    s2v: '2.4K',  s2l: 'Users',
+    s3v: '98%',   s3l: 'AI accuracy',
+    s4v: '26',    s4l: 'Trees planted',
+    s5v: '500+',  s5l: 'Community posts',
+    steps: [
+      { icon: Camera,         t: 'Take a photo',      d: 'Upload a plant photo.' },
+      { icon: Brain,          t: 'AI analyses',       d: 'Identifies species & health.' },
+      { icon: HeartHandshake, t: 'Get care advice',   d: 'Receive a personal plan.' },
+    ],
+  },
 }
 
 export default function Home() {
-  const { t, language } = useApp()
+  const { language } = useApp()
   const lang = ['ky', 'ru', 'en'].includes(language) ? language : 'ky'
-  const featuredPlants = plants.slice(0, 4)
-  const labels = SECTION_LABELS[lang]
-  const howSteps = HOW_STEPS[lang]
+  const t = L[lang]
+  const featured = plants.slice(0, 4)
 
   return (
     <>
-      {/* ════════════════════════════════════════════════════════
-          HERO
-      ════════════════════════════════════════════════════════ */}
-      <section className="hero-section">
-        {/* ambient blobs */}
-        <div className="hero-blob hero-blob-1" aria-hidden="true" />
-        <div className="hero-blob hero-blob-2" aria-hidden="true" />
+      {/* ══════════════════════════════════════════════════
+          HERO — Tech Nature style (1-сурот)
+      ══════════════════════════════════════════════════ */}
+      <section className="tn-hero">
+        {/* Full-bleed dark plant background */}
+        <div className="tn-bg" aria-hidden="true">
+          <div className="tn-bg-gradient" />
+          {/* CSS decorative glows */}
+          <div className="tn-glow tn-glow-1" />
+          <div className="tn-glow tn-glow-2" />
+          {/* CSS leaf shapes in background */}
+          <div className="tn-bg-leaf tn-bg-leaf-1" />
+          <div className="tn-bg-leaf tn-bg-leaf-2" />
+          <div className="tn-bg-leaf tn-bg-leaf-3" />
+          <div className="tn-bg-leaf tn-bg-leaf-4" />
+          <div className="tn-bg-leaf tn-bg-leaf-5" />
+        </div>
 
-        <div className="container hero-grid">
-          {/* ── Left copy ── */}
-          <div className="hero-copy">
-            <div className="eyebrow">
-              <span className="eyebrow-dot" />
-              {t('hero.badge')}
+        {/* ── Main content grid ── */}
+        <div className="container tn-grid">
+
+          {/* Left copy */}
+          <div className="tn-copy">
+            <div className="tn-badge">
+              <span className="tn-badge-dot" />
+              {t.badge}
             </div>
 
-            <h1>{t('hero.title')}</h1>
-            <p className="hero-desc">{t('hero.description')}</p>
-
-            <div className="hero-actions">
-              <Link className="btn-hero-primary" to="/scan">
-                <Camera size={19} />
-                {t('hero.scanBtn')}
-              </Link>
-              <Link className="btn-hero-outline" to="/plants">
-                {t('hero.catalogBtn')}
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-
-            {/* Trust badge */}
-            <div className="hero-trust">
-              <div className="trust-avatars" aria-hidden="true">
-                {['🌿', '🌸', '🌱', '🍃'].map((emoji, i) => (
-                  <span key={i} className="trust-avatar">{emoji}</span>
+            {/* Trust pill */}
+            <div className="tn-trust">
+              <div className="tn-avatars">
+                {['🌿','🌸','🌱'].map((e,i) => (
+                  <span key={i} className="tn-av">{e}</span>
                 ))}
               </div>
-              <div className="trust-text">
-                <div className="trust-rating">
-                  {[1,2,3,4,5].map((s) => <Star key={s} size={12} fill="currentColor" />)}
-                </div>
-                <strong>2,400+</strong>
-                <small>{TRUST_LABELS[lang]}</small>
+              <div>
+                <strong>{t.trust}</strong>
+                <small>{t.trustL}</small>
               </div>
+            </div>
+
+            <h1 className="tn-h1">
+              <span>{t.h1a}</span>
+              {t.h1b}
+            </h1>
+
+            {/* Innov bullet */}
+            <div className="tn-innov">
+              <span className="tn-innov-dot" />
+              <div>
+                <strong>{t.innov}</strong>
+                <p>{t.innovT}</p>
+              </div>
+            </div>
+
+            <p className="tn-sub">{t.sub}</p>
+
+            <div className="tn-actions">
+              <Link className="tn-btn-outline" to="/plants">{t.more}</Link>
+              <Link className="tn-btn-primary" to="/scan">
+                <Scan size={16} /> {t.start}
+              </Link>
             </div>
           </div>
 
-          {/* ── Right visual ── */}
-          <div className="hero-visual">
-            {/* glow behind image */}
-            <div className="hero-glow" aria-hidden="true" />
+          {/* Right floating cards */}
+          <div className="tn-cards-col">
 
-            <img
-              src="https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1000&q=90"
-              alt={t('home.title')}
-              className="hero-img"
-            />
-
-            {/* floating card — AI Scan */}
-            <div className="floating-card scan-card glass-card">
-              <span className="float-icon-wrap">
-                <Scan size={17} />
-              </span>
-              <div>
-                <small>{t('hero.scanSubtitle')}</small>
-                <strong>{t('hero.scanButton')}</strong>
+            {/* Green innovation card */}
+            <div className="tn-card tn-card-innov">
+              <div className="tn-card-head">
+                <span>{t.badge1}</span>
+                <ChevronRight size={16} />
               </div>
+              <p>{t.badge1t}</p>
+              <span className="tn-card-icon"><Leaf size={18} /></span>
             </div>
 
-            {/* floating card — Smart advice */}
-            <div className="floating-card health-card glass-card">
-              <span className="float-icon-wrap float-icon-green">
-                <Leaf size={17} />
-              </span>
-              <div>
-                <small>{t('floatingCard.subtitle')}</small>
-                <strong>{t('floatingCard.title')}</strong>
-              </div>
+            {/* Nature badge */}
+            <div className="tn-card tn-card-nature">
+              <span className="tn-card-nature-icon"><TreePine size={20} /></span>
+              <span>{t.badge2}</span>
+            </div>
+
+            {/* Quick links */}
+            <div className="tn-quick-links">
+              {[
+                { icon: Scan,         label: 'AI Scan', to: '/ai-scan' },
+                { icon: CalendarDays, label: lang === 'ru' ? 'Календарь' : lang === 'en' ? 'Calendar' : 'Календарь', to: '/calendar' },
+                { icon: Users,        label: lang === 'ru' ? 'Сообщество' : lang === 'en' ? 'Community' : 'Коомчулук', to: '/community' },
+                { icon: BarChart3,    label: lang === 'ru' ? 'Статистика' : lang === 'en' ? 'Statistics' : 'Статистика', to: '/my-garden' },
+              ].map(({ icon: Icon, label, to }) => (
+                <Link key={to} className="tn-quick" to={to}>
+                  <Icon size={15} />
+                  <span>{label}</span>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
+
+        {/* Bottom tags */}
+        <div className="tn-tags">
+          {(lang === 'ru'
+            ? ['Пересечение технологий и природы', 'Пионеры зелёных технологий', 'Создаём чистый мир']
+            : lang === 'en'
+            ? ['Intersection of technology and nature', 'Pioneering green tech', 'Creating a cleaner world']
+            : ['Технология менен жаратылыштын кесилишинде', 'Жашыл технологиялардын пионерлери', 'Таза дүйнө түзүүдөбүз']
+          ).map((tag) => (
+            <span key={tag} className="tn-tag">{tag}</span>
+          ))}
+        </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════
+      {/* ══════════════════════════════════════════════════
+          WATERING REMINDER
+      ══════════════════════════════════════════════════ */}
+      <section className="tn-water-section">
+        <div className="container tn-water-inner">
+          <div className="tn-water-icon"><Droplets size={28} /></div>
+          <div className="tn-water-text">
+            <strong>{t.watering}</strong>
+            <p>{t.waterS}</p>
+          </div>
+          <div className="tn-water-stat">
+            <span className="tn-water-num">3</span>
+            <span>{t.waterT} 3 {t.waterN}</span>
+          </div>
+          <Link className="tn-water-btn" to="/my-garden">
+            {t.waterBtn} <ArrowRight size={15} />
+          </Link>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════
           HOW IT WORKS
-      ════════════════════════════════════════════════════════ */}
+      ══════════════════════════════════════════════════ */}
       <section className="section how-section">
         <div className="container">
           <div className="section-heading centered">
-            <span className="kicker">{labels.howSub}</span>
-            <h2>{labels.how}</h2>
+            <span className="kicker">{t.howSub}</span>
+            <h2>{t.how}</h2>
           </div>
-
           <div className="how-grid">
-            {howSteps.map(({ icon: Icon, title, text }, i) => (
+            {t.steps.map(({ icon: Icon, t: title, d: desc }, i) => (
               <article className="how-card" key={i}>
                 <div className="how-step-num">{i + 1}</div>
-                <div className="how-icon-wrap">
-                  <Icon size={26} />
-                </div>
+                <div className="how-icon-wrap"><Icon size={26} /></div>
                 <h3>{title}</h3>
-                <p>{text}</p>
+                <p>{desc}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════
+      {/* ══════════════════════════════════════════════════
           POPULAR PLANTS
-      ════════════════════════════════════════════════════════ */}
+      ══════════════════════════════════════════════════ */}
       <section className="section popular-section">
         <div className="container">
           <div className="section-heading">
             <div>
-              <span className="kicker">{labels.popularSub}</span>
-              <h2>{labels.popular}</h2>
+              <span className="kicker">{t.popSub}</span>
+              <h2>{t.popular}</h2>
             </div>
             <Link className="view-all-link" to="/plants">
-              {labels.viewAll} <ArrowRight size={17} />
+              {t.viewAll} <ArrowRight size={17} />
             </Link>
           </div>
-
           <div className="plant-grid">
-            {featuredPlants.map((plant, i) => (
+            {featured.map((plant, i) => (
               <article className="plant-card" key={plant.id}>
                 <Link to={`/plants/${plant.id}`}>
                   <div className="plant-image">
@@ -182,7 +308,7 @@ export default function Home() {
                       {localizedPlantText(plant.category, lang)}
                     </span>
                     <span className={`plant-difficulty diff-${i % 3}`}>
-                      {labels.diffLabels[i % 3]}
+                      {['Оңой','Орточо','Татаал'][i % 3]}
                     </span>
                   </div>
                   <div className="plant-card-body">
@@ -200,14 +326,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════
-          STATS
-      ════════════════════════════════════════════════════════ */}
-      <section className="stats-section">
-        <div className="container stats-grid">
-          <div><strong>12K+</strong><span>{t('stats.plants')}</span></div>
-          <div><strong>2,400+</strong><span>{t('stats.users')}</span></div>
-          <div><strong>26</strong><span>{t('stats.trees')}</span></div>
+      {/* ══════════════════════════════════════════════════
+          STATISTICS
+      ══════════════════════════════════════════════════ */}
+      <section className="tn-stats-section">
+        <div className="container">
+          <div className="section-heading centered" style={{ marginBottom: '40px' }}>
+            <span className="kicker" style={{ color: 'var(--accent-bright)' }}>{t.statS}</span>
+            <h2 style={{ color: '#e8f5e9' }}>{t.statT}</h2>
+          </div>
+          <div className="tn-stats-grid">
+            {[
+              { v: t.s1v, l: t.s1l, icon: Leaf },
+              { v: t.s2v, l: t.s2l, icon: Users },
+              { v: t.s3v, l: t.s3l, icon: Sparkles },
+              { v: t.s4v, l: t.s4l, icon: TreePine },
+              { v: t.s5v, l: t.s5l, icon: BarChart3 },
+            ].map(({ v, l, icon: Icon }) => (
+              <div className="tn-stat" key={l}>
+                <span className="tn-stat-icon"><Icon size={20} /></span>
+                <strong className="tn-stat-val">{v}</strong>
+                <span className="tn-stat-lbl">{l}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </>
