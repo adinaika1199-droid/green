@@ -68,12 +68,12 @@ function ErrorBanner({ message, detail }) {
 }
 
 /** "Could not identify" state */
-function UnrecognizedState({ text, onRetry }) {
+function UnrecognizedState({ text, onRetry, notPlant }) {
   return (
     <div className="scan-uncertain">
       <CircleAlert size={24} aria-hidden="true" />
-      <h2>{text.notSureTitle}</h2>
-      <p>{text.notSure}</p>
+      <h2>{notPlant ? text.notPlantTitle : text.notSureTitle}</h2>
+      <p>{notPlant ? text.notPlantDesc : text.notSure}</p>
       <button className="button scan-secondary" type="button" onClick={onRetry}>
         <RefreshCw size={17} /> {text.retake}
       </button>
@@ -689,7 +689,7 @@ export default function Scan() {
 
             {/* STATE 3: could not identify */}
             {result && !result.recognized && (
-              <UnrecognizedState text={text} onRetry={identify} />
+              <UnrecognizedState text={text} onRetry={identify} notPlant={result.notPlant} />
             )}
 
             {/* STATE 4: successfully identified ───────────────────────── */}

@@ -19,6 +19,7 @@ import Gallery from './pages/Gallery'
 import PlantCatalog from './pages/PlantCatalog'
 import MyGarden from './pages/MyGarden'
 import AIChat from './pages/AIChat'
+import Favorites from './pages/Favorites'
 
 function App() {
   return (
@@ -57,6 +58,7 @@ function AppRoutes() {
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/ai-chat" element={<AIChat />} />
+      <Route path="/favorites" element={<Favorites />} />
     </Routes>
     {!isAdminRoute && <Footer />}
   </>

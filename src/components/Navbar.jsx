@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Leaf, Menu, X, UserRound, Sun, Moon, ChevronDown, MessageCircle, ScanLine } from 'lucide-react'
+import { Menu, X, UserRound, Sun, Moon, ChevronDown, MessageCircle, ScanLine, Heart } from 'lucide-react'
 import { useApp } from '../context/useApp'
 import './NavbarMobile.css'
 
@@ -44,10 +44,10 @@ export default function Navbar() {
   const { setLanguage, theme, toggleTheme } = useApp()
   const lang = i18n.resolvedLanguage
   const copy = {
-    ky: { gallery: 'Галерея', community: 'Коомчулук', calendar: 'Календарь', more: 'Көбүрөөк', brandBefore: 'Менин', brandAccent: 'бакчам', aiChat: 'AI ЧАТ', theme: 'Теманы өзгөртүү' },
-    ru: { gallery: 'Галерея', community: 'Сообщество', calendar: 'Календарь', more: 'Ещё', brandBefore: 'Мой', brandAccent: 'сад', aiChat: 'AI ЧАТ', theme: 'Сменить тему' },
-    en: { gallery: 'Gallery', community: 'Community', calendar: 'Calendar', more: 'More', brandBefore: 'My', brandAccent: 'Garden', aiChat: 'AI CHAT', theme: 'Change theme' },
-  }[lang] || { gallery: 'Галерея', community: 'Сообщество', calendar: 'Календарь', more: 'Ещё', brandBefore: 'Мой', brandAccent: 'сад', aiChat: 'AI ЧАТ', theme: 'Сменить тему' }
+    ky: { gallery: 'Галерея', community: 'Коомчулук', calendar: 'Календарь', more: 'Көбүрөөк', brandBefore: 'Менин', brandAccent: 'бакчам', aiChat: 'AI ЧАТ', theme: 'Теманы өзгөртүү', favs: 'Сүйүктүүлөр' },
+    ru: { gallery: 'Галерея', community: 'Сообщество', calendar: 'Календарь', more: 'Ещё', brandBefore: 'Мой', brandAccent: 'сад', aiChat: 'AI ЧАТ', theme: 'Сменить тему', favs: 'Избранное' },
+    en: { gallery: 'Gallery', community: 'Community', calendar: 'Calendar', more: 'More', brandBefore: 'My', brandAccent: 'Garden', aiChat: 'AI CHAT', theme: 'Change theme', favs: 'Favourites' },
+  }[lang] || { gallery: 'Галерея', community: 'Сообщество', calendar: 'Календарь', more: 'Ещё', brandBefore: 'Мой', brandAccent: 'сад', aiChat: 'AI ЧАТ', theme: 'Сменить тему', favs: 'Избранное' }
 
   const primaryLinks = [['/', t('nav.home')], ['/plants', t('nav.plants')], ['/my-garden', t('nav.garden')], ['/calendar', copy.calendar]]
   const secondaryLinks = [['/gallery', copy.gallery], ['/community', copy.community]]
@@ -74,7 +74,19 @@ export default function Navbar() {
     <header className="navbar">
       <div className="nav-inner container">
         <Link className="brand" to="/" onClick={handleNavigationClick}>
-          <span className="brand-mark"><Leaf size={22} /></span>
+          <span className="brand-mark">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+              <defs>
+                <radialGradient id="bm-g" cx="40%" cy="35%" r="60%">
+                  <stop offset="0%" stopColor="#2d5c40"/>
+                  <stop offset="100%" stopColor="#0f2318"/>
+                </radialGradient>
+              </defs>
+              <circle cx="16" cy="16" r="16" fill="url(#bm-g)"/>
+              <path d="M20 8C20 8 22 13 19 17C16 21 11 21 11 21C11 21 9 16 12 12C15 8 20 8 20 8Z" fill="white"/>
+              <path d="M11 21C11 21 15 17 16 13" stroke="#1a3a2a" strokeWidth="1.2" strokeLinecap="round" fill="none"/>
+            </svg>
+          </span>
           <span>{copy.brandBefore} <b>{copy.brandAccent}</b></span>
         </Link>
 
@@ -92,6 +104,15 @@ export default function Navbar() {
           <div className="nav-ai-actions">{aiLinks.map(renderAiLink)}</div>
           <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={copy.theme} title={copy.theme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
           <LangDropdown current={lang} onChange={setLanguage} />
+          <Link
+            className="nav-favs-btn"
+            to="/favorites"
+            aria-label={copy.favs}
+            title={copy.favs}
+            onClick={handleNavigationClick}
+          >
+            <Heart size={19} />
+          </Link>
           <Link className="profile-button" to="/profile" aria-label={t('common.profile')} onClick={handleNavigationClick}><UserRound size={20} /></Link>
         </div>
 
@@ -105,6 +126,15 @@ export default function Navbar() {
           <div className="mobile-nav-actions">
             <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={copy.theme} title={copy.theme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
             <LangDropdown current={lang} onChange={setLanguage} />
+            <Link
+              className="nav-favs-btn"
+              to="/favorites"
+              aria-label={copy.favs}
+              title={copy.favs}
+              onClick={handleNavigationClick}
+            >
+              <Heart size={19} />
+            </Link>
             <Link className="profile-button" to="/profile" aria-label={t('common.profile')} onClick={handleNavigationClick}><UserRound size={20} /></Link>
           </div>
         </nav>

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Search, Droplets, Sun, Heart, Leaf, X, Sparkles, LoaderCircle } from 'lucide-react'
 import { plants, localizedPlantText, buildSearchIndex } from '../data/plants'
@@ -95,6 +95,8 @@ export default function LegacyPlants() {
   const inputRef                        = useRef(null)
   const { favorites, toggleFavorite }   = useApp()
   const { t, i18n }                     = useTranslation()
+  const location                        = useLocation()
+  const [showFavs, setShowFavs]         = useState(!!location.state?.showFavorites)
   const language = ['ky', 'ru', 'en'].includes(i18n.resolvedLanguage)
     ? i18n.resolvedLanguage
     : 'ky'
@@ -111,9 +113,10 @@ export default function LegacyPlants() {
       const catName  = localizedPlantText(p.category, language)
       const inCat    = category === 'All' || catName === category
       const inSearch = localMatch(p.id, debouncedQuery)
-      return inCat && inSearch
+      const inFavs   = !showFavs || favorites.includes(p.id)
+      return inCat && inSearch && inFavs
     })
-  }, [debouncedQuery, category, language])
+  }, [debouncedQuery, category, language, showFavs, favorites])
 
   const hasQuery    = rawQuery.trim().length > 0
   const localEmpty  = localFiltered.length === 0
@@ -190,6 +193,8 @@ export default function LegacyPlants() {
       resultsCount: (n, q) => `«${q}» боюнча ${n} өсүмдүк табылды`,
       noLocal:      (q) => `«${q}» — статикалык каталогдо жок, AI издеп жатат…`,
       clearSearch:  'Тазалоо',
+      favs:         'Сүйүктүүлөр',
+      favsEmpty:    'Азырынча сүйүктүү өсүмдүк жок.',
     },
     ru: {
       searching:    'AI выполняет поиск…',
@@ -200,6 +205,8 @@ export default function LegacyPlants() {
       resultsCount: (n, q) => `По запросу «${q}» найдено ${n} растений`,
       noLocal:      (q) => `«${q}» — в каталоге не найдено, AI выполняет поиск…`,
       clearSearch:  'Очистить',
+      favs:         'Избранное',
+      favsEmpty:    'Избранных растений пока нет.',
     },
     en: {
       searching:    'AI is searching…',
@@ -210,6 +217,8 @@ export default function LegacyPlants() {
       resultsCount: (n, q) => `${n} plants found for «${q}»`,
       noLocal:      (q) => `«${q}» not in catalog — AI is searching…`,
       clearSearch:  'Clear',
+      favs:         'Favourites',
+      favsEmpty:    'No favourites yet.',
     },
   }
   const copy = ui[language] ?? ui.ky
@@ -248,6 +257,16 @@ export default function LegacyPlants() {
             )}
           </label>
 
+          <button
+            type="button"
+            className={`catalog-favs-btn${showFavs ? ' active' : ''}`}
+            onClick={() => setShowFavs((v) => !v)}
+            aria-label={copy.favs}
+            title={copy.favs}
+          >
+            <Heart size={18} fill={showFavs ? 'currentColor' : 'none'} />
+          </button>
+
           <div className="filters">
             {categories.map((c) => (
               <button
@@ -269,6 +288,14 @@ export default function LegacyPlants() {
           <p className="search-results-count">
             {copy.resultsCount(localFiltered.length, debouncedQuery)}
           </p>
+        )}
+
+        {/* ── Favs empty state ── */}
+        {showFavs && localEmpty && !hasQuery && (
+          <div className="plants-favs-empty">
+            <Heart size={32} />
+            <p>{copy.favsEmpty}</p>
+          </div>
         )}
 
         {/* ── LOCAL results grid ── */}

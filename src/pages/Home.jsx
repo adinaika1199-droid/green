@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Camera, Leaf, Droplets, Sprout, Brain,
          HeartHandshake, Scan, TreePine, CalendarDays,
-         Users, BarChart3, ChevronRight, Sparkles } from 'lucide-react'
+         Users, BarChart3, Sparkles } from 'lucide-react'
 import { plants, localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 
@@ -14,8 +14,6 @@ const L = {
     sub:     'Өсүмдүктөрдү таанып-билиңиз, бакчаңызды башкарыңыз жана жаратылышка кам көрүңүз.',
     more:    'Кеңири окуу',
     start:   'Баштоо',
-    badge1:  'Жашыл инновация',
-    badge1t: 'Технология менен жаратылышты бириктиребиз.',
     badge2:  'Келечек үчүн жаратылыш',
     trust:   '578М +',
     trustL:  'Активдүү колдонуучулар',
@@ -51,8 +49,6 @@ const L = {
     sub:     'Определяйте растения, управляйте садом и заботьтесь о природе.',
     more:    'Узнать больше',
     start:   'Начать',
-    badge1:  'Зелёные инновации',
-    badge1t: 'Гармония технологий и природы.',
     badge2:  'Природа для будущего',
     trust:   '578М +',
     trustL:  'Активных пользователей',
@@ -88,8 +84,6 @@ const L = {
     sub:     'Identify plants, manage your garden and care for nature.',
     more:    'Read More',
     start:   'Get Started',
-    badge1:  'Green innovation',
-    badge1t: 'Building harmony between technology and nature.',
     badge2:  'Nature for a sustainable future',
     trust:   '578M +',
     trustL:  'Clients Active',
@@ -199,16 +193,6 @@ export default function Home() {
 
           {/* Right floating cards */}
           <div className="tn-cards-col">
-
-            {/* Green innovation card */}
-            <div className="tn-card tn-card-innov">
-              <div className="tn-card-head">
-                <span>{t.badge1}</span>
-                <ChevronRight size={16} />
-              </div>
-              <p>{t.badge1t}</p>
-              <span className="tn-card-icon"><Leaf size={18} /></span>
-            </div>
 
             {/* Nature badge */}
             <div className="tn-card tn-card-nature">

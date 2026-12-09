@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Search, Heart, Droplets, Sun, SlidersHorizontal, ArrowUpAZ, Leaf } from 'lucide-react'
 import { plants as localPlants, localizedPlantText } from '../data/plants'
@@ -54,9 +54,10 @@ export default function PlantCatalog() {
   const t = copy[language]
   const { favorites, toggleFavorite } = useApp()
   const navigate = useNavigate()
+  const location = useLocation()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
-  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [favoritesOnly, setFavoritesOnly] = useState(() => !!location.state?.showFavorites)
   const [sortAsc, setSortAsc] = useState(true)
   const [firestorePlants, setFirestorePlants] = useState(() => (db ? null : [])) // null = жүктөлүүдө
 
@@ -128,7 +129,20 @@ export default function PlantCatalog() {
         return <article className="catalog-card" key={plant.id}>
           <Link className="catalog-card-image" to={`/plants/${plant.id}`}><img src={plant.image} alt={name}/><span>{localizedPlantText(plant.category,language)}</span></Link>
           <button type="button" className={`catalog-favorite ${fav?'active':''}`} onClick={()=>toggleFavorite(plant.id)} aria-label={t.favorites}><Heart size={20} fill={fav?'currentColor':'none'}/></button>
-          <div className="catalog-card-body"><Link to={`/plants/${plant.id}`}><h2>{name}</h2><em>{plant.scientificName}</em></Link><div className="catalog-card-meta"><span><Droplets size={16}/>{localizedPlantText(plant.water,language)}</span><span><Sun size={16}/>{localizedPlantText(plant.light,language)}</span></div><div className="catalog-card-actions"><Link className="catalog-view" to={`/plants/${plant.id}`}>{t.view}</Link><button type="button" className="catalog-add" onClick={()=>addToGarden(plant)}><Leaf size={16}/>{t.gardenAdd}</button></div></div>
+          <div className="catalog-card-body">
+            <Link to={`/plants/${plant.id}`}>
+              <h2>{name}</h2>
+              {plant.scientificName && <em>{plant.scientificName}</em>}
+            </Link>
+            <div className="catalog-card-meta">
+              {localizedPlantText(plant.water,language) && <span><Droplets size={16}/>{localizedPlantText(plant.water,language)}</span>}
+              {localizedPlantText(plant.light,language) && <span><Sun size={16}/>{localizedPlantText(plant.light,language)}</span>}
+            </div>
+            <div className="catalog-card-actions">
+              <Link className="catalog-view" to={`/plants/${plant.id}`}>{t.view}</Link>
+              <button type="button" className="catalog-add" onClick={()=>addToGarden(plant)}><Leaf size={16}/>{t.gardenAdd}</button>
+            </div>
+          </div>
         </article>
       })}</div> : <div className="empty-state"><Leaf size={38}/><h3>{t.empty}</h3></div>}
     </div>

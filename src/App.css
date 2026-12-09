@@ -699,6 +699,8 @@ body {
   background: #fff;
   box-shadow: 0 12px 34px rgba(23, 61, 44, 0.08);
   transition: 0.25s ease;
+  display: flex;
+  flex-direction: column;
 }
 
 .catalog-card:hover {
@@ -759,6 +761,9 @@ body {
 
 .catalog-card-body {
   padding: 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .catalog-card-body h2 {
@@ -776,7 +781,8 @@ body {
   display: grid;
   grid-template-columns: 1fr;
   gap: 6px;
-  margin: 12px 0;
+  margin: 12px 0 0;
+  flex: 1;
 }
 
 .catalog-card-meta span {
@@ -795,6 +801,9 @@ body {
 .catalog-card-actions {
   display: grid;
   grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .catalog-view,
@@ -1279,6 +1288,18 @@ body {
 
 [data-theme="dark"] .popular-section .plant-meta span {
   color: var(--text-secondary);
+}
+
+[data-theme="dark"] .plant-meta span {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .plant-card-body em {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .plant-card-body h3 {
+  color: var(--text-primary);
 }
 
 [data-theme="dark"] .popular-section .plant-category-badge,
@@ -5296,3 +5317,247 @@ html.dark .admin-brand > span:last-child {
 [data-theme="light"] .tn-stat { background: rgba(255,255,255,.84); }
 [data-theme="light"] .tn-stat-val { color: #267246; }
 [data-theme="light"] .tn-stat-lbl { color: #587363; }
+
+/* ═══════════════════════════════════════════════════════════════
+   FAVORITES PAGE
+═══════════════════════════════════════════════════════════════ */
+.fav-page {
+  padding-block: 32px 60px;
+}
+
+.fav-header {
+  margin-bottom: 32px;
+}
+
+.fav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 20px;
+  transition: color 0.2s;
+}
+.fav-back:hover { color: var(--accent); }
+
+.fav-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.fav-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(224, 92, 122, 0.12);
+  color: #e05c7a;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.fav-heading h1 {
+  margin: 0 0 2px;
+  font-size: clamp(22px, 4vw, 30px);
+  color: var(--text-primary);
+}
+
+.fav-heading p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.fav-count {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-surface-2, rgba(255,255,255,0.06));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+}
+
+.fav-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e05c7a;
+  background: rgba(224, 92, 122, 0.08);
+  border: 1px solid rgba(224, 92, 122, 0.25);
+  border-radius: 10px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.fav-clear:hover { background: rgba(224, 92, 122, 0.16); }
+
+/* ── Empty ── */
+.fav-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 80px 20px;
+  text-align: center;
+}
+.fav-empty-icon { color: rgba(224, 92, 122, 0.3); }
+.fav-empty h2 { margin: 0; font-size: 20px; color: var(--text-primary); }
+.fav-empty p  { margin: 0; font-size: 14px; color: var(--text-muted); }
+.fav-go-btn {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 24px;
+  background: var(--accent-mid, #2d6a4f);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: opacity 0.2s;
+}
+.fav-go-btn:hover { opacity: 0.85; }
+
+/* ── Grid ── */
+.fav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* ── Card ── */
+.fav-card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.fav-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.14);
+}
+
+.fav-card-img {
+  position: relative;
+  height: 180px;
+  display: block;
+  overflow: hidden;
+}
+.fav-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.fav-card:hover .fav-card-img img { transform: scale(1.05); }
+.fav-card-img > span {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(10,30,15,0.7);
+  color: #a7f3d0;
+  backdrop-filter: blur(6px);
+}
+
+.fav-card-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(10,20,15,0.6);
+  color: #e05c7a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, transform 0.2s;
+}
+.fav-card-remove:hover {
+  background: rgba(224, 92, 122, 0.25);
+  transform: scale(1.1);
+}
+
+.fav-card-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.fav-card-body h2 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.fav-card-body em {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 10px;
+}
+
+.fav-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  margin-bottom: 12px;
+}
+.fav-card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-surface-2, rgba(255,255,255,0.05));
+}
+
+.fav-view-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-mid, #173d2c);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: auto;
+  transition: opacity 0.2s;
+}
+.fav-view-btn:hover { opacity: 0.85; }
+
+@media (max-width: 600px) {
+  .fav-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .fav-card-img { height: 140px; }
+}

@@ -227,6 +227,25 @@ img {
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
+.nav-favs-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border, #dfe5df);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary, #53665d);
+  background: transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.nav-favs-btn:hover {
+  color: #e05c7a;
+  border-color: #e05c7a;
+  background: rgba(224, 92, 122, 0.08);
+}
+
 .profile-button:hover {
   background: var(--accent-glow, rgba(23, 61, 44, 0.07));
   color: var(--accent-mid, #173d2c);

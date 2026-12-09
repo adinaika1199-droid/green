@@ -88,6 +88,9 @@ const plantSchema = {
   additionalProperties: false,
 }
 
+// notPlant is injected post-parse; not part of the strict AI schema
+
+
 // Allowed origins for CORS — Vite dev server + common local ports
 const ALLOWED_ORIGINS = new Set([
   'http://localhost:5173',
@@ -603,6 +606,10 @@ Separate visible evidence from species-level general knowledge. condition fields
   result.confidence = Math.max(0, Math.min(1, Number(result.confidence) || 0))
   if (result.confidence < 0.65 || !result.names?.ky || !result.names?.ru || !result.names?.en) {
     result.recognized = false
+  }
+  // If AI returned confidence=0 it means no plant was visible at all (person, object, etc.)
+  if (!result.recognized && result.confidence === 0) {
+    result.notPlant = true
   }
 
   // Boost confidence if PlantNet agreed with OpenAI on the same genus
