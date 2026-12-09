@@ -69,7 +69,7 @@ export default function Favorites() {
   const { favorites, toggleFavorite } = useApp()
   const navigate = useNavigate()
 
-  const [firestorePlants, setFirestorePlants] = useState(() => (db ? null : []))
+  const [firestorePlants, setFirestorePlants] = useState([])
 
   useEffect(() => {
     if (!db) return undefined
@@ -84,15 +84,13 @@ export default function Favorites() {
     return unsub
   }, [])
 
-  const allPlants = useMemo(() => {
-    if (!firestorePlants || firestorePlants.length === 0) return localPlants
-    return firestorePlants
-  }, [firestorePlants])
-
-  const favPlants = useMemo(
-    () => allPlants.filter((p) => favorites.includes(p.id)),
-    [allPlants, favorites],
-  )
+  // Merge both sources, deduplicate by id, then filter to favorites only
+  const favPlants = useMemo(() => {
+    const merged = new Map()
+    localPlants.forEach((p) => merged.set(p.id, p))
+    firestorePlants.forEach((p) => merged.set(p.id, p))
+    return Array.from(merged.values()).filter((p) => favorites.includes(p.id))
+  }, [firestorePlants, favorites])
 
   const clearAll = () => {
     favorites.forEach((id) => toggleFavorite(id))
