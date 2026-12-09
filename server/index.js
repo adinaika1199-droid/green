@@ -4,7 +4,9 @@ import { Buffer } from 'node:buffer'
 
 try { process.loadEnvFile() } catch (error) { if (error.code !== 'ENOENT') throw error }
 if (process.env.GEMINI_API_KEY !== undefined) process.env.GEMINI_API_KEY = process.env.GEMINI_API_KEY.trim()
+if (process.env.OPENAI_API_KEY !== undefined) process.env.OPENAI_API_KEY = process.env.OPENAI_API_KEY.trim()
 if (process.env.GEMINI_MODEL !== undefined) process.env.GEMINI_MODEL = process.env.GEMINI_MODEL.trim()
+if (process.env.OPENAI_MODEL !== undefined) process.env.OPENAI_MODEL = process.env.OPENAI_MODEL.trim()
 
 const PORT = Number(process.env.API_PORT || 8787)
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -250,9 +252,10 @@ function imageInfo(dataUrl) {
 }
 
 async function callOpenAI(input, format) {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.OPENAI_API_KEY?.trim()) {
     const error = new Error('AI кызматы серверде конфигурацияланган эмес. OPENAI_API_KEY кошуңуз.')
     error.status = 503
+    error.code = 'AI_NOT_CONFIGURED'
     throw error
   }
   let response
@@ -294,7 +297,7 @@ async function callOpenAI(input, format) {
   return output
 }
 
-async function callGemini(promptText, imageDataUrl) {
+async function callGemini(promptText, imageDataUrl, systemInstruction = 'You are a careful botanical plant-identification assistant. Return only valid JSON that exactly follows the requested plant report structure.') {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim()
   if (!apiKey) {
     throw Object.assign(new Error('Gemini API key is missing. Set GEMINI_API_KEY in the server .env file.'), {
@@ -302,43 +305,53 @@ async function callGemini(promptText, imageDataUrl) {
     })
   }
 
-  const mimeMatch = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(imageDataUrl || '')
-  if (!mimeMatch) {
+  const mimeMatch = imageDataUrl
+    ? /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(imageDataUrl)
+    : null
+  if (imageDataUrl && !mimeMatch) {
     throw Object.assign(new Error('Invalid image data or unsupported image format.'), { status: 400, code: 'AI_BAD_IMAGE' })
   }
 
   const configuredModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
-  const models = [...new Set([configuredModel, 'gemini-3.5-flash-lite', 'gemini-3.8-flash'])]
+  const models = [...new Set([
+    configuredModel,
+    'gemini-3.8-flash',
+    'gemini-3.5-flash',
+    'gemini-3.1-flash-lite',
+  ])]
   const retryDelays = [1500, 3000, 5000]
+  const parts = [{ text: promptText }]
+  if (mimeMatch) parts.push({ inlineData: { mimeType: mimeMatch[1], data: mimeMatch[2] } })
+
   const requestBody = JSON.stringify({
     systemInstruction: {
-      parts: [{ text: 'You are a careful botanical plant-identification assistant. Return only valid JSON that exactly follows the requested plant report structure.' }],
+      parts: [{ text: systemInstruction }],
     },
     contents: [{
       role: 'user',
-      parts: [
-        { text: promptText },
-        { inlineData: { mimeType: mimeMatch[1], data: mimeMatch[2] } },
-      ],
+      parts,
     }],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 5000,
-      responseMimeType: 'application/json',
+      maxOutputTokens: imageDataUrl ? 5000 : 4000,
+      ...(imageDataUrl ? { responseMimeType: 'application/json' } : {}),
     },
   })
 
   let lastError
-  for (const model of models) {
+  for (const [modelIndex, model] of models.entries()) {
+    // Retry the configured model with backoff; probe each fallback once so a
+    // busy provider cannot keep the request open longer than the Vite proxy.
+    const modelRetryLimit = modelIndex === 0 ? retryDelays.length : 0
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
-    for (let attempt = 0; attempt <= retryDelays.length; attempt += 1) {
+    for (let attempt = 0; attempt <= modelRetryLimit; attempt += 1) {
       let response
       try {
         response = await fetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: requestBody,
-          signal: AbortSignal.timeout(90_000),
+          signal: AbortSignal.timeout(30_000),
         })
       } catch (providerError) {
         const retryable = ['TimeoutError', 'AbortError', 'TypeError'].includes(providerError?.name)
@@ -352,8 +365,14 @@ async function callGemini(promptText, imageDataUrl) {
       if (response) {
         const data = await response.json().catch(() => ({}))
         if (response.ok) {
-          const text = data.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('').trim()
+          const candidate = data.candidates?.[0]
+          const text = data.candidates?.[0]?.content?.parts
+            ?.filter((part) => part.thought !== true)
+            .map((part) => part.text || '')
+            .join('')
+            .trim()
           if (!text) throw Object.assign(new Error('Gemini returned an empty response.'), { status: 502, code: 'AI_PROVIDER' })
+          if (imageDataUrl) log('info', `Gemini image completion received: finish=${candidate?.finishReason || 'unknown'}, chars=${text.length}, json=${text.trimStart().startsWith('{')}`)
           return text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim()
         }
 
@@ -374,14 +393,14 @@ async function callGemini(promptText, imageDataUrl) {
         if (modelUnavailable) break
       }
 
-      if (lastError?.retryable && attempt < retryDelays.length) {
+      if (lastError?.retryable && attempt < modelRetryLimit) {
         await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]))
         continue
       }
       break
     }
     if (!lastError?.retryable && !lastError?.modelUnavailable) throw lastError
-    log('warn', `Gemini model ${model} unavailable after retry sequence; trying fallback model.`)
+    log('warn', `Gemini model ${model} unavailable after its retry policy; trying the next model.`)
   }
 
   throw lastError || Object.assign(new Error('Gemini models are currently unavailable.'), { status: 503, code: 'AI_PROVIDER' })
@@ -496,7 +515,6 @@ async function handleIdentify(body) {
 
   // ── Step 1: Try PlantNet first ────────────────────────────────────────────
   const plantNetHint = await callPlantNet(image.dataUrl, language)
-  let source = 'openai'
 
   // Build the prompt — if PlantNet gave us a name, inject it so OpenAI gives
   // a more precise report instead of guessing from scratch.
@@ -509,7 +527,6 @@ async function handleIdentify(body) {
     : ''
 
   if (plantNetHint) {
-    source = 'plantnet+openai'
     log('info', `PlantNet hint injected into OpenAI prompt: ${plantNetHint.scientificName}`)
   } else {
     log('info', 'No PlantNet hint — OpenAI will identify from image alone')
@@ -521,9 +538,10 @@ async function handleIdentify(body) {
 Separate visible evidence from species-level general knowledge. condition fields must describe only what is actually visible. Never diagnose a disease or pest from an image alone; say signs are not visible or cannot be confirmed if uncertain. For habitat, maturity time, lifespan, soil condition, moisture, fertilizer need, root health, pot size, and watering urgency, do not pretend these are knowable from one photo. State clearly in all three languages when unknown or not assessable from the image. For care advice, make species-appropriate conditional recommendations and explain the reason in the same field. Do not prescribe watering solely by a fixed calendar: recommend checking soil moisture and account for season, pot, and environment. The personal plan must be conservative, actionable, and tailored to visible signs; avoid recommending fertilizer to a stressed plant unless justified. Include a recovery plan only when symptoms are visible; otherwise explain that no clear recovery intervention is indicated. Ask concise follow-up questions in followUpQuestions when key context (soil moisture, light, pot drainage, recent care, season) is needed to make a safe recommendation. Keep confidence between 0 and 1. If not recognized, set every localized value to empty strings and all arrays to empty.`
 
   let raw
-  const preferredProvider = (process.env.AI_PROVIDER || '').trim().toLowerCase()
+  let source
   const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim())
   const hasOpenAI = Boolean(process.env.OPENAI_API_KEY?.trim())
+  const preferredProvider = (process.env.AI_PROVIDER || (hasGemini ? 'gemini' : 'openai')).trim().toLowerCase()
 
   if (!hasGemini && !hasOpenAI) {
     const error = new Error('AI service is not configured. Add GEMINI_API_KEY or OPENAI_API_KEY to the server .env file.')
@@ -531,9 +549,6 @@ Separate visible evidence from species-level general knowledge. condition fields
     error.code = 'AI_NOT_CONFIGURED'
     throw error
   }
-
-  const tryGemini = hasGemini
-  const tryOpenAI = hasOpenAI
 
   const openAICall = () => callOpenAI([{
     role: 'user',
@@ -573,7 +588,17 @@ Separate visible evidence from species-level general knowledge. condition fields
   }
 
   let result
-  try { result = JSON.parse(raw) } catch { throw Object.assign(new Error('AI жыйынтыгын окуу мүмкүн болгон жок. Кайра аракет кылыңыз.'), { status: 502 }) }
+  try {
+    result = JSON.parse(raw)
+  } catch (parseError) {
+    log('warn', `Plant report JSON parse failed (${raw.length} chars): ${parseError.message}`)
+    const firstBrace = raw.indexOf('{')
+    const lastBrace = raw.lastIndexOf('}')
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      try { result = JSON.parse(raw.slice(firstBrace, lastBrace + 1)) } catch { /* handled below */ }
+    }
+    if (!result) throw Object.assign(new Error('AI returned an unreadable plant report. Please try again.'), { status: 502, code: 'AI_BAD_RESPONSE' })
+  }
 
   result.confidence = Math.max(0, Math.min(1, Number(result.confidence) || 0))
   if (result.confidence < 0.65 || !result.names?.ky || !result.names?.ru || !result.names?.en) {
@@ -597,19 +622,48 @@ Separate visible evidence from species-level general knowledge. condition fields
 
 async function handleQuestion(body) {
   const { question, language, plant, history } = body
-  if (typeof question !== 'string' || !question.trim() || question.length > 800) {
-    throw Object.assign(new Error('Суроону 1–800 белгинин ичинде жазыңыз.'), { status: 400 })
-  }
-  if (!plant || typeof plant !== 'object' || typeof plant.scientificName !== 'string') {
-    throw Object.assign(new Error('Адегенде өсүмдүктү сүрөттөн таанытыңыз.'), { status: 400 })
+  if (typeof question !== 'string' || !question.trim() || question.length > 8000) {
+    throw Object.assign(new Error('Question must contain between 1 and 8000 characters.'), { status: 400 })
   }
   const targetLanguage = ['ky', 'ru', 'en'].includes(language) ? language : 'ky'
   const languageName = { ky: 'Kyrgyz', ru: 'Russian', en: 'English' }[targetLanguage]
-  const safeHistory = Array.isArray(history) ? history.slice(-8).map((entry) => `${entry.role === 'assistant' ? 'Assistant' : 'User'}: ${String(entry.text || '').slice(0, 800)}`).join('\n') : ''
-  const text = await callOpenAI([{
-    role: 'user',
-    content: `Answer the user's plant-care question only in ${languageName}. Do not mix languages. Be careful and say when information is uncertain. Stay focused on safe plant care.\nPlant identification: ${JSON.stringify(plant).slice(0, 5000)}\nRecent conversation:\n${safeHistory}\nQuestion: ${question.trim()}`,
-  }])
+  const safeHistory = Array.isArray(history) ? history.slice(-20).map((entry) => {
+    const role = entry?.role === 'assistant' ? 'Assistant' : 'User'
+    const text = typeof entry?.text === 'string' ? entry.text.slice(0, 3000) : ''
+    return `${role}: ${text}`
+  }).filter((entry) => !entry.endsWith(': ')).join('\n') : ''
+  const safePlant = plant && typeof plant === 'object' ? JSON.stringify(plant).slice(0, 5000) : 'Not specified; answer general plant-care questions.'
+  const prompt = `You are GREEN WORLD's knowledgeable, friendly plant-care assistant. Answer the user's latest question clearly and practically, with useful detail and steps when appropriate. Focus on botany, gardening, houseplants, plant health, soil, light, watering, and safe plant care. Reply only in ${languageName}; do not mix languages. Ask a short follow-up if key details such as species, season, pot drainage, or soil moisture are missing. Be honest about uncertainty: distinguish likely causes from a confirmed diagnosis, and never claim certainty from symptoms alone. Prefer checking soil and environmental conditions over rigid watering schedules. Give fertilizer guidance conservatively and warn against applying it to stressed plants without a reason. Avoid recommending pesticides or chemical treatments without explaining label-safe use and basic precautions.\nPlant context (if supplied): ${safePlant}\nRecent conversation:\n${safeHistory}\nLatest question: ${question.trim()}`
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim())
+  const hasOpenAI = Boolean(process.env.OPENAI_API_KEY?.trim())
+  if (!hasGemini && !hasOpenAI) {
+    throw Object.assign(new Error('AI provider is not configured. Set GEMINI_API_KEY or OPENAI_API_KEY.'), {
+      status: 503, code: 'AI_NOT_CONFIGURED',
+    })
+  }
+
+  const preferredProvider = (process.env.AI_PROVIDER || '').trim().toLowerCase()
+  const useGemini = preferredProvider === 'gemini' || !hasOpenAI
+  let text
+  if (useGemini && hasGemini) {
+    try {
+      text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.')
+    } catch (providerError) {
+      if (!hasOpenAI || providerError.code === 'AI_RATE_LIMIT') throw providerError
+      log('warn', `Gemini plant-care answer failed; falling back to OpenAI: ${providerError.message}`)
+      text = await callOpenAI([{ role: 'user', content: prompt }])
+    }
+  } else if (hasOpenAI) {
+    try {
+      text = await callOpenAI([{ role: 'user', content: prompt }])
+    } catch (providerError) {
+      if (!hasGemini || providerError.code === 'AI_RATE_LIMIT') throw providerError
+      log('warn', `OpenAI plant-care answer failed; falling back to Gemini: ${providerError.message}`)
+      text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.')
+    }
+  } else {
+    text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.')
+  }
   return { answer: text }
 }
 
@@ -717,6 +771,8 @@ const server = http.createServer(async (req, res) => {
       provider: process.env.AI_PROVIDER || (process.env.GEMINI_API_KEY ? 'gemini' : 'openai'),
       gemini: !!process.env.GEMINI_API_KEY,
       openai: !!process.env.OPENAI_API_KEY,
+      aiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim()),
+      model: process.env.AI_PROVIDER === 'openai' ? process.env.OPENAI_MODEL || 'gpt-4.1-mini' : process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       plantnet: !!process.env.PLANTNET_API_KEY,
     })
   }

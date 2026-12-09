@@ -70,9 +70,6 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const ThemeButton = () => <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={copy.theme} title={copy.theme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
-  const ProfileLink = () => <Link className="profile-button" to="/profile" aria-label={t('common.profile')} onClick={handleNavigationClick}><UserRound size={20} /></Link>
-
   return (
     <header className="navbar">
       <div className="nav-inner container">
@@ -93,9 +90,9 @@ export default function Navbar() {
 
         <div className="nav-actions desktop-actions">
           <div className="nav-ai-actions">{aiLinks.map(renderAiLink)}</div>
-          <ThemeButton />
+          <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={copy.theme} title={copy.theme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
           <LangDropdown current={lang} onChange={setLanguage} />
-          <ProfileLink />
+          <Link className="profile-button" to="/profile" aria-label={t('common.profile')} onClick={handleNavigationClick}><UserRound size={20} /></Link>
         </div>
 
         <button className="menu-button" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={t('common.menu')}>
@@ -106,9 +103,9 @@ export default function Navbar() {
           {[...primaryLinks, ...secondaryLinks].map((link) => renderLink(link))}
           {aiLinks.map(renderAiLink)}
           <div className="mobile-nav-actions">
-            <ThemeButton />
+            <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={copy.theme} title={copy.theme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
             <LangDropdown current={lang} onChange={setLanguage} />
-            <ProfileLink />
+            <Link className="profile-button" to="/profile" aria-label={t('common.profile')} onClick={handleNavigationClick}><UserRound size={20} /></Link>
           </div>
         </nav>
       </div>

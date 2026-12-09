@@ -9,21 +9,21 @@ export default function Footer() {
     ky: {
       slogan: 'Өсүмдүктөрүңүзгө акурат кам көрүүңүздүн оңой жолу.',
       quick: 'Ыкчам шилтемелер', gallery: 'Галерея', community: 'Коомчулук', ai: 'AI сканер', plants: 'Өсүмдүктөр',
-      service: 'Кардарларга кызмат', help: 'Жардам борбору', returns: 'Кайтаруу', shipping: 'Жеткирүү', warranty: 'Кепилдик',
+      service: 'Бөлүмдөр', help: 'Сугаруу календары', returns: 'Менин бакчам', shipping: 'Профиль',
       contact: 'Байланыш', address: 'Бишкек, Кыргызстан', copyright: '© 2026 Менин бакчам. Бардык укуктар корголгон.',
       brandBefore: 'Менин', brandAccent: 'бакчам',
     },
     ru: {
       slogan: 'Умный способ заботиться о ваших растениях.',
       quick: 'Быстрые ссылки', gallery: 'Галерея', community: 'Сообщество', ai: 'AI Скан', plants: 'Растения',
-      service: 'Обслуживание', help: 'Центр помощи', returns: 'Возврат', shipping: 'Доставка', warranty: 'Гарантия',
+      service: 'Разделы сайта', help: 'Календарь ухода', returns: 'Мой сад', shipping: 'Профиль',
       contact: 'Контакты', address: 'Бишкек, Кыргызстан', copyright: '© 2026 Мой сад. Все права защищены.',
       brandBefore: 'Мой', brandAccent: 'сад',
     },
     en: {
       slogan: 'The smart way to care for your plants.',
       quick: 'Quick Links', gallery: 'Gallery', community: 'Community', ai: 'AI Scan', plants: 'Plants',
-      service: 'Customer Service', help: 'Help Center', returns: 'Returns', shipping: 'Shipping Info', warranty: 'Warranty',
+      service: 'Explore', help: 'Care calendar', returns: 'My Garden', shipping: 'Profile',
       contact: 'Contact Us', address: 'Bishkek, Kyrgyzstan', copyright: '© 2026 My Garden. All rights reserved.',
       brandBefore: 'My', brandAccent: 'Garden',
     },
@@ -49,10 +49,9 @@ export default function Footer() {
 
       <nav className="footer-links-column" aria-label={copy.service}>
         <h3>{copy.service}</h3>
-        <Link to="/">{copy.help}</Link>
-        <Link to="/">{copy.returns}</Link>
-        <Link to="/">{copy.shipping}</Link>
-        <Link to="/">{copy.warranty}</Link>
+        <Link to="/calendar">{copy.help}</Link>
+        <Link to="/my-garden">{copy.returns}</Link>
+        <Link to="/profile">{copy.shipping}</Link>
       </nav>
 
       <div className="footer-contact">

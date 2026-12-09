@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { UserRound, Mail, LogOut, Leaf, Heart, Sprout, KeyRound, MailCheck, X, ArrowLeft, Loader2 } from 'lucide-react'
+import { Mail, LogOut, Leaf, Heart, Sprout, KeyRound, MailCheck, X, ArrowLeft, Loader2, Eye, EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../services/firebase'
 import './Profile.css'
@@ -172,30 +173,45 @@ function ForgotPasswordModal({ initialEmail, lang, onClose }) {
 
 export default function Profile() {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
   const lang = ['ky', 'ru', 'en'].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'ky'
   const [resetOpen, setResetOpen] = useState(false)
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
 
   const closeReset = useCallback(() => setResetOpen(false), [])
 
   const submit = async (event) => {
     event.preventDefault()
-    if (!isFirebaseConfigured) {
+    if (!isFirebaseConfigured || !auth) {
       setMessage(t('profile.firebase'))
       return
     }
+    setMessage('')
     try {
       if (mode === 'login') {
-        await signInWithEmailAndPassword(auth, email, password)
+        await signInWithEmailAndPassword(auth, email.trim(), password)
       } else {
-        await createUserWithEmailAndPassword(auth, email, password)
+        await createUserWithEmailAndPassword(auth, email.trim(), password)
       }
-      setMessage(mode === 'login' ? t('profile.welcome') : t('profile.created'))
+      // Firebase resolves these promises only after the credential is established.
+      // Its auth state is updated before navigating away from this form.
+      navigate('/', { replace: true })
     } catch (error) {
-      setMessage(error.message)
+      const messages = {
+        'auth/invalid-email': t('profile.invalidEmail'),
+        'auth/email-already-in-use': t('profile.emailInUse'),
+        'auth/weak-password': t('profile.weakPassword'),
+        'auth/invalid-credential': t('profile.invalidCredentials'),
+        'auth/wrong-password': t('profile.invalidCredentials'),
+        'auth/user-not-found': t('profile.invalidCredentials'),
+        'auth/too-many-requests': t('profile.tooManyAttempts'),
+        'auth/network-request-failed': t('profile.networkError'),
+      }
+      setMessage(messages[error?.code] || t('profile.authError'))
     }
   }
 
@@ -263,11 +279,11 @@ export default function Profile() {
               </p>
             </div>
 
-            <div className="auth-tabs">
-              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
+            <div className="auth-tabs" role="tablist" aria-label={t('profile.title')}>
+              <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setMessage('') }}>
                 {t('profile.login')}
               </button>
-              <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>
+              <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMessage('') }}>
                 {t('profile.signup')}
               </button>
             </div>
@@ -284,7 +300,18 @@ export default function Profile() {
                 {t('profile.password')}
                 <div className="auth-input-wrap">
                   <KeyRound size={17} />
-                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" minLength={6} required />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="********"
+                    minLength={6}
+                    required
+                  />
+                  <button type="button" className="password-visibility-toggle" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? t('profile.hidePassword') : t('profile.showPassword')} aria-pressed={showPassword}>
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
                 </div>
               </label>
               {mode === 'login' && (

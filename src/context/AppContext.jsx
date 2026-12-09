@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import i18n from '../i18n'
 import { AppContext } from './app-context'
 import { loadPersistent, savePersistent } from '../utils/persistence'
@@ -6,7 +6,7 @@ import { loadPersistent, savePersistent } from '../utils/persistence'
 function getInitialTheme() {
   const saved = loadPersistent('green-world-theme', null)
   if (saved === 'dark' || saved === 'light') return saved
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'light'
 }
 
 export function AppProvider({ children }) {
@@ -34,7 +34,7 @@ export function AppProvider({ children }) {
     void i18n.changeLanguage(language)
   }, [language])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const isDark = theme === 'dark'
     document.documentElement.classList.toggle('dark', isDark)
     document.documentElement.setAttribute('data-theme', theme)

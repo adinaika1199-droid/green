@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
 
   server: {
+    host: '127.0.0.1',
     port: 5173,
     strictPort: false, // try next port if 5173 is taken
 
@@ -15,8 +16,9 @@ export default defineConfig({
         target: 'http://127.0.0.1:8787',
         changeOrigin: true,       // rewrites Host header → no CORS issue
         secure: false,
-        timeout: 95_000,          // slightly above the 90 s OpenAI timeout
-        proxyTimeout: 95_000,
+        // Gemini may retry one primary model and one fallback (30 s per try).
+        timeout: 360_000,
+        proxyTimeout: 360_000,
         configure: (proxy) => {
           proxy.on('error', (err, req) => {
             // Readable error when the API server is not running

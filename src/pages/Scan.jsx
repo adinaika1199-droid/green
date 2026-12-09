@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Camera, Check, CircleAlert, Leaf, LoaderCircle, MessageCircle,
   RefreshCw, Save, Send, Sparkles, Volume2, VolumeX, X, ImagePlus,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { scanTranslations } from '../data/scanTranslations'
+import { getAiErrorKind, requestAiJson } from '../services/aiApi'
 import './Scan.css'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -99,7 +101,7 @@ function InfoSection({ title, entries, lang }) {
 }
 
 /** Main identified-plant card (header + names + care actions) */
-function PlantCard({ result, lang, text, saved, onSave, speaking, onToggleSpeech, analyzing, onRetry }) {
+function PlantCard({ result, lang, text, saved, onSave, speaking, onToggleSpeech, analyzing, onRetry, onDiscuss }) {
   const name = loc(result.names, lang)
   return (
     <article className="scan-plant-card">
@@ -157,6 +159,9 @@ function PlantCard({ result, lang, text, saved, onSave, speaking, onToggleSpeech
         </button>
         <button type="button" className="button scan-secondary" onClick={onRetry} disabled={analyzing}>
           <RefreshCw size={17} /> {text.retake}
+        </button>
+        <button type="button" className="button primary scan-discuss-ai" onClick={onDiscuss}>
+          <MessageCircle size={17} /> {text.discussAI}
         </button>
       </div>
     </article>
@@ -298,6 +303,7 @@ function ChatSection({ visibleChat, asking, question, onQuestionChange, onSubmit
 
 // ─── Main page component ──────────────────────────────────────────────────────
 export default function Scan() {
+  const navigate = useNavigate()
   const galleryRef = useRef(null)
   const videoRef   = useRef(null)
   const streamRef  = useRef(null)
@@ -306,7 +312,7 @@ export default function Scan() {
   const { i18n }   = useTranslation()
   const lang = ['ky', 'ru', 'en'].includes(i18n.resolvedLanguage)
     ? i18n.resolvedLanguage : 'ky'
-  const text = scanTranslations[lang]
+  const text = { ...scanTranslations[lang], discussAI: ({ ky: 'AI менен талкуулоо', ru: 'Обсудить с AI', en: 'Discuss with AI' })[lang] }
 
   const [image,       setImage]       = useState(null)
   const [result,      setResult]      = useState(null)
@@ -374,7 +380,7 @@ export default function Scan() {
     console.log('Size       :', Math.round(dataUrl.length / 1024), 'KB')
     console.groupEnd()
 
-    const capturedImage = { name: `camera-${Date.now()}.jpg`, dataUrl }
+    const capturedImage = { name: 'camera-capture.jpg', dataUrl }
     setImage(capturedImage)
     setResult(null); setSaved(false); setChat([]); setError('')
     closeCamera()
@@ -450,32 +456,12 @@ export default function Scan() {
       formData.append('language', lang)
       formData.append('image', imageBlob, selectedImage.name)
 
-      const res = await fetch(ENDPOINT, {
+      const payload = await requestAiJson(ENDPOINT, {
         method: 'POST',
         body: formData,
       })
 
-      console.group('[GreenWorld] 📡 Response')
-      console.log('Status       :', res.status, res.statusText)
-      console.log('Content-Type :', res.headers.get('content-type'))
-      console.groupEnd()
-
-      const payload = await res.json().catch(() => ({}))
-
       if (requestId !== identifyRequestRef.current) return
-
-      if (!res.ok) {
-        console.warn('[GreenWorld] ❌ Error payload:', payload)
-        setError(
-          payload.code === 'AI_AUTH'       ? 'invalidKey'    :
-          payload.code === 'AI_RATE_LIMIT' ? 'rateLimited'   :
-          res.status === 413               ? 'tooLarge'      :
-          res.status === 400               ? 'badFormat'     :
-          res.status === 503               || payload.code === 'AI_NOT_CONFIGURED'
-                                           ? 'notConfigured' : 'errorGeneric'
-        )
-        return
-      }
 
       if (!payload || typeof payload.recognized !== 'boolean') {
         throw new Error('invalid-response')
@@ -494,8 +480,11 @@ export default function Scan() {
     } catch (err) {
       if (requestId !== identifyRequestRef.current) return
       console.error('[GreenWorld] 💥 Fetch error:', err)
-      setError('errorGeneric')
-      setErrorDetail(navigator.onLine ? '' : text.offline)
+      if (err.status === 413) { setError('tooLarge'); setErrorDetail(''); return }
+      if (err.status === 400) { setError('badFormat'); setErrorDetail(''); return }
+      const kind = getAiErrorKind(err)
+      setError(kind === 'AI_AUTH' ? 'invalidKey' : kind === 'AI_RATE_LIMIT' ? 'rateLimited' : kind === 'AI_NOT_CONFIGURED' ? 'notConfigured' : kind === 'AI_PROVIDER' ? 'aiUnavailable' : 'errorGeneric')
+      setErrorDetail(!navigator.onLine ? text.offline : kind === 'API_UNAVAILABLE' || kind === 'API_TIMEOUT' ? err.message : '')
     } finally {
       if (requestId === identifyRequestRef.current) setAnalyzing(false)
     }
@@ -513,6 +502,31 @@ export default function Scan() {
     }
     localStorage.setItem(SAVED_KEY, JSON.stringify([entry, ...entries].slice(0, 30)))
     setSaved(true)
+  }
+
+  const discussWithAI = () => {
+    if (!result?.recognized) return
+    const name = loc(result.names, lang) || result.scientificName
+    const plantContext = {
+      commonName: name,
+      scientificName: result.scientificName,
+      type: loc(result.kind, lang),
+      visibleCondition: Object.fromEntries(Object.entries(result.condition || {}).map(([key, value]) => [key, loc(value, lang)]).filter(([, value]) => value)),
+      currentNeeds: Object.fromEntries(Object.entries(result.needs || {}).map(([key, value]) => [key, loc(value, lang)]).filter(([, value]) => value)),
+      care: Object.fromEntries(Object.entries(result.care || {}).filter(([key]) => key !== 'pests').map(([key, value]) => [key, Array.isArray(value) ? value.map((item) => loc(item, lang)) : loc(value, lang)]).filter(([, value]) => value && (!Array.isArray(value) || value.length))),
+      recovery: {
+        causes: (result.recovery?.causes || []).map((item) => loc(item, lang)).filter(Boolean),
+        steps: (result.recovery?.steps || []).map((item) => loc(item, lang)).filter(Boolean),
+        plan: loc(result.recovery?.plan, lang),
+      },
+    }
+    const question = ({
+      ky: `AI Scan өсүмдүктү ${name} (${result.scientificName}) деп тааныды. Аны кантип туура багуу керектигин жана сканда көрүнгөн белгилер эмнени билдирерин кененирээк айтып берчи.`,
+      ru: `AI Scan распознал растение: ${name} (${result.scientificName}). Расскажи подробнее, как за ним ухаживать и что означают замеченные на фото признаки.`,
+      en: `AI Scan identified this plant as ${name} (${result.scientificName}). Please explain how to care for it and what the visible signs in the scan may mean.`,
+    })[lang]
+    try { localStorage.setItem('green-world-ai-chat-plant-context', JSON.stringify(plantContext)) } catch { /* The handoff still works for this navigation if storage is unavailable. */ }
+    navigate('/ai-chat', { state: { plantChatHandoff: { id: `${Date.now()}-${result.scientificName}`, plant: plantContext, question } } })
   }
 
   // ── Speech ────────────────────────────────────────────────────────────────
@@ -547,16 +561,15 @@ export default function Scan() {
     setChat((c) => [...c, { role: 'user', text: prompt, language: lang }])
     setQuestion(''); setAsking(true); setError('')
     try {
-      const res = await fetch(QUESTION_ENDPOINT, {
+      const payload = await requestAiJson(QUESTION_ENDPOINT, {
         method:  'POST',
         headers: { 'content-type': 'application/json' },
         body:    JSON.stringify({ question: prompt, language: lang, plant: result, history: visibleChat }),
       })
-      const payload = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error('request')
       setChat((c) => [...c, { role: 'assistant', text: payload.answer, language: lang }])
-    } catch {
-      setError('errorGeneric')
+    } catch (error) {
+      const kind = getAiErrorKind(error)
+      setError(kind === 'AI_AUTH' ? 'invalidKey' : kind === 'AI_RATE_LIMIT' ? 'rateLimited' : kind === 'AI_NOT_CONFIGURED' ? 'notConfigured' : kind === 'AI_PROVIDER' ? 'aiUnavailable' : 'errorGeneric')
     } finally {
       setAsking(false)
     }
@@ -693,6 +706,7 @@ export default function Scan() {
                   onToggleSpeech={toggleSpeech}
                   analyzing={analyzing}
                   onRetry={identify}
+                  onDiscuss={discussWithAI}
                 />
 
                 {/* 4b. Overview */}

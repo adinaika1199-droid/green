@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Search, Droplets, Sun, Heart, Leaf, X, Sparkles, LoaderCircle } from 'lucide-react'
 import { plants, localizedPlantText, buildSearchIndex } from '../data/plants'
 import { useApp } from '../context/useApp'
+import { requestAiJson } from '../services/aiApi'
 
 // ─── Search index (built once, never rebuilt) ────────────────────────────────
 const SEARCH_INDEX = plants.map((p) => ({ id: p.id, index: buildSearchIndex(p) }))
@@ -138,14 +139,12 @@ export default function LegacyPlants() {
     setAiPlants([])
 
     try {
-      const res = await fetch('/api/plant/search', {
+      const payload = await requestAiJson('/api/plant/search', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ query, language }),
         signal: ctrl.signal,
       })
-      const payload = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(payload.error || 'server')
       setAiPlants(Array.isArray(payload.plants) ? payload.plants : [])
       setAiStatus('done')
     } catch (err) {

@@ -1,7 +1,11 @@
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Droplets, Sun, Thermometer, Cloud, Sprout, Leaf, Heart, ShieldCheck, Bug, Sparkles } from 'lucide-react'
 import { plants, localizedPlantText } from '../data/plants'
+import { normalizeFirestorePlant } from '../data/normalizeFirestorePlant'
+import { doc, onSnapshot } from 'firebase/firestore'
+import { db } from '../services/firebase'
 import { useApp } from '../context/useApp'
 
 export default function PlantDetail() {
@@ -9,8 +13,30 @@ export default function PlantDetail() {
   const navigate = useNavigate()
   const { i18n } = useTranslation()
   const { favorites, toggleFavorite } = useApp()
+  const [firestoreLookup, setFirestoreLookup] = useState({ id: null, resolved: !db, plant: null })
   const language = ['ky','ru','en'].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'ky'
-  const plant = plants.find((item) => item.id === id)
+  useEffect(() => {
+    if (!db || !id) return undefined
+    const unsubscribe = onSnapshot(
+      doc(db, 'plants', id),
+      (snapshot) => {
+        setFirestoreLookup({
+          id,
+          resolved: true,
+          plant: snapshot.exists()
+            ? normalizeFirestorePlant({ id: snapshot.id, ...snapshot.data() })
+            : null,
+        })
+      },
+      () => {
+        setFirestoreLookup({ id, resolved: true, plant: null })
+      },
+    )
+    return unsubscribe
+  }, [id])
+  const firestorePlant = firestoreLookup.id === id ? firestoreLookup.plant : null
+  const plant = firestorePlant || plants.find((item) => item.id === id)
+  const firestorePending = Boolean(db && (firestoreLookup.id !== id || !firestoreLookup.resolved))
 
   const copy = {
     ky:{back:'Каталогго кайтуу',watering:'Сугаруу',light:'Жарык',temperature:'Температура',humidity:'Нымдуулук',soil:'Топурак',care:'Кам көрүү',benefits:'Пайдалы жактары',diseases:'Болушу мүмкүн болгон оорулар',garden:'Менин бакчага кошуу',favorite:'Сүйүктүүлөргө кошуу',removeFavorite:'Сүйүктүүлөрдөн алып салуу',empty:'Өсүмдүк табылган жок'},
@@ -18,6 +44,7 @@ export default function PlantDetail() {
     en:{back:'Back to catalog',watering:'Watering',light:'Light',temperature:'Temperature',humidity:'Humidity',soil:'Soil',care:'Care',benefits:'Benefits',diseases:'Possible problems',garden:'Add to My Garden',favorite:'Add to favorites',removeFavorite:'Remove from favorites',empty:'Plant not found'},
   }[language]
 
+  if (!plant && firestorePending) return <main className="page-section"><div className="container empty-state" aria-live="polite"><Leaf size={38}/><p>Өсүмдүк жүктөлүүдө…</p></div></main>
   if (!plant) return <main className="page-section"><div className="container empty-state"><Leaf size={38}/><h2>{copy.empty}</h2><Link className="button primary" to="/plants">{copy.back}</Link></div></main>
 
   const name = localizedPlantText(plant.name, language)

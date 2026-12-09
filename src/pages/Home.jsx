@@ -124,7 +124,11 @@ export default function Home() {
   const { language } = useApp()
   const lang = ['ky', 'ru', 'en'].includes(language) ? language : 'ky'
   const t = L[lang]
-  const featured = plants.slice(0, 4)
+  const featured = [
+    ...plants.slice(0, 4),
+    plants.find((plant) => plant.id === 'monstera'),
+    plants.find((plant) => plant.id === 'zamioculcas'),
+  ].filter(Boolean)
 
   return (
     <>
@@ -307,8 +311,8 @@ export default function Home() {
                     <span className="plant-category-badge">
                       {localizedPlantText(plant.category, lang)}
                     </span>
-                    <span className={`plant-difficulty diff-${i % 3}`}>
-                      {['Оңой','Орточо','Татаал'][i % 3]}
+                    <span className={`plant-difficulty diff-${i >= 4 ? 0 : i % 3}`}>
+                      {i >= 4 ? 'Оңой' : ['Оңой','Орточо','Татаал'][i % 3]}
                     </span>
                   </div>
                   <div className="plant-card-body">

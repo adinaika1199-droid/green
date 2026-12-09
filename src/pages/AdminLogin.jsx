@@ -13,6 +13,8 @@ const messages = {
   'auth/network-request-failed': 'Нет подключения к интернету.',
 }
 const ADMIN_EMAIL = 'admin@adina.com'
+const ADMIN_UID = '0gplnjjvGgZQDeBprJ7U81KGEjw1'
+const isAdmin = (user) => user?.uid === ADMIN_UID || user?.email === ADMIN_EMAIL
 
 const STATS = [
   { icon: Sprout,   value: '12K+', label: 'Растений'      },
@@ -27,7 +29,7 @@ export default function AdminLogin() {
   const [error,    setError]    = useState('')
   const [loading,  setLoading]  = useState(false)
 
-  if (auth?.currentUser?.email === ADMIN_EMAIL) return <Navigate to="/admin" replace />
+  if (isAdmin(auth?.currentUser)) return <Navigate to="/admin" replace />
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -39,7 +41,7 @@ export default function AdminLogin() {
     setLoading(true)
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password)
-      if (cred.user.email !== ADMIN_EMAIL) {
+      if (!isAdmin(cred.user)) {
         await signOut(auth)
         setError('У этой учётной записи нет доступа к панели администратора.')
         return

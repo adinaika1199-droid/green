@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Heart, ImagePlus, Menu, MessageCircle, Search, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Heart, ImagePlus, Leaf, MessageCircle, Search, Trash2, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { loadPersistent, savePersistent, onPersistentChange } from '../utils/persistence'
 import './Gallery.css'
 
 const GALLERY_KEY = 'green-world-gallery'
+const plantImage = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
 const STARTER_IMAGES = [
-  { src: '/plants/rose.jpg', name: 'Роза', category: 'myFlowers', height: 300, likes: 25, comments: 4 },
-  { src: '/plants/cactus.jpg', name: 'Кактус', category: 'indoor', height: 220, likes: 18, comments: 3 },
-  { src: '/plants/ficus-lyrata.jpg', name: 'Фикус Бенджамина', category: 'indoor', height: 270, likes: 32, comments: 7 },
-  { src: '/plants/echeveria.jpg', name: 'Эхеверия', category: 'myFlowers', height: 210, likes: 14, comments: 2 },
-  { src: '/plants/aloe.jpg', name: 'Алоэ', category: 'treatment', height: 250, likes: 21, comments: 5 },
-  { src: '/plants/impatiens.jpg', name: 'Импатиенс', category: 'disease', height: 310, likes: 28, comments: 6 },
-  { src: '/plants/kalanchoe.jpg', name: 'Каланхоэ', category: 'tips', height: 230, likes: 16, comments: 3 },
-  { src: '/plants/calathea.jpg', name: 'Калатея', category: 'indoor', height: 290, likes: 24, comments: 4 },
+  { src: plantImage('/plants/rose.jpg'), name: 'Роза', category: 'myFlowers', height: 300, likes: 25, comments: 4 },
+  { src: plantImage('/plants/cactus.jpg'), name: 'Кактус', category: 'indoor', height: 220, likes: 18, comments: 3 },
+  { src: plantImage('/plants/ficus-lyrata.jpg'), name: 'Фикус Бенджамина', category: 'indoor', height: 270, likes: 32, comments: 7 },
+  { src: plantImage('/plants/echeveria.jpg'), name: 'Эхеверия', category: 'myFlowers', height: 210, likes: 14, comments: 2 },
+  { src: plantImage('/plants/aloe.jpg'), name: 'Алоэ', category: 'treatment', height: 250, likes: 21, comments: 5 },
+  { src: plantImage('/plants/impatiens.jpg'), name: 'Импатиенс', category: 'disease', height: 310, likes: 28, comments: 6 },
+  { src: plantImage('/plants/kalanchoe.jpg'), name: 'Каланхоэ', category: 'tips', height: 230, likes: 16, comments: 3 },
+  { src: plantImage('/plants/calathea.jpg'), name: 'Калатея', category: 'indoor', height: 290, likes: 24, comments: 4 },
 ]
 
 const CATEGORIES = ['all', 'myFlowers', 'indoor', 'disease', 'tips', 'treatment']
@@ -28,6 +30,7 @@ export default function Gallery() {
   const inputRef = useRef(null)
   const [customImages, setCustomImages] = useState(loadGallery)
   const [selected, setSelected] = useState(null)
+  const [failedSources, setFailedSources] = useState(() => new Set())
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -65,6 +68,8 @@ export default function Gallery() {
     if (selected?.id === id) setSelected(null)
   }
 
+  const markImageFailed = (src) => setFailedSources((current) => new Set(current).add(src))
+
   const images = [
     ...customImages,
     ...STARTER_IMAGES.map((item, index) => ({ ...item, id: `starter-${index}`, author: 'Айпери' })),
@@ -81,13 +86,10 @@ export default function Gallery() {
     <div className="gallery-shell">
       <header className="gallery-header">
         <div className="gallery-header-left">
-          <button type="button" className="gallery-menu-button" onClick={() => window.history.back()} aria-label={t('galleryPage.back')}>
+          <Link to="/" className="gallery-menu-button" aria-label={t('galleryPage.back')}>
             <ArrowLeft size={21}/>
-          </button>
+          </Link>
           <h1>{t('galleryPage.title')}</h1>
-          <button type="button" className="gallery-menu-button gallery-menu-desktop" aria-label={t('galleryPage.menu')}>
-            <Menu size={21}/>
-          </button>
         </div>
         <div className="gallery-header-actions">
           {searchOpen && <input
@@ -100,7 +102,7 @@ export default function Gallery() {
           <button type="button" className="gallery-icon-button" onClick={() => setSearchOpen((open) => !open)} aria-label={t('galleryPage.search')}>
             {searchOpen ? <X size={19}/> : <Search size={19}/>} 
           </button>
-          <button type="button" className="gallery-avatar" aria-label={t('galleryPage.profile')}>А</button>
+          <Link to="/profile" className="gallery-avatar" aria-label={t('galleryPage.profile')}>А</Link>
         </div>
       </header>
 
@@ -116,7 +118,9 @@ export default function Gallery() {
       <section className="gallery-masonry" aria-live="polite">
         {visibleImages.map((image) => <article className="gallery-card" key={image.id}>
           <button type="button" className="gallery-image-button" onClick={() => setSelected(image)} aria-label={`${image.name} ${t('galleryPage.openPhoto')}`}>
-            <img src={image.src} alt={image.name} />
+            {failedSources.has(image.src)
+              ? <span className="gallery-image-fallback" aria-hidden="true"><Leaf size={42}/></span>
+              : <img src={image.src} alt={image.name} onError={() => markImageFailed(image.src)} />}
             <span className="gallery-card-shade" />
             <span className="gallery-card-name">{image.name}</span>
             <span className="gallery-card-author"><span className="gallery-card-avatar">А</span>{image.author || 'Айпери'}</span>
@@ -130,8 +134,6 @@ export default function Gallery() {
 
         {visibleImages.length === 0 && <div className="gallery-empty">{t('galleryPage.notFound')}</div>}
       </section>
-
-      <div className="gallery-loader" aria-label={t('galleryPage.loading')}><span /></div>
 
       <button type="button" className="gallery-fab" onClick={() => inputRef.current?.click()} aria-label={t('galleryPage.upload')}>
         <ImagePlus size={23}/>
@@ -148,7 +150,9 @@ export default function Gallery() {
 
       {selected && <div className="gallery-lightbox" role="dialog" aria-modal="true" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
         <button type="button" className="gallery-lightbox-close" onClick={() => setSelected(null)} aria-label={t('galleryPage.close')}><X size={22}/></button>
-        <img src={selected.src} alt={selected.name}/>
+        {failedSources.has(selected.src)
+          ? <div className="gallery-lightbox-fallback"><Leaf size={56}/><span>{selected.name}</span></div>
+          : <img src={selected.src} alt={selected.name} onError={() => markImageFailed(selected.src)}/>}
       </div>}
     </div>
   </main>

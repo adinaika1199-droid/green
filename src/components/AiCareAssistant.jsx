@@ -1,18 +1,11 @@
 import { useState } from 'react'
 import { Bot, Settings, Send, X, Eye, EyeOff } from 'lucide-react'
+import { requestAiJson } from '../services/aiApi'
 
 const SETTINGS_KEY = 'green-world-ai-settings'
 
 function loadSettings() {
   try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') } catch { return {} }
-}
-
-function providerError(status, message) {
-  if (status === 401 || status === 403) return 'API ачкычы жараксыз же мүмкүнчүлүгү жок. Жаңы ачкыч түзүп, модельге уруксаты бар экенин текшериңиз.'
-  if (status === 429) return 'Сурам чеги же квота бүттү. Аккаунттагы лимитти жана төлөм планын текшерип, кийин кайра аракет кылыңыз.'
-  if (status === 400) return `Сурам кабыл алынбады: ${message || 'модельдин же сурамдын форматын текшеріңіз.'}`
-  if (status >= 500) return 'AI кызматы убактылуу иштебей жатат. Бир аздан кийин кайра аракет кылыңыз.'
-  return message || 'Сурам аткарылбай калды.'
 }
 
 export default function AiCareAssistant({ plants = [] }) {
@@ -55,7 +48,7 @@ export default function AiCareAssistant({ plants = [] }) {
         const history = (plant.history || []).slice(-12).map((entry) => `${entry.title}: ${entry.date}${entry.height ? `, ${entry.height} см, ${entry.stage || ''}` : ''}${entry.note ? `, ${entry.note}` : ''}`).join('; ')
         return `${plant.name} (${plant.category || 'Бөлмө гүлү'}, ${plant.growthStage || 'Үрөн'}), ар ${plant.wateringFrequency || 7} күндө сугаруу, тарых: ${history || 'жазуу жок'}`
       }).join('\n')
-      const response = await fetch('/api/plant/ask', {
+      const data = await requestAiJson('/api/plant/ask', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -66,8 +59,6 @@ export default function AiCareAssistant({ plants = [] }) {
           context,
         }),
       })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(data.error || providerError(response.status, data.message))
       const answer = String(data.answer || '').trim()
       if (!answer) throw new Error('AI бош жообу кайтарды. Кайра аракет кылыңыз.')
       setMessages((current) => [...current, { role: 'assistant', text: answer }])

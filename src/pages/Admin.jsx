@@ -7,6 +7,8 @@ import { auth, db } from '../services/firebase'
 import { useTranslation } from 'react-i18next'
 
 const ADMIN_EMAIL = 'admin@adina.com'
+const ADMIN_UID = '0gplnjjvGgZQDeBprJ7U81KGEjw1'
+const isAdmin = (user) => user?.uid === ADMIN_UID || user?.email === ADMIN_EMAIL
 const initialForm = { name: '', type: 'Үй өсүмдүгү', scientificName: '', description: '', date: '' }
 const navigation = [
   { id: 'dashboard', label: 'Башкы бет', icon: LayoutDashboard },
@@ -89,7 +91,7 @@ export default function Admin() {
   useEffect(() => {
     if (!auth) return undefined
     return onAuthStateChanged(auth, (nextUser) => {
-      if (nextUser && nextUser.email !== ADMIN_EMAIL) {
+      if (nextUser && !isAdmin(nextUser)) {
         void signOut(auth)
         setUser(null)
         return
@@ -206,11 +208,11 @@ export default function Admin() {
         })}
       </nav>
       <div className="admin-sidebar-spacer" />
-      <div className="admin-help-card"><span><CircleHelp size={18}/></span><strong>{t.help}</strong><p>{t.helpText}</p><button type="button" onClick={() => setNotice(t.help)}>{t.getHelp} <ChevronRight size={14}/></button></div>
+      <div className="admin-help-card"><span><CircleHelp size={18}/></span><strong>{t.help}</strong><p>{t.helpText}</p></div>
       <button type="button" className="admin-logout" onClick={logout}><LogOut size={18}/>{t.logout}</button>
       <div className="admin-user"><div className="admin-user-avatar">{user.email?.[0]?.toUpperCase() || 'A'}</div><span><strong>{t.administrator}</strong><small>{user.email}</small></span><Settings2 size={17}/></div>
     </aside>
-    {sidebarOpen && <button className="admin-mobile-scrim" aria-label="Менюну жабуу" onClick={() => setSidebarOpen(false)} />}
+    {sidebarOpen && <button type="button" className="admin-mobile-scrim" aria-label="Менюну жабуу" onClick={() => setSidebarOpen(false)} />}
 
     <section className="admin-main">
       <header className="admin-topbar">
@@ -439,5 +441,5 @@ function PlantTable({ items, onEdit, onDelete, error }) {
       : ['ӨСҮМДҮК','ТҮРҮ','КОШУЛГАН КҮНҮ','АРАКЕТТЕР']
   if (error) return <div className="admin-empty admin-error-state"><CircleHelp size={25}/><strong>{locale==='ru'?'Данные не загружены':locale==='en'?'Data could not be loaded':'Маалымат жүктөлгөн жок'}</strong><span>{error}</span></div>
   if (items.length === 0) return <div className="admin-empty"><Leaf size={27}/><strong>{locale==='ru'?'Растений пока нет':locale==='en'?'No plants yet':'Азырынча өсүмдүк жок'}</strong><span>{locale==='ru'?'Добавьте первое растение':locale==='en'?'Add your first plant':'Жаңы өсүмдүктү кошкондо бул тизмеде көрүнөт.'}</span></div>
-  return <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{columns[0]}</th><th>{columns[1]}</th><th>{columns[2]}</th><th>{columns[3]}</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td><div className="admin-plant-cell"><img src={item.image || '/plants/aloe.jpg'} alt=""/><span><strong>{item.name || '—'}</strong><small>{item.scientificName || '—'}</small></span></div></td><td><span className="admin-category-pill">{translateCategory(item.category || item.type, locale)}</span></td><td>{formatDate(item.createdAt, locale)}</td><td><div className="admin-row-actions"><button type="button" onClick={() => onEdit(item)} aria-label={locale==='ru'?'Изменить':locale==='en'?'Edit':'Өзгөртүү'}><Pencil size={16}/></button><button type="button" className="danger" onClick={() => onDelete(item)} aria-label={locale==='ru'?'Удалить':locale==='en'?'Delete':'Өчүрүү'}><Trash2 size={16}/></button></div></td></tr>)}</tbody></table></div>
+  return <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{columns[0]}</th><th>{columns[1]}</th><th>{columns[2]}</th><th>{columns[3]}</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td data-label={columns[0]}><div className="admin-plant-cell"><img src={item.image || '/plants/aloe.jpg'} alt=""/><span><strong>{item.name || '—'}</strong><small>{item.scientificName || '—'}</small></span></div></td><td data-label={columns[1]}><span className="admin-category-pill">{translateCategory(item.category || item.type, locale)}</span></td><td data-label={columns[2]}>{formatDate(item.createdAt, locale)}</td><td data-label={columns[3]}><div className="admin-row-actions"><button type="button" onClick={() => onEdit(item)} aria-label={locale==='ru'?'Изменить':locale==='en'?'Edit':'Өзгөртүү'}><Pencil size={16}/></button><button type="button" className="danger" onClick={() => onDelete(item)} aria-label={locale==='ru'?'Удалить':locale==='en'?'Delete':'Өчүрүү'}><Trash2 size={16}/></button></div></td></tr>)}</tbody></table></div>
 }

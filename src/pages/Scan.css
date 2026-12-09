@@ -237,13 +237,15 @@
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  border: 1px solid rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(220, 38, 38, 0.25);
   border-radius: 14px;
-  background: rgba(254, 242, 242, 0.95);
-  color: #991b1b;
+  background: rgba(254, 226, 226, 0.95);
+  color: #7f1d1d;
   padding: 12px 14px;
   font-size: 13px;
+  font-weight: 600;
   text-align: left;
+  line-height: 1.5;
 }
 .scan-plant-card,
 .scan-advisor-section,
@@ -803,12 +805,12 @@
   color: #00e060 !important;
 }
 
-/* Error banner */
-.scan-error {
-  background: rgba(200,30,30,0.12) !important;
-  border: 1px solid rgba(239,68,68,0.30) !important;
-  color: #fca5a5 !important;
-  border-radius: 14px !important;
+/* Error banner — dark mode override */
+[data-theme="dark"] .scan-error {
+  background: rgba(200, 30, 30, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #fca5a5;
+  border-radius: 14px;
 }
 
 /* ── Plant card ── */
@@ -1029,6 +1031,15 @@
 .scan-identify:disabled { background: #a7cbb8 !important; color: #fff !important; opacity: 1 !important; box-shadow: none !important; }
 .scan-upload-card button, .scan-output-column button { white-space: nowrap; }
 .scan-photo-frame { position: relative; }
+.scan-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
+}
 .scan-preview-remove { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(15,23,42,.76); color: white; cursor: pointer; backdrop-filter: blur(8px); }
 .scan-preview-remove:hover { background: #be123c; }
 .scan-loading-leaf { display: grid !important; place-items: center; color: #059669; animation: scan-breathe 2.3s ease-in-out infinite; }
@@ -1074,3 +1085,12 @@
 @media (max-width: 900px) { .recognition-workspace { grid-template-columns: 1fr !important; } .scan-upload-column, .scan-result-column { grid-column: 1 / -1; } .scan-upload-card { position: static; } }
 @media (max-width: 560px) { .scan-upload-card, .scan-output-column > .scan-empty-result, .scan-output-column > .scan-waiting, .scan-output-column > .scan-uncertain, .scan-output-column > .scan-plant-card { padding: 20px !important; } .scan-photo-frame { height: 270px; min-height: 250px; } .scan-upload-actions { grid-template-columns: 1fr; } }
 
+[data-theme="dark"] .scan-result-actions .scan-discuss-ai,
+.scan-result-actions .scan-discuss-ai {
+  color: #fff !important;
+  background: linear-gradient(135deg, #127544, #0b9b56) !important;
+  border: 1px solid rgba(52, 211, 153, .32) !important;
+}
+.scan-result-actions .scan-discuss-ai:hover {
+  box-shadow: 0 0 18px rgba(16, 185, 129, .28);
+}

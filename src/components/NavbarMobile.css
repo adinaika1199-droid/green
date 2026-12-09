@@ -106,10 +106,30 @@
     margin-left: auto;
   }
 
+  /* Lang dropdown inside mobile nav — keep inside viewport */
+  .mobile-nav-actions .lang-menu {
+    position: absolute;
+    top: auto;
+    bottom: calc(100% + 4px);
+    right: 0;
+    left: auto;
+    min-width: 120px;
+    z-index: 10002;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
   #root > section {
     width: 100%;
     min-width: 0;
     align-self: stretch;
+  }
+
+  /* Ensure page content fills remaining height below navbar */
+  .page-section {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
   }
 
   .tn-hero {

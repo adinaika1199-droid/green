@@ -8,6 +8,13 @@
   box-shadow: var(--shadow-sm);
   padding: 12px;
 }
+.tree-notice {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
 .garden-form input {
   min-height: 46px;
   border: 1px solid var(--border);
@@ -44,6 +51,21 @@
   border-radius: 14px;
   background: var(--accent-glow);
   font-size: 24px;
+}
+.tree-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.tree-card-head > button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
 }
 .garden-card h3 {
   margin: 0 0 8px;

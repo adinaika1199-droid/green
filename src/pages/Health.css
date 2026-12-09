@@ -50,6 +50,90 @@
 .health-history {
   padding: 20px;
 }
+.health-photo-block {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.health-photo-preview {
+  width: min(100%, 448px);
+  max-height: 252px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.health-form .health-save {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.health-form .health-save:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+.health-notice {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.health-record-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.health-record {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+}
+.health-record-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.health-record-head strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.health-record-head time {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.health-record-head button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.health-record > p {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.health-record > img {
+  width: min(100%, 360px);
+  max-height: 220px;
+  margin-top: 10px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+}
 .empty-state {
   min-height: 220px;
   display: grid;
@@ -66,5 +150,17 @@
 @media (max-width: 820px) {
   .health-layout {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .health-form,
+  .health-history {
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .health-form .health-save {
+    width: 100%;
   }
 }

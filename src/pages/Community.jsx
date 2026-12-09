@@ -3,6 +3,8 @@ import { Heart, MessageCircle, Plus, Send, Sparkles, X } from 'lucide-react'
 import { samplePosts } from '../data/communitySample'
 import { useTranslation } from 'react-i18next'
 import { loadPersistent, savePersistent, onPersistentChange } from '../utils/persistence'
+import { appendCommunityComment } from '../utils/communityComments'
+import { requestAiJson } from '../services/aiApi'
 
 const POSTS_KEY = 'my-garden-community-posts'
 
@@ -18,6 +20,8 @@ export default function Community() {
   const { t, i18n } = useTranslation()
   const fileInputRef = useRef(null)
   const [posts, setPosts] = useState(loadPosts)
+  const postsRef = useRef(posts)
+  const commentDraftRef = useRef({})
   const [composerOpen, setComposerOpen] = useState(false)
   const [draft, setDraft] = useState({ species: '', category: 'Суроо/Кеңеш', caption: '', image: null })
   const [commentDraft, setCommentDraft] = useState({})
@@ -28,12 +32,18 @@ export default function Community() {
 
   useEffect(() => {
     const unsubscribe = onPersistentChange(POSTS_KEY, (next) => {
+      if (!Array.isArray(next)) return
+      postsRef.current = next
       setPosts(next)
     })
     return () => { unsubscribe() }
   }, [])
 
-  const savePosts = (next) => { setPosts(next); savePersistent(POSTS_KEY, next) }
+  const savePosts = (next) => {
+    postsRef.current = next
+    setPosts(next)
+    savePersistent(POSTS_KEY, next)
+  }
 
   // "Жаңы пост кошуу" → файл тандоо ачылат
   const handleNewPost = () => {
@@ -64,12 +74,17 @@ export default function Community() {
 
   const addComment = (event, postId) => {
     event.preventDefault()
-    const text = String(commentDraft[postId] || '').trim()
+    const text = String(commentDraftRef.current[postId] ?? commentDraft[postId] ?? '').trim()
     if (!text) return
-    savePosts(posts.map((post) => post.id === postId
-      ? { ...post, comments: [...(post.comments || []), { id: crypto.randomUUID(), author: t('communityFeed.you'), text }] }
-      : post))
-    setCommentDraft((c) => ({ ...c, [postId]: '' }))
+    // Clear the draft ref synchronously so a rapid second submit cannot
+    // publish the same text before React has rendered the cleared input.
+    commentDraftRef.current = { ...commentDraftRef.current, [postId]: '' }
+    setCommentDraft((current) => ({ ...current, [postId]: '' }))
+    savePosts(appendCommunityComment(postsRef.current, postId, {
+      id: crypto.randomUUID(),
+      author: t('communityFeed.you'),
+      text,
+    }))
   }
 
   const createPost = (event) => {
@@ -96,7 +111,7 @@ export default function Community() {
   const askAI = async (post) => {
     setAiLoading((c) => ({ ...c, [post.id]: true }))
     try {
-      const response = await fetch('/api/plant/ask', {
+      const data = await requestAiJson('/api/plant/ask', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           question: `Коомчулук постун талда. Өсүмдүк: ${post.species}. Суроо: ${post.caption}. Практикалык кам көрүү кеңеши бер.`,
@@ -105,8 +120,6 @@ export default function Community() {
           history: [],
         }),
       })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(data.error || t('communityFeed.aiError'))
       const answer = String(data.answer || '').trim()
       if (!answer) throw new Error(t('communityFeed.aiEmpty'))
       setAiAnswers((c) => ({ ...c, [post.id]: answer }))
@@ -123,7 +136,6 @@ export default function Community() {
         species: lang === 'ru' ? 'Хавортия (Монстера)' : lang === 'en' ? 'Haworthia (Monstera)' : 'Морхорт (Монстера)',
         category: lang === 'ru' ? 'Вопрос/Совет' : lang === 'en' ? 'Question/Tip' : 'Суроо/Кеңеш',
         caption: lang === 'ru' ? 'Кончики листьев желтеют. Кроме света и полива, что еще можно сделать?' : lang === 'en' ? 'The leaf tips are turning yellow. Besides light and watering, what else can I do?' : 'Жалбырагынын учтары саргайып жатат. Жарыктан жана сугаруудан башка эмне кылсам болот?',
-        comments: post.comments?.map((comment) => ({ ...comment, text: lang === 'ru' ? 'Поливайте, когда верхний слой почвы высохнет, и следите за тем, чтобы вода не оставалась в поддоне.' : lang === 'en' ? 'Water when the topsoil dries and make sure water does not collect in the saucer.' : 'Жердин үстү кургаганда сугарып, түбүнөн суу чогулбагандай кылып коюңуз.' })),
       }
     }
     if (post.id === 'sample-2') {
@@ -198,7 +210,16 @@ export default function Community() {
                         : <p className="community-comments-empty">{t('community.noComments')}</p>}
                     </div>
                     <form className="community-comment-form" onSubmit={(e) => addComment(e, displayPost.id)}>
-                      <input value={commentDraft[displayPost.id] || ''} onChange={(e) => setCommentDraft((c) => ({ ...c, [displayPost.id]: e.target.value }))} placeholder={t('community.writeCommentOrAdvice')}/>
+                      <input
+                        value={commentDraft[displayPost.id] || ''}
+                        onChange={(e) => {
+                          const value = e.target.value
+                          commentDraftRef.current = { ...commentDraftRef.current, [displayPost.id]: value }
+                          setCommentDraft((current) => ({ ...current, [displayPost.id]: value }))
+                        }}
+                        placeholder={t('community.writeCommentOrAdvice')}
+                        required
+                      />
                       <button type="submit" aria-label={t('community.send')}><Send size={18}/></button>
                     </form>
                   </div>

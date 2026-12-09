@@ -162,6 +162,9 @@ body {
 }
 
 .page-section {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
   background: var(--bg-base);
 }
 
@@ -1500,6 +1503,12 @@ body {
   .container { width: calc(100% - 32px); }
   .page-section { min-width: 0; }
   .plant-grid, .garden-grid, .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  /* Garden card grid: 2 columns on tablet, 1 on phone */
+  .garden-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  /* Garden toolbar: search full-width, buttons below */
+  .garden-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .garden-toolbar > label { flex: none; width: 100%; }
+  .garden-toolbar > div { justify-content: flex-start; }
   .community-feed-head { align-items: flex-start; flex-direction: column; }
   .community-title { font-size: clamp(24px, 6vw, 30px); }
   .community-feed, .community-post, .community-container { min-width: 0; }
@@ -1508,10 +1517,22 @@ body {
   .reset-backdrop, .scan-camera-backdrop { padding: 16px !important; }
   .gallery-lightbox img { max-width: 100%; max-height: 84vh; object-fit: contain; }
   .garden-modal, .plant-modal, .reset-modal { width: min(100%, 540px); max-height: 90vh; overflow-y: auto; }
+  /* Garden modal form — single column on small screens */
+  .garden-modal form { grid-template-columns: 1fr !important; padding: 14px !important; }
+  .garden-modal form > * { grid-column: 1 !important; }
+  .garden-modal form input,
+  .garden-modal form select { font-size: 16px; min-height: 48px; } /* iOS no-zoom */
+  .garden-modal header { padding: 14px 16px !important; }
+  .garden-modal form > footer { padding: 12px 14px !important; gap: 10px !important; }
+  .garden-detail-modal { max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; }
+  .garden-detail-body { overflow-y: auto; flex: 1; }
 }
 @media (max-width: 520px) {
   .container { width: calc(100% - 28px); }
   .plant-grid, .garden-grid, .catalog-grid { grid-template-columns: 1fr; gap: 16px; }
+  /* Garden card: 1 column on small phone */
+  .garden-card-grid { grid-template-columns: 1fr; gap: 14px; }
+  .garden-stats { grid-template-columns: repeat(2, 1fr); }
   .footer-main { grid-template-columns: 1fr; }
   .community-feed-head > *, .community-create { max-width: 100%; }
   .garden-modal footer, .community-modal footer { flex-wrap: wrap; }
@@ -1861,14 +1882,17 @@ body {
 
 .garden-toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 .garden-toolbar > label {
-  width: min(420px, 100%);
-  height: 48px;
+  flex: 1 1 200px;
+  height: 44px;
+  min-height: unset;
+  max-height: 44px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1876,27 +1900,40 @@ body {
   border: 1px solid #dde7da;
   border-radius: 12px;
   background: #fff;
+  align-self: flex-start;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 .garden-toolbar input {
   width: 100%;
+  height: 44px;
+  min-height: 0;
+  max-height: 44px;
   border: 0;
   outline: 0;
+  font-size: 16px; /* iOS zoom prevent */
+  line-height: 44px;
+  background: transparent;
+  box-sizing: border-box;
 }
 .garden-toolbar > div {
   display: flex;
   gap: 8px;
+  align-self: flex-start;
+  flex-shrink: 0;
 }
 .garden-toolbar > div button {
-  height: 42px;
+  height: 44px;
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid #dde7da;
   border-radius: 10px;
   background: #fff;
   color: #55705c;
   font-weight: 800;
+  white-space: nowrap;
 }
 .garden-toolbar > div button.active {
   border-color: #173d2c;
@@ -1905,7 +1942,7 @@ body {
 }
 .garden-card-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
 }
 .garden-plant-card {
@@ -2031,13 +2068,16 @@ body {
   font-weight: 800;
 }
 .garden-empty {
-  min-height: 350px;
+  min-height: 180px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   border: 1px dashed #b8cbb8;
   border-radius: 18px;
+  padding: 32px 20px;
+  text-align: center;
 }
 .garden-empty > span {
   width: 64px;
@@ -3768,10 +3808,12 @@ html.dark .admin-brand > span:last-child {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  padding: 8px 4px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-surface-2);
   color: var(--text-secondary);
+  overflow: hidden;
 }
 .profile-stats svg,
 .profile-stats strong {
@@ -3781,7 +3823,14 @@ html.dark .admin-brand > span:last-child {
   font-size: 18px;
 }
 .profile-stats span {
-  font-size: 11px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  text-align: center;
+  padding: 0 4px;
 }
 .auth-card {
   min-height: 390px;
@@ -5075,3 +5124,175 @@ html.dark .admin-brand > span:last-child {
   background: var(--accent-mid);
   color: #fff;
 }
+
+/* Profile authentication refresh */
+.profile-page {
+  background: radial-gradient(ellipse at 10% 8%, rgba(16, 185, 129, .09), transparent 34rem), var(--bg-base);
+}
+.profile-page .profile-layout {
+  width: min(1040px, calc(100% - 40px));
+  max-width: 1040px;
+  min-height: 0;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  gap: 24px;
+  margin-inline: auto;
+  padding: 32px 0;
+}
+.profile-page .profile-card,
+.profile-page .auth-card {
+  min-width: 0;
+  min-height: 560px;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow-md);
+}
+.profile-page .profile-card {
+  padding: 32px;
+  background: linear-gradient(150deg, #0d3525, #071b12 75%);
+}
+.profile-page .profile-card-inner { gap: 28px; }
+.profile-page .profile-stats { gap: 8px; background: transparent; border: 0; overflow: visible; }
+.profile-page .profile-stats div {
+  min-width: 0;
+  padding: 14px 8px;
+  border: 1px solid rgba(167, 243, 208, .18);
+  border-radius: 16px;
+  background: rgba(4, 25, 16, .72);
+}
+.profile-page .profile-stats svg { color: #a7f3d0; }
+.profile-page .profile-stats strong { color: #fff; font-size: 21px; }
+.profile-page .profile-stats span { color: #d1fae5; font-size: 10px; font-weight: 650; letter-spacing: .01em; line-height: 1.4; text-transform: none; }
+.profile-page .auth-card {
+  justify-content: center;
+  padding: clamp(28px, 4vw, 44px);
+  border-left: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+.profile-page .auth-card-inner { width: min(420px, 100%); }
+.profile-page .auth-card-header { margin-bottom: 26px; }
+.profile-page .auth-card-header h1 { font-size: clamp(25px, 3vw, 32px); line-height: 1.18; }
+.profile-page .auth-card-header p { color: var(--text-secondary); line-height: 1.55; }
+.profile-page .auth-tabs { border-radius: 14px; margin-bottom: 22px; }
+.profile-page .auth-tabs button { min-height: 44px; border-radius: 11px; color: var(--text-secondary); cursor: pointer; }
+.profile-page .auth-tabs button.active { color: #047857; background: var(--bg-surface); box-shadow: 0 3px 12px rgba(15, 23, 42, .09); }
+.profile-page .auth-card form { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.profile-page .auth-card label { gap: 8px; color: var(--text-primary); font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.profile-page .auth-input-wrap input { min-height: 52px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-surface-2); color: var(--text-primary); padding-left: 44px; padding-right: 44px; }
+.profile-page .auth-input-wrap input:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); background: var(--bg-surface); }
+.profile-page .auth-input-wrap input::placeholder { color: var(--text-muted); }
+.profile-page .password-visibility-toggle {
+  position: absolute;
+  right: 8px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.profile-page .password-visibility-toggle:hover { background: var(--accent-glow); color: var(--accent); }
+.profile-page .forgot-password-button { margin-top: -5px; color: #047857; font-size: 13px; }
+.profile-page .auth-card .button.full { min-height: 52px; border-radius: 14px; background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 8px 18px rgba(5, 150, 105, .2); }
+.profile-page .form-message { border-radius: 14px; }
+[data-theme="dark"] .profile-page .auth-card { background: #111b17; border-color: rgba(16, 185, 129, .2); }
+[data-theme="dark"] .profile-page .auth-card-header h1,
+[data-theme="dark"] .profile-page .auth-card label { color: #f8fafc; }
+[data-theme="dark"] .profile-page .auth-card-header p,
+[data-theme="dark"] .profile-page .auth-tabs button { color: #cbd5e1; }
+[data-theme="dark"] .profile-page .auth-tabs { background: #0b1410; border-color: rgba(16, 185, 129, .2); }
+[data-theme="dark"] .profile-page .auth-tabs button.active { color: #a7f3d0; background: #1b2923; }
+[data-theme="dark"] .profile-page .auth-input-wrap input { background: #0b1410; border-color: rgba(148, 163, 184, .24); color: #f8fafc; }
+[data-theme="dark"] .profile-page .auth-input-wrap input:focus { border-color: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .2); }
+[data-theme="dark"] .profile-page .auth-input-wrap input::placeholder { color: #94a3b8; }
+[data-theme="dark"] .profile-page .auth-input-wrap > svg,
+[data-theme="dark"] .profile-page .password-visibility-toggle { color: #94a3b8; }
+[data-theme="dark"] .profile-page .password-visibility-toggle:hover { background: rgba(16, 185, 129, .15); color: #a7f3d0; }
+[data-theme="dark"] .profile-page .forgot-password-button { color: #6ee7b7; }
+[data-theme="dark"] .profile-page .form-message { color: #e2e8f0; background: rgba(16, 185, 129, .1); border-color: rgba(16, 185, 129, .25); }
+[data-theme="dark"] .reset-modal { background: #111b17; border-color: rgba(16, 185, 129, .2); color: #e2e8f0; }
+[data-theme="dark"] .reset-body h2 { color: #f8fafc; }
+[data-theme="dark"] .reset-body p { color: #cbd5e1; }
+[data-theme="dark"] .reset-field { background: #0b1410; border-color: rgba(148, 163, 184, .24); color: #94a3b8; }
+[data-theme="dark"] .reset-field input { color: #f8fafc; }
+[data-theme="dark"] .reset-field input::placeholder { color: #94a3b8; }
+@media (max-width: 760px) {
+  .profile-page .profile-layout { width: min(100% - 28px, 540px); grid-template-columns: 1fr; gap: 16px; padding: 24px 0; }
+  .profile-page .profile-card { min-height: 380px; padding: 28px 24px; }
+  .profile-page .auth-card { min-height: auto; padding: 30px 24px; border-left: 1px solid var(--border); }
+}
+@media (max-width: 480px) {
+  .profile-page .profile-layout { width: min(100% - 24px, 540px); }
+  .profile-page .profile-card,
+  .profile-page .auth-card { border-radius: 24px; }
+  .profile-page .profile-stats { gap: 6px; }
+  .profile-page .profile-stats div { padding-inline: 5px; }
+  .profile-page .profile-stats span { font-size: 9px; }
+}
+
+/* The profile showcase stays dark in both themes, so its copy does too. */
+.profile-page .profile-card .profile-hero-text h2 {
+  color: #fff !important;
+}
+.profile-page .profile-card .profile-hero-text p {
+  color: #d1fae5 !important;
+}
+.profile-page .profile-card .profile-brand > span:last-child {
+  color: #a7f3d0 !important;
+}
+.profile-page .profile-card .profile-brand-mark {
+  color: #a7f3d0 !important;
+  border-color: rgba(167, 243, 208, .5);
+  background: rgba(167, 243, 208, .16);
+}
+.profile-page .profile-card .profile-feature {
+  color: #d1fae5 !important;
+}
+.profile-page .profile-card .profile-feature-dot {
+  background: #6ee7b7;
+}
+.profile-page .profile-card .profile-stats svg { color: #a7f3d0 !important; }
+.profile-page .profile-card .profile-stats strong { color: #fff !important; }
+.profile-page .profile-card .profile-stats span { color: #d1fae5 !important; }
+
+/* Home's Tech Nature sections use the shared document theme like the rest of the app. */
+[data-theme="light"] .tn-hero {
+  background: linear-gradient(135deg, #f4f8ee 0%, #eaf4e5 58%, #dcefdc 100%);
+}
+[data-theme="light"] .tn-bg-gradient {
+  background: radial-gradient(ellipse 65% 80% at 72% 48%, rgba(108, 172, 112, .16), transparent 72%);
+}
+[data-theme="light"] .tn-bg-leaf { opacity: .055; filter: saturate(.55); }
+[data-theme="light"] .tn-trust strong,
+[data-theme="light"] .tn-innov strong,
+[data-theme="light"] .tn-water-text strong { color: #173d2c; }
+[data-theme="light"] .tn-trust small,
+[data-theme="light"] .tn-innov p,
+[data-theme="light"] .tn-sub { color: #4a6854; }
+[data-theme="light"] .tn-h1 { color: #173d2c; }
+[data-theme="light"] .tn-h1 span { color: #27834a; }
+[data-theme="light"] .tn-badge { color: #176438; background: rgba(22,101,52,.08); border-color: rgba(22,101,52,.2); }
+[data-theme="light"] .tn-innov { background: rgba(255,255,255,.66); border-color: rgba(22,101,52,.17); }
+[data-theme="light"] .tn-btn-outline { color: #245437; border-color: rgba(23,61,44,.28); }
+[data-theme="light"] .tn-card,
+[data-theme="light"] .tn-quick { background: rgba(255,255,255,.86); border-color: rgba(23,61,44,.13); box-shadow: 0 12px 32px rgba(23,61,44,.08); }
+[data-theme="light"] .tn-card-head span,
+[data-theme="light"] .tn-card-nature span:last-child { color: #214a31; }
+[data-theme="light"] .tn-card p,
+[data-theme="light"] .tn-quick { color: #4a6854; }
+[data-theme="light"] .tn-quick:hover { color: #173d2c; background: #fff; }
+[data-theme="light"] .tn-tags .tn-tag { color: #45624e; background: rgba(255,255,255,.72); border-color: rgba(23,61,44,.12); }
+[data-theme="light"] .tn-water-section { background: linear-gradient(90deg,#edf6e9,#f8fbf5,#edf6e9); border-color: rgba(23,61,44,.1); }
+[data-theme="light"] .tn-water-text p,
+[data-theme="light"] .tn-water-stat span:last-child { color: #4a6854; }
+[data-theme="light"] .tn-water-stat { background: rgba(255,255,255,.72); border-color: rgba(23,61,44,.12); }
+[data-theme="light"] .tn-stats-section { background: linear-gradient(135deg,#f2f7ed,#e7f1e3); }
+[data-theme="light"] .tn-stats-grid { background: rgba(23,61,44,.1); border-color: rgba(23,61,44,.12); }
+[data-theme="light"] .tn-stat { background: rgba(255,255,255,.84); }
+[data-theme="light"] .tn-stat-val { color: #267246; }
+[data-theme="light"] .tn-stat-lbl { color: #587363; }
