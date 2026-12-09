@@ -7,6 +7,7 @@ import {
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
 import { addDoc, collection, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore'
 import { loadPersistent, savePersistent, onPersistentChange } from '../utils/persistence'
+import './GardenPhotoFix.css'
 
 const KEY = 'green-world-garden'
 const EMPTY_FORM = { name:'', category:'Бөлмө гүлү', date:'', frequency:7, height:'', stage:'Көчөт', image:'', favorite:false }
