@@ -1,0 +1,138 @@
+.nav-inner.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.nav-inner > .menu-button,
+.nav-links.mobile-nav,
+.mobile-nav-actions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .navbar {
+    height: 68px;
+    overflow: visible;
+  }
+
+  .nav-inner.container {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 16px;
+    gap: 12px;
+  }
+
+  .nav-inner > .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .desktop-nav.nav-links,
+  .nav-actions.desktop-actions {
+    display: none !important;
+  }
+
+  .nav-inner > .menu-button {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .nav-links.mobile-nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    z-index: 10001;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    width: auto;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 12px;
+    white-space: normal;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg-surface);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .18);
+  }
+
+  .nav-links.mobile-nav.open {
+    display: flex;
+  }
+
+  .mobile-nav > a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 12px;
+    white-space: normal;
+  }
+
+  .mobile-nav > a:hover,
+  .mobile-nav > a.active {
+    background: var(--accent-glow);
+  }
+
+  .mobile-nav > .nav-ai-link {
+    color: var(--accent-mid) !important;
+  }
+
+  .mobile-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    padding: 12px 10px 4px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-nav-actions .lang-dropdown {
+    margin-left: auto;
+  }
+
+  #root > section {
+    width: 100%;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .tn-hero {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .tn-grid {
+    width: min(1180px, calc(100% - 32px));
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: auto;
+  }
+
+  .tn-copy,
+  .tn-cards-col {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 375px) {
+  .nav-inner.container {
+    padding-inline: 10px;
+  }
+}
