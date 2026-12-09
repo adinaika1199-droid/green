@@ -1,0 +1,1359 @@
+/* Responsive finishing layer: focused fixes for tablet and compact viewports. */
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  /* clip prevents horizontal spill without creating a sticky scroll container */
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  body,
+  #root {
+    min-width: 0;
+  }
+
+  #root > section {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+  }
+
+  .navbar {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .container,
+  .nav-inner.container {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .tn-hero {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .tn-grid {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .tn-copy,
+  .tn-cards-col {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .tn-copy {
+    overflow-wrap: anywhere;
+  }
+
+  .tn-h1 {
+    font-size: clamp(40px, 12vw, 58px);
+    line-height: 1.04;
+  }
+
+  .tn-sub {
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tn-actions {
+    gap: 10px;
+  }
+
+  .tn-btn-outline,
+  .tn-btn-primary {
+    min-height: 44px;
+    box-sizing: border-box;
+    justify-content: center;
+    padding: 11px 18px;
+  }
+
+  .tn-cards-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tn-quick-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tn-tags {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-inline: 16px;
+    gap: 8px;
+  }
+
+  .tn-tag {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .section,
+  .tn-water-section,
+  .tn-stats-section {
+    min-width: 0;
+  }
+
+  .section .container {
+    padding-inline: 16px;
+  }
+
+  .section-heading h2,
+  .section-heading p,
+  .tn-card,
+  .tn-quick {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Top level page sections are flex children of #root. Keep them full width
+   on narrow viewports instead of letting intrinsic content size the section. */
+#root > section {
+  box-sizing: border-box;
+  width: 100%;
+  align-self: stretch;
+  min-width: 0;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+/* Shared centered page container. Keep the same outer rhythm across routes. */
+.container,
+.gallery-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 2.2vw, 32px);
+}
+
+.nav-inner.container {
+  width: 100%;
+  max-width: 1440px;
+}
+
+.watering-calendar-page .container {
+  width: 100%;
+  max-width: 1440px;
+}
+
+/* The gallery uses a real responsive grid so every column uses the shell width. */
+.gallery-masonry {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.gallery-masonry .gallery-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  aspect-ratio: auto;
+}
+
+.gallery-masonry .gallery-image-button {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.gallery-masonry .gallery-card:nth-child(n) .gallery-image-button {
+  height: auto;
+}
+
+@media (max-width: 1200px) {
+  .gallery-masonry {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .gallery-masonry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 820px) {
+  /* The admin drawer becomes an overlay on tablets/phones; release its desktop offset. */
+  .admin-main {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .container,
+  .gallery-shell {
+    padding-inline: 16px;
+  }
+
+  .gallery-masonry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.detail-layout > *,
+.community-container > *,
+.calendar-layout > *,
+.admin-content > *,
+.catalog-grid > *,
+.plant-grid > *,
+.garden-grid > *,
+.gallery-grid > *,
+.footer-main > *,
+.tn-grid > * {
+  min-width: 0;
+}
+
+.footer-contact a {
+  overflow-wrap: anywhere;
+}
+
+.admin-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+@media (max-width: 1200px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(20px, 2.5vw, 28px);
+  }
+
+  .detail-image {
+    height: clamp(360px, 44vw, 500px);
+  }
+
+  .tn-grid {
+    gap: clamp(24px, 3.5vw, 40px);
+  }
+
+  .garden-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 992px) {
+  .nav-links {
+    gap: clamp(8px, 1.2vw, 14px);
+  }
+
+  .nav-links a {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .nav-inner .brand {
+    font-size: 16px;
+  }
+
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .detail-copy h1 {
+    font-size: clamp(30px, 4vw, 40px);
+    overflow-wrap: anywhere;
+  }
+
+  .catalog-controls {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    height: 68px;
+  }
+
+  .nav-inner.container {
+    width: 100%;
+    padding-inline: 12px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 7px;
+    font-size: 15px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+
+  .nav-actions {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .nav-actions > .lang-dropdown,
+  .nav-actions > .profile-button {
+    display: none;
+  }
+
+  .menu-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    z-index: 10001;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    margin: 0;
+    padding: 12px;
+    white-space: normal;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .18);
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links a {
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 12px;
+    white-space: normal;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: var(--accent-glow);
+  }
+
+  .mobile-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    padding: 12px 10px 4px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-nav-actions .lang-dropdown {
+    margin-left: auto;
+  }
+
+  [data-theme="dark"] .menu-button {
+    color: var(--text-primary);
+    background: var(--bg-surface-2);
+    border-color: var(--border);
+  }
+
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .catalog-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .catalog-tool {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    height: auto;
+    padding: 10px 12px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .catalog-tool svg {
+    flex: none;
+  }
+
+  .garden-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .garden-stats article {
+    min-width: 0;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .garden-stats article > div {
+    min-width: 0;
+  }
+
+  .garden-stats small {
+    display: block;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .garden-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .garden-dashboard-head {
+    align-items: flex-start;
+  }
+
+  .detail-image {
+    height: clamp(280px, 72vw, 460px);
+  }
+
+  .detail-copy {
+    padding: 8px 0;
+  }
+
+  .community-compose-modal,
+  .community-modal,
+  .garden-modal,
+  .garden-detail-modal,
+  .admin-modal,
+  .calendar-task-modal,
+  .reset-modal {
+    width: min(100%, 540px);
+    max-height: min(90vh, 90dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .gallery-lightbox img {
+    width: auto;
+    max-width: 100%;
+    max-height: 82dvh;
+    object-fit: contain;
+  }
+
+  .button,
+  .task-add-btn,
+  .theme-toggle,
+  .menu-button,
+  .profile-button {
+    min-height: 44px;
+  }
+
+  .theme-toggle,
+  .menu-button,
+  .profile-button {
+    min-width: 44px;
+  }
+
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .tn-hero {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .tn-grid {
+    width: min(1180px, calc(100% - 32px));
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: auto;
+  }
+
+  .tn-copy,
+  .tn-cards-col {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .how-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plant-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .container,
+  .community-container,
+  .garden-dashboard {
+    width: 100%;
+  }
+
+  /* Keep home plant cards readable even though the base grid declares three columns. */
+  .popular-section .plant-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+
+  .popular-section .plant-card {
+    min-width: 0;
+  }
+
+  .popular-section .plant-meta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .popular-section .plant-meta span {
+    flex: 0 1 auto;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .detail-title-row {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .catalog-hero {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
+  }
+
+  .catalog-hero > div:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .catalog-hero h1 {
+    font-size: clamp(30px, 8vw, 38px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .catalog-hero p {
+    overflow-wrap: anywhere;
+  }
+
+  .catalog-stat {
+    align-self: flex-start;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .catalog-stat strong {
+    font-size: 26px;
+  }
+
+  .how-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .how-card {
+    padding: 24px 20px;
+  }
+
+  .plant-grid,
+  .catalog-grid,
+  .garden-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+
+  .plant-card-body {
+    padding: 12px;
+  }
+
+  .plant-card-body h3 {
+    font-size: 16px !important;
+    overflow-wrap: anywhere;
+  }
+
+  .plant-meta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .plant-meta span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .watering-calendar-page .container {
+    width: calc(100% - 24px);
+  }
+
+  .garden-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .garden-toolbar > label {
+    width: 100%;
+  }
+
+  .garden-toolbar > div {
+    width: 100%;
+  }
+
+  .garden-toolbar > div button {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 0;
+    justify-content: center;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+
+  .garden-stats article {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .garden-stat-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .garden-stats strong {
+    font-size: 21px;
+  }
+
+  .garden-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .garden-dashboard-head h1 {
+    font-size: clamp(30px, 8vw, 40px);
+    overflow-wrap: anywhere;
+  }
+
+  .calendar-grid--dynamic,
+  .calendar-grid--dynamic > button,
+  .calendar-grid--dynamic > b {
+    min-width: 0;
+  }
+
+  .calendar-task-dot {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-panel-heading,
+  .community-feed-head,
+  .garden-dashboard-head {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .admin-panel-heading > *,
+  .community-feed-head > *,
+  .garden-dashboard-head > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .community-compose-modal,
+  .community-modal,
+  .garden-modal,
+  .garden-detail-modal,
+  .admin-modal,
+  .calendar-task-modal,
+  .reset-modal {
+    border-radius: 22px;
+  }
+}
+
+@media (max-width: 375px) {
+  .nav-inner.container {
+    width: 100%;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .nav-actions {
+    gap: 5px;
+  }
+
+  .theme-toggle,
+  .menu-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tn-grid {
+    padding-top: 68px;
+    padding-bottom: 40px;
+  }
+
+  .tn-h1 {
+    font-size: clamp(36px, 11vw, 42px);
+  }
+
+  .catalog-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-search {
+    grid-column: auto;
+  }
+
+  .watering-stats {
+    gap: 6px;
+  }
+
+  .watering-stats article {
+    min-width: 0;
+  }
+
+  .plant-grid,
+  .catalog-grid,
+  .garden-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px;
+  }
+
+  .popular-section .plant-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .calendar-task-modal,
+  .admin-modal,
+  .garden-modal,
+  .garden-detail-modal,
+  .community-modal,
+  .community-compose-modal,
+  .reset-modal {
+    padding-inline: 16px;
+  }
+}
+
+/* Compact three-column header layout */
+.nav-inner.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+}
+
+.nav-inner .brand {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.desktop-nav.nav-links {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.desktop-nav.nav-links > a,
+.nav-more-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary, #53665d);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.desktop-nav.nav-links > a:hover,
+.desktop-nav.nav-links > a.active,
+.nav-more-trigger:hover,
+.nav-more-trigger.active {
+  color: var(--accent-mid, var(--green));
+  background: var(--accent-glow, rgba(23, 61, 44, .07));
+}
+
+.nav-more { position: relative; flex: 0 0 auto; }
+.nav-more-trigger { cursor: pointer; }
+.nav-more-trigger svg { transition: transform .18s ease; }
+.nav-more-trigger svg.open { transform: rotate(180deg); }
+.nav-more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 10002;
+  display: grid;
+  min-width: 160px;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .16);
+}
+.nav-more-menu a { padding: 10px 12px; border-radius: 9px; white-space: nowrap; color: var(--text-secondary); }
+.nav-more-menu a:hover, .nav-more-menu a.active { color: var(--accent-mid); background: var(--accent-glow); }
+
+.nav-actions.desktop-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.nav-ai-actions { display: flex; align-items: center; gap: 4px; }
+.nav-actions.desktop-actions > *,
+.nav-actions.desktop-actions .nav-ai-actions > *,
+.nav-actions.desktop-actions .profile-button { flex-shrink: 0; }
+.nav-ai-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 9px;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--accent-mid, #16845c) !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.nav-ai-link:hover, .nav-ai-link.active { background: var(--accent-glow, rgba(16, 185, 129, .1)) !important; }
+.nav-actions.desktop-actions .theme-toggle,
+.nav-actions.desktop-actions .lang-dropdown,
+.nav-actions.desktop-actions .profile-button { flex-shrink: 0; }
+.nav-inner > .menu-button,
+.mobile-nav { display: none; }
+
+@media (max-width: 1279px) and (min-width: 1024px) {
+  .nav-inner.container { gap: 10px; }
+  .nav-ai-link { padding-inline: 7px; font-size: 12px !important; }
+  .nav-actions.desktop-actions { gap: 5px; }
+  .desktop-nav.nav-links > a, .nav-more-trigger { padding-inline: 6px; font-size: 13px; }
+}
+
+@media (max-width: 1023px) {
+  .navbar { height: 68px; }
+  .nav-inner.container { width: 100%; padding-inline: 16px; gap: 12px; }
+  .nav-inner > .menu-button {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+  .desktop-nav.nav-links, .nav-actions.desktop-actions { display: none; }
+  .nav-links.mobile-nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    z-index: 10001;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    margin: 0;
+    padding: 12px;
+    white-space: normal;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .18);
+  }
+  .nav-links.mobile-nav.open { display: flex; }
+  .mobile-nav > a { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 12px; white-space: normal; }
+  .mobile-nav > a:hover, .mobile-nav > a.active { background: var(--accent-glow); }
+  .mobile-nav > .nav-ai-link { color: var(--accent-mid) !important; }
+  .mobile-nav-actions { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 12px 10px 4px; border-top: 1px solid var(--border); }
+  .mobile-nav-actions .lang-dropdown { margin-left: auto; }
+}
+
+@media (max-width: 375px) {
+  .nav-inner.container { padding-inline: 10px; }
+}
+
+/* My Garden layout refinements: scoped to this page and its dialogs. */
+.my-garden-page {
+  padding-block: clamp(28px, 5vw, 56px);
+}
+
+.my-garden-page .garden-dashboard {
+  width: min(100% - 40px, 1180px);
+  margin-inline: auto;
+}
+
+.my-garden-page .garden-dashboard-head {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.my-garden-page .garden-dashboard-head > div {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.my-garden-page .garden-dashboard-head h1,
+.my-garden-page .garden-dashboard-head p {
+  overflow-wrap: anywhere;
+}
+
+.my-garden-page .garden-add-main {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.my-garden-page .garden-stats {
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.my-garden-page .garden-stats article {
+  min-width: 0;
+}
+
+.my-garden-page .garden-stats article > div {
+  min-width: 0;
+}
+
+.my-garden-page .garden-stats small {
+  display: block;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.my-garden-page .garden-toolbar {
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.my-garden-page .garden-toolbar > label {
+  flex: 1 1 280px;
+  width: auto;
+  min-width: 0;
+}
+
+.my-garden-page .garden-toolbar input {
+  min-width: 0;
+}
+
+.my-garden-page .garden-toolbar > div {
+  flex-wrap: wrap;
+}
+
+.my-garden-page .garden-toolbar > div button {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.my-garden-page .garden-card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+
+.my-garden-page .garden-plant-card {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.my-garden-page .garden-card-photo {
+  flex: none;
+  display: block;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.my-garden-page .garden-card-photo img {
+  display: block;
+}
+
+.my-garden-page .garden-card-photo > span:first-child:not(.garden-status) {
+  position: absolute;
+  inset: 0;
+}
+
+.my-garden-page .garden-card-content {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.my-garden-page .garden-card-title {
+  min-width: 0;
+  min-height: 58px;
+  cursor: pointer;
+}
+
+.my-garden-page .garden-card-title h3,
+.my-garden-page .garden-card-title p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.my-garden-page .garden-card-title h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.my-garden-page .garden-card-title p {
+  white-space: nowrap;
+}
+
+.my-garden-page .garden-card-info {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.my-garden-page .garden-card-info span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.my-garden-page .garden-card-info svg,
+.my-garden-page .garden-card-actions svg,
+.my-garden-page .garden-toolbar button svg {
+  flex: none;
+}
+
+.my-garden-page .garden-card-actions {
+  grid-template-columns: minmax(0, 1fr) 38px 38px;
+  margin-top: auto;
+}
+
+.my-garden-page .garden-card-actions button {
+  min-width: 0;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.my-garden-page .garden-modal-backdrop {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.my-garden-page .garden-modal {
+  width: min(680px, 100%);
+  max-height: min(92vh, 900px);
+  max-height: min(92dvh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.my-garden-page .garden-modal > header {
+  flex: none;
+  align-items: center;
+  padding: 22px 24px;
+}
+
+.my-garden-page .garden-modal > header > button {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dce6d8;
+  border-radius: 10px;
+  background: #edf4e9;
+  color: #31583c;
+  cursor: pointer;
+}
+
+.my-garden-page .garden-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 22px 24px 16px;
+}
+
+.my-garden-page .garden-modal-grid > label {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  color: #52665a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.my-garden-page .garden-modal-grid input,
+.my-garden-page .garden-modal-grid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #dce6d8;
+  border-radius: 9px;
+  background: #fff;
+  color: #24382b;
+  font: inherit;
+}
+
+.my-garden-page .garden-modal-grid input:focus,
+.my-garden-page .garden-modal-grid select:focus {
+  outline: 3px solid rgba(85, 127, 91, .18);
+  border-color: #557f5b;
+}
+
+.my-garden-page .garden-photo-picker {
+  width: calc(100% - 48px);
+  min-height: 76px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  margin: 0 24px 20px;
+  padding: 12px;
+  border: 1px dashed #a9c2a7;
+  border-radius: 12px;
+  background: #f5f8f2;
+  color: #55705c;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.my-garden-page .garden-photo-picker img {
+  display: block;
+  width: min(100%, 448px);
+  height: auto;
+  max-height: 252px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+}
+
+.my-garden-page .garden-modal > footer {
+  flex: none;
+  position: static;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px 22px;
+  border-top: 1px solid #edf1ec;
+  margin-top: 0;
+}
+
+.my-garden-page .garden-modal > footer button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .my-garden-page .garden-dashboard {
+    width: min(100% - 32px, 620px);
+  }
+
+  .my-garden-page .garden-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-garden-page .garden-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .my-garden-page .garden-toolbar > div button {
+    min-height: 44px;
+  }
+
+  .my-garden-page .garden-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .my-garden-page .garden-dashboard {
+    width: calc(100% - 28px);
+  }
+
+  .my-garden-page .garden-dashboard-head {
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .my-garden-page .garden-add-main {
+    width: 100%;
+  }
+
+  .my-garden-page .garden-stats {
+    gap: 10px;
+  }
+
+  .my-garden-page .garden-stats article {
+    padding: 11px;
+  }
+
+  .my-garden-page .garden-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .my-garden-page .garden-card-photo {
+    aspect-ratio: 16 / 10;
+  }
+
+  .my-garden-page .garden-modal {
+    width: 100%;
+    border-radius: 16px;
+  }
+
+  .my-garden-page .garden-modal > header,
+  .my-garden-page .garden-modal-grid,
+  .my-garden-page .garden-modal > footer {
+    padding-inline: 16px;
+  }
+
+  .my-garden-page .garden-modal-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .my-garden-page .garden-photo-picker {
+    width: calc(100% - 32px);
+    margin-inline: 16px;
+  }
+
+  .my-garden-page .garden-modal > footer {
+    flex-wrap: wrap;
+  }
+
+  .my-garden-page .garden-modal > footer button {
+    flex: 1 1 130px;
+  }
+}
+
+[data-theme="dark"] .my-garden-page .garden-modal-grid > label {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .my-garden-page .garden-modal-grid input,
+[data-theme="dark"] .my-garden-page .garden-modal-grid select {
+  border-color: var(--border);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .my-garden-page .garden-modal > header > button {
+  border-color: var(--border);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .my-garden-page .garden-photo-picker {
+  border-color: var(--border);
+  background: var(--bg-surface-2);
+  color: var(--text-muted);
+}
+
+/* Keep garden cards compact even when there are only one or two plants. */
+.my-garden-page .garden-card-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.my-garden-page .garden-card-photo {
+  height: 210px;
+  aspect-ratio: auto;
+}
+
+@media (max-width: 760px) {
+  .my-garden-page .garden-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-garden-page .garden-card-photo {
+    height: 190px;
+  }
+}
+
+@media (max-width: 520px) {
+  .my-garden-page .garden-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .my-garden-page .garden-card-photo {
+    height: 210px;
+  }
+}
