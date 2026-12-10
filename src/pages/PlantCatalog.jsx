@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Search, Heart, Droplets, Sun, SlidersHorizontal, ArrowUpAZ, Leaf } from 'lucide-react'
-import { plants as localPlants, localizedPlantText } from '../data/plants'
+import { localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '../services/firebase'
@@ -59,27 +59,26 @@ export default function PlantCatalog() {
   const [category, setCategory] = useState('all')
   const [favoritesOnly, setFavoritesOnly] = useState(() => !!location.state?.showFavorites)
   const [sortAsc, setSortAsc] = useState(true)
-  const [firestorePlants, setFirestorePlants] = useState(() => (db ? null : [])) // null = жүктөлүүдө
+  const [firestorePlants, setFirestorePlants] = useState([]) // бош → Firestore жүктөлүүдө
+  const [loading, setLoading] = useState(true)
 
   // Firestore'дон реалдуу убакытта окуу
   useEffect(() => {
-    if (!db) return undefined
+    if (!db) { setLoading(false); return undefined }
     const unsub = onSnapshot(
       collection(db, 'plants'),
       (snapshot) => {
         const docs = snapshot.docs.map((d) => normalizeFirestorePlant({ id: d.id, ...d.data() }))
         setFirestorePlants(docs)
+        setLoading(false)
       },
-      () => setFirestorePlants([]) // ката болсо жергиликтүү маалымат колдонулат
+      () => { setLoading(false) },
     )
     return unsub
   }, [])
 
-  // жүктөлүүдө (null) → жергиликтүү маалымат, Firestore келсе → ошол, бош болсо → жергиликтүү
-  const plants = useMemo(() => {
-    if (!firestorePlants || firestorePlants.length === 0) return localPlants
-    return firestorePlants
-  }, [firestorePlants])
+  // Жалаң Firestore маалыматы
+  const plants = firestorePlants
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase()
@@ -112,7 +111,7 @@ export default function PlantCatalog() {
         FULL-SCREEN HERO — Strong Wild Free style
     ══════════════════════════════════════════════ */}
     <div className="container">
-      <header className="catalog-hero"><div><span className="kicker">GREEN WORLD</span><h1>{language === 'ky' ? 'Өсүмдүктөр каталогу' : language === 'ru' ? 'Каталог растений' : 'Plant Catalog'}</h1><p>{language === 'ky' ? 'Өсүмдүктү табыңыз, кам көрүү жолун үйрөнүңүз жана бакчаңызга кошуңуз.' : language === 'ru' ? 'Найдите растение, узнайте правила ухода и добавьте его в сад.' : 'Find plants, learn care tips and add them to your garden.'}</p></div><div className="catalog-stat"><strong>{plants.length}</strong><span>{t.results}</span></div></header>
+      <header className="catalog-hero"><div><span className="kicker">GREEN WORLD</span><h1>{language === 'ky' ? 'Өсүмдүктөр каталогу' : language === 'ru' ? 'Каталог растений' : 'Plant Catalog'}</h1><p>{language === 'ky' ? 'Өсүмдүктү табыңыз, кам көрүү жолун үйрөнүңүз жана бакчаңызга кошуңуз.' : language === 'ru' ? 'Найдите растение, узнайте правила ухода и добавьте его в сад.' : 'Find plants, learn care tips and add them to your garden.'}</p></div><div className="catalog-stat"><strong>{loading ? '…' : plants.length}</strong><span>{t.results}</span></div></header>
 
       <div className="catalog-controls">
         <label className="catalog-search"><Search size={19}/><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder={t.search}/></label>

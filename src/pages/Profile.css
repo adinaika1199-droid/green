@@ -442,6 +442,385 @@
 }
 
 /* ═══════════════════════════════════════════════════════
+   EMAIL VERIFICATION SCREEN
+═══════════════════════════════════════════════════════ */
+.vscreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  padding-top: 8px;
+}
+
+/* Animated envelope icon */
+.vscreen-icon {
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  border-radius: 24px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.06);
+  animation: vscreen-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.vscreen-icon--ok {
+  color: #16a34a;
+  animation: vscreen-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+
+@keyframes vscreen-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.vscreen-title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.vscreen-sub {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 340px;
+}
+
+.vscreen-hint {
+  margin: 0 0 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Notice banner (success / fail / sent / err) */
+.vscreen-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 14px;
+  text-align: left;
+  animation: reset-pop 0.22s ease both;
+}
+
+.vscreen-notice--ok,
+.vscreen-notice--sent {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #065f46;
+}
+
+[data-theme="dark"] .vscreen-notice--ok,
+[data-theme="dark"] .vscreen-notice--sent {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.vscreen-notice--fail,
+.vscreen-notice--err {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #991b1b;
+}
+
+[data-theme="dark"] .vscreen-notice--fail,
+[data-theme="dark"] .vscreen-notice--err {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Primary check button when verified */
+.vscreen-btn--ok {
+  background: linear-gradient(135deg, #065f46 0%, #16a34a 100%) !important;
+  pointer-events: none;
+}
+
+/* Resend button */
+.vscreen-resend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+  width: 100%;
+  min-height: 46px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.vscreen-resend:not(:disabled):hover {
+  background: var(--accent-glow);
+  border-color: var(--accent-mid);
+  color: var(--accent);
+}
+
+.vscreen-resend:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Switch-account / logout link */
+.vscreen-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s;
+}
+
+.vscreen-logout:hover {
+  color: var(--accent-mid);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PROFILE SCREEN (authenticated user view)
+═══════════════════════════════════════════════════════ */
+.profile-screen {
+  overflow-y: auto;
+}
+
+.pscreen-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  color: var(--text-muted);
+}
+
+/* Hero: avatar + name + email */
+.pscreen-hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.pscreen-avatar {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0e4a28 0%, #16a34a 100%);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(14, 74, 40, 0.28);
+  letter-spacing: -0.5px;
+}
+
+.pscreen-name {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.pscreen-email {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.pscreen-joined {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pscreen-joined span {
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Quick stats row */
+.pscreen-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.pscreen-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-surface-2);
+  text-decoration: none;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+
+.pscreen-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--accent-mid);
+}
+
+.pscreen-stat-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.pscreen-stat-icon--green  { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.pscreen-stat-icon--blue   { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
+.pscreen-stat-icon--violet { background: rgba(139, 92, 246, 0.12); color: #7c3aed; }
+
+.pscreen-stat strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.pscreen-stat small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Nav list */
+.pscreen-nav {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.pscreen-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.pscreen-nav-item:not(:disabled):hover {
+  background: var(--bg-surface-2);
+  border-color: var(--accent-mid);
+  transform: translateX(3px);
+}
+
+.pscreen-nav-item--muted {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pscreen-nav-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  flex: none;
+}
+
+/* Logout button */
+.pscreen-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.pscreen-logout:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.06);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.pscreen-logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Dark mode extras for profile screen ── */
+[data-theme="dark"] .pscreen-stat {
+  background: var(--bg-surface-2);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pscreen-nav-item {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pscreen-nav-item:not(:disabled):hover {
+  background: var(--bg-surface-2);
+}
+
+/* ── Responsive ── */
+@media (max-width: 520px) {
+  .pscreen-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .pscreen-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
    FORGOT PASSWORD MODAL
 ═══════════════════════════════════════════════════════ */
 .reset-backdrop {

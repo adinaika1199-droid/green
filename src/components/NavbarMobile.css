@@ -1,73 +1,202 @@
+/* ═══════════════════════════════════════════════════════════════════
+   NAVBAR — desktop baseline (shared with desktop-first responsive.css)
+═══════════════════════════════════════════════════════════════════ */
 .nav-inner.container {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-width: 0;
+  gap: 16px;
 }
 
-.nav-inner > .menu-button,
-.nav-links.mobile-nav,
-.mobile-nav-actions {
+/* Mobile-only controls — hidden on desktop */
+.mobile-top-actions {
   display: none;
 }
 
+/* Bottom nav — hidden everywhere, shown only on mobile via media query */
+.bottom-nav {
+  display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DESKTOP NAV  (≥ 1024px)
+═══════════════════════════════════════════════════════════════════ */
+.nav-inner > .menu-button,
+.nav-links.mobile-nav {
+  display: none;
+}
+
+/* ── Desktop nav links ── */
+.desktop-nav.nav-links {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.desktop-nav.nav-links > a,
+.nav-more-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.desktop-nav.nav-links > a:hover,
+.desktop-nav.nav-links > a.active,
+.nav-more-trigger:hover,
+.nav-more-trigger.active {
+  color: var(--accent-mid);
+  background: var(--accent-glow);
+}
+
+.nav-more { position: relative; flex: 0 0 auto; }
+.nav-more-trigger svg { transition: transform .18s ease; }
+.nav-more-trigger svg.open { transform: rotate(180deg); }
+
+.nav-more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 10002;
+  display: grid;
+  min-width: 160px;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .16);
+}
+.nav-more-menu a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.nav-more-menu a:hover,
+.nav-more-menu a.active {
+  color: var(--accent-mid);
+  background: var(--accent-glow);
+}
+
+/* ── Desktop right actions ── */
+.nav-actions.desktop-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.nav-ai-actions { display: flex; align-items: center; gap: 4px; }
+
+.nav-ai-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 9px;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--accent-mid) !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.nav-ai-link:hover,
+.nav-ai-link.active {
+  background: var(--accent-glow) !important;
+}
+
+.nav-favs-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  transition: background .2s, color .2s;
+}
+.nav-favs-btn:hover { background: var(--accent-glow); color: var(--accent-mid); }
+
+/* ── Medium desktop range ── */
+@media (max-width: 1279px) and (min-width: 1024px) {
+  .nav-inner.container { gap: 10px; }
+  .nav-ai-link { padding-inline: 7px; font-size: 12px !important; }
+  .nav-actions.desktop-actions { gap: 5px; }
+  .desktop-nav.nav-links > a,
+  .nav-more-trigger { padding-inline: 6px; font-size: 13px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MOBILE NAVBAR  (< 1024px)
+   Top bar: logo | theme + lang + profile + "more" button
+   Bottom bar: 5 main destinations
+═══════════════════════════════════════════════════════════════════ */
 @media (max-width: 1023px) {
   .navbar {
-    height: 68px;
+    height: 60px;
     overflow: visible;
   }
 
   .nav-inner.container {
     width: 100%;
-    max-width: 100%;
     padding-inline: 16px;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .nav-inner > .brand {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
+  /* Show mobile controls, hide desktop controls */
   .desktop-nav.nav-links,
   .nav-actions.desktop-actions {
     display: none !important;
   }
 
-  .nav-inner > .menu-button {
-    display: grid;
-    flex: 0 0 44px;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    background: var(--bg-surface);
-    color: var(--text-primary);
+  .mobile-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex: 0 0 auto;
   }
 
+  /* ── Slide-down extra panel (gallery, community, ai-chat, favs) ── */
   .nav-links.mobile-nav {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 6px);
     left: 12px;
     right: 12px;
     z-index: 10001;
     display: none;
     flex-direction: column;
     align-items: stretch;
-    gap: 3px;
+    gap: 2px;
     width: auto;
-    max-height: calc(100dvh - 92px);
+    max-height: calc(100dvh - 80px);
     overflow-y: auto;
     margin: 0;
-    padding: 12px;
-    white-space: normal;
+    padding: 10px;
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--bg-surface);
     box-shadow: 0 18px 45px rgba(0, 0, 0, .18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
   .nav-links.mobile-nav.open {
@@ -77,37 +206,25 @@
   .mobile-nav > a {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     padding: 11px 14px;
     border: 0;
     border-radius: 12px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
     white-space: normal;
+    text-decoration: none;
   }
 
   .mobile-nav > a:hover,
   .mobile-nav > a.active {
     background: var(--accent-glow);
+    color: var(--accent-mid);
   }
 
-  .mobile-nav > .nav-ai-link {
-    color: var(--accent-mid) !important;
-  }
-
-  .mobile-nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 4px;
-    padding: 12px 10px 4px;
-    border-top: 1px solid var(--border);
-  }
-
-  .mobile-nav-actions .lang-dropdown {
-    margin-left: auto;
-  }
-
-  /* Lang dropdown inside mobile nav — keep inside viewport */
-  .mobile-nav-actions .lang-menu {
+  /* Lang menu opens upward inside the mobile panel */
+  .mobile-top-actions .lang-menu {
     position: absolute;
     top: auto;
     bottom: calc(100% + 4px);
@@ -115,44 +232,142 @@
     left: auto;
     min-width: 120px;
     z-index: 10002;
-    max-height: 200px;
-    overflow-y: auto;
   }
 
-  #root > section {
-    width: 100%;
-    min-width: 0;
-    align-self: stretch;
+  /* Burger → "more" button */
+  .menu-button {
+    display: grid !important;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    cursor: pointer;
   }
 
-  /* Ensure page content fills remaining height below navbar */
-  .page-section {
+  /* ── BOTTOM NAVIGATION BAR ── */
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    align-items: stretch;
+    justify-content: space-around;
+    height: 60px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(247, 250, 244, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 20px rgba(23, 61, 44, 0.08);
+  }
+
+  [data-theme="dark"] .bottom-nav {
+    background: rgba(11, 18, 16, 0.94);
+    border-top-color: rgba(52, 211, 153, 0.12);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
     flex: 1;
     min-width: 0;
-    width: 100%;
+    padding: 6px 4px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color .18s, background .18s;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .tn-hero {
-    width: 100%;
+  .bottom-nav-item:hover {
+    color: var(--accent-mid);
+    background: var(--accent-glow);
+  }
+
+  .bottom-nav-item--active {
+    color: var(--accent-mid) !important;
+  }
+
+  [data-theme="dark"] .bottom-nav-item--active {
+    color: var(--accent-bright) !important;
+  }
+
+  .bottom-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 28px;
+    border-radius: 10px;
+    transition: background .18s, transform .18s;
+  }
+
+  .bottom-nav-item--active .bottom-nav-icon {
+    background: var(--accent-glow);
+    transform: translateY(-1px);
+  }
+
+  .bottom-nav-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     max-width: 100%;
-    min-width: 0;
-  }
-
-  .tn-grid {
-    width: min(1180px, calc(100% - 32px));
-    grid-template-columns: minmax(0, 1fr);
-    margin-inline: auto;
-  }
-
-  .tn-copy,
-  .tn-cards-col {
-    width: 100%;
-    min-width: 0;
+    line-height: 1.1;
   }
 }
 
-@media (max-width: 375px) {
+/* ═══════════════════════════════════════════════════════════════════
+   HELPER: global page content bottom padding on mobile
+   Prevents the bottom nav (60px) from covering page content
+═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 1023px) {
+  .page-section {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 16px) !important;
+  }
+
+  /* Admin shell doesn't use .page-section */
+  .admin-content {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 16px) !important;
+  }
+}
+
+/* ── Tiny phones (≤ 390px) ── */
+@media (max-width: 390px) {
   .nav-inner.container {
-    padding-inline: 10px;
+    padding-inline: 12px;
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .bottom-nav-label {
+    font-size: 9px;
+  }
+
+  .bottom-nav-icon {
+    width: 30px;
+    height: 24px;
   }
 }

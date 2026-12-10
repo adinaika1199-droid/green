@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Camera, Leaf, Droplets, Sprout, Brain,
          HeartHandshake, Scan, TreePine, CalendarDays,
          Users, BarChart3, Sparkles } from 'lucide-react'
-import { plants, localizedPlantText } from '../data/plants'
+import { localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
+import { useEffect, useState } from 'react'
+import { collection, onSnapshot, limit, query } from 'firebase/firestore'
+import { db } from '../services/firebase'
 
 /* ── Localized copy ───────────────────────────────────────────── */
 const L = {
@@ -118,11 +121,16 @@ export default function Home() {
   const { language } = useApp()
   const lang = ['ky', 'ru', 'en'].includes(language) ? language : 'ky'
   const t = L[lang]
-  const featured = [
-    ...plants.slice(0, 4),
-    plants.find((plant) => plant.id === 'monstera'),
-    plants.find((plant) => plant.id === 'zamioculcas'),
-  ].filter(Boolean)
+
+  const [featured, setFeatured] = useState([])
+  useEffect(() => {
+    if (!db) return undefined
+    const q = query(collection(db, 'plants'), limit(6))
+    const unsub = onSnapshot(q, (snap) => {
+      setFeatured(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+    }, () => {})
+    return unsub
+  }, [])
 
   return (
     <>

@@ -186,6 +186,33 @@ export default function Admin() {
     } catch (error) { setNotice(error.message || 'Өчүрүү ишке ашкан жок.') }
   }
 
+  // Туура эмес сүрөттөрдү туура Unsplash сүрөттөрү менен алмаштыруу
+  const fixBadImages = async () => {
+    if (!db) return
+    // name.ky → туура сүрөт URL
+    const CORRECT = {
+      'Гибискус':   'https://images.unsplash.com/photo-1593710023226-ced8e38e0734?auto=format&fit=crop&w=900&q=85',
+      'Жалбыз':     'https://images.unsplash.com/photo-1628556270448-d31b2f2ba2fe?auto=format&fit=crop&w=900&q=85',
+      'Жасмин':     'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=85',
+      'Кун карама': 'https://images.unsplash.com/photo-1543788799-e3f570e5a1e0?auto=format&fit=crop&w=900&q=85',
+      'Ромашка':    'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=85',
+      'Рейхан':     'https://images.unsplash.com/photo-1618375569909-3c8616cf7733?auto=format&fit=crop&w=900&q=85',
+      'Хавортия':   'https://images.unsplash.com/photo-1512428813834-c702c7702b78?auto=format&fit=crop&w=900&q=85',
+      'Алоэ':       'https://images.unsplash.com/photo-1596547609652-9cf5d8d76921?auto=format&fit=crop&w=900&q=85',
+    }
+    let count = 0
+    for (const plant of plants) {
+      const nameKy = typeof plant.name === 'object' ? (plant.name?.ky || '') : (plant.name || '')
+      if (CORRECT[nameKy]) {
+        try {
+          await updateDoc(doc(db, 'plants', plant.id), { image: CORRECT[nameKy] })
+          count++
+        } catch { /* skip */ }
+      }
+    }
+    setNotice(`✅ ${count} өсүмдүктүн сүрөтү алмаштырылды.`)
+  }
+
   const logout = async () => {
     await signOut(auth)
     navigate('/admin/login', { replace: true })
@@ -238,7 +265,7 @@ export default function Admin() {
           <div className="admin-bottom-grid"><div className="admin-tip-card"><span className="admin-tip-icon"><Flower2 size={21}/></span><div><strong>{lang==='ru'?'Расширьте каталог растений':lang==='en'?'Expand the plant catalog':'Өсүмдүк каталогун байытыңыз'}</strong><p>{lang==='ru'?'Добавляйте новые растения и делитесь полезной информацией с пользователями.':lang==='en'?'Add new plants and provide users with useful care information.':'Жаңы өсүмдүктөрдү кошуп, колдонуучуларга кам көрүү боюнча көбүрөөк маалымат бериңиз.'}</p></div><button onClick={() => openModal('plant')} aria-label={t.addPlant}><Plus size={18}/></button></div><div className="admin-platform-card"><span className="admin-platform-icon"><ShieldCheck size={21}/></span><div><strong>{lang==='ru'?'Состояние безопасности':lang==='en'?'Security status':'Коопсуздук абалы'}</strong><p>{lang==='ru'?'Администраторская сессия защищена Firebase.':lang==='en'?'The administrator session is protected by Firebase.':'Firebase менен корголгон администратордук сессия.'}</p></div><b>{lang==='ru'?'Защищено':lang==='en'?'Protected':'Корголгон'}</b></div></div>
         </>}
 
-        {activePage === 'plants' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{lang==='ru'?'УПРАВЛЕНИЕ КАТАЛОГОМ':lang==='en'?'CATALOG MANAGEMENT':'КАТАЛОГДУ БАШКАРУУ'}</span><h2>{t.plants}</h2><p>{plants.length} {lang==='ru'?'растений в Firestore':lang==='en'?'plants in Firestore':'өсүмдүк Firestore базасында'}</p></div><button className="admin-primary-button" onClick={() => openModal('plant')}><Plus size={18}/> {t.addPlant}</button></div><label className="admin-search"><Search size={17}/><input placeholder={t.search} value={search} onChange={(event) => setSearch(event.target.value)}/></label><PlantTable items={filteredPlants} onEdit={(item) => openModal('plant', item)} onDelete={(item) => removeItem('plant', item)} error={loadError}/></section>}
+        {activePage === 'plants' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{lang==='ru'?'УПРАВЛЕНИЕ КАТАЛОГОМ':lang==='en'?'CATALOG MANAGEMENT':'КАТАЛОГДУ БАШКАРУУ'}</span><h2>{t.plants}</h2><p>{plants.length} {lang==='ru'?'растений в Firestore':lang==='en'?'plants in Firestore':'өсүмдүк Firestore базасында'}</p></div><div style={{display:'flex',gap:'8px'}}><button className="admin-outline-button" onClick={fixBadImages} title={lang==='ru'?'Исправить неверные фото':lang==='en'?'Fix incorrect photos':'Туура эмес сүрөттөрдү алмаштыруу'}>🔄 {lang==='ru'?'Исправить фото':lang==='en'?'Fix photos':'Сүрөттөрдү оңдоо'}</button><button className="admin-primary-button" onClick={() => openModal('plant')}><Plus size={18}/> {t.addPlant}</button></div></div><label className="admin-search"><Search size={17}/><input placeholder={t.search} value={search} onChange={(event) => setSearch(event.target.value)}/></label><PlantTable items={filteredPlants} onEdit={(item) => openModal('plant', item)} onDelete={(item) => removeItem('plant', item)} error={loadError}/></section>}
 
         {activePage === 'events' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{lang==='ru'?'СООБЩЕСТВО':lang==='en'?'COMMUNITY':'КООМЧУЛУК'}</span><h2>{t.events}</h2><p>{events.length} {lang==='ru'?'мероприятий в Firestore':lang==='en'?'events in Firestore':'иш-чара Firestore базасында'}</p></div><button className="admin-primary-button" onClick={() => openModal('event')}><Plus size={18}/> {lang==='ru'?'Добавить событие':lang==='en'?'Add event':'Иш-чара кошуу'}</button></div><div className="admin-event-list">{events.map((item)=><article className="admin-event-row" key={item.id}><div className="admin-event-icon"><CalendarDays size={20}/></div><div><strong>{item.name}</strong><span>{item.description || (lang==='ru'?'Описание не добавлено':lang==='en'?'No description added':'Сүрөттөмө кошулган эмес')}</span></div><time>{formatDate(item.date || item.createdAt, lang)}</time><button onClick={()=>openModal('event',item)} aria-label={t.edit}><Pencil size={16}/></button><button className="danger" onClick={()=>removeItem('event',item)} aria-label={t.delete}><Trash2 size={16}/></button></article>)}</div></section>}
 

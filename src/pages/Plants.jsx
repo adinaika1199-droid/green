@@ -2,13 +2,13 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Search, Droplets, Sun, Heart, Leaf, X, Sparkles, LoaderCircle } from 'lucide-react'
-import { plants, localizedPlantText, buildSearchIndex } from '../data/plants'
+import { localizedPlantText, buildSearchIndex } from '../data/plants'
 import { useApp } from '../context/useApp'
 import { requestAiJson } from '../services/aiApi'
+import { collection, onSnapshot } from 'firebase/firestore'
+import { db } from '../services/firebase'
 
-// ─── Search index (built once, never rebuilt) ────────────────────────────────
-const SEARCH_INDEX = plants.map((p) => ({ id: p.id, index: buildSearchIndex(p) }))
-
+// ─── Search index (Firestore'дон жүктөлгөндөн кийин курулат) ─────────────────
 function normalizeStr(value) {
   return String(value ?? '')
     .normalize('NFD')
@@ -17,9 +17,9 @@ function normalizeStr(value) {
     .trim()
 }
 
-function localMatch(plantId, query) {
+function localMatch(plantId, query, searchIndex) {
   if (!query.trim()) return true
-  const entry = SEARCH_INDEX.find((e) => e.id === plantId)
+  const entry = searchIndex.find((e) => e.id === plantId)
   if (!entry) return false
   return normalizeStr(query)
     .split(/\s+/)
@@ -101,10 +101,26 @@ export default function LegacyPlants() {
     ? i18n.resolvedLanguage
     : 'ky'
 
+  // ── Firestore plants ──
+  const [plants, setPlants] = useState([])
+  useEffect(() => {
+    if (!db) return undefined
+    const unsub = onSnapshot(collection(db, 'plants'), (snap) => {
+      setPlants(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+    }, () => {})
+    return unsub
+  }, [])
+
+  // Search index — Firestore маалыматы жүктөлгөндөн кийин курулат
+  const SEARCH_INDEX = useMemo(
+    () => plants.map((p) => ({ id: p.id, index: buildSearchIndex(p) })),
+    [plants],
+  )
+
   // ── Category list ──
   const categories = useMemo(
-    () => ['All', ...new Set(plants.map((p) => p.category[language] || p.category.en))],
-    [language],
+    () => ['All', ...new Set(plants.map((p) => p.category?.[language] || p.category?.en || '').filter(Boolean))],
+    [plants, language],
   )
 
   // ── Local filter ──
@@ -112,11 +128,11 @@ export default function LegacyPlants() {
     return plants.filter((p) => {
       const catName  = localizedPlantText(p.category, language)
       const inCat    = category === 'All' || catName === category
-      const inSearch = localMatch(p.id, debouncedQuery)
+      const inSearch = localMatch(p.id, debouncedQuery, SEARCH_INDEX)
       const inFavs   = !showFavs || favorites.includes(p.id)
       return inCat && inSearch && inFavs
     })
-  }, [debouncedQuery, category, language, showFavs, favorites])
+  }, [debouncedQuery, category, language, showFavs, favorites, plants, SEARCH_INDEX])
 
   const hasQuery    = rawQuery.trim().length > 0
   const localEmpty  = localFiltered.length === 0
@@ -161,7 +177,7 @@ export default function LegacyPlants() {
 
     // Wait until the local search result is computed, then decide
     const id = setTimeout(() => {
-      const localHits = plants.filter((p) => localMatch(p.id, debouncedQuery))
+      const localHits = plants.filter((p) => localMatch(p.id, debouncedQuery, SEARCH_INDEX))
       if (localHits.length === 0) fetchAi(debouncedQuery)
     }, 200)
 

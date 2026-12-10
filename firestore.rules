@@ -4,7 +4,6 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function admin() { return signedIn() && (request.auth.uid == '0gplnjjvGgZQDeBprJ7U81KGEjw1' || request.auth.token.email == 'admin@adina.com'); }
     function owner() { return signedIn() && request.auth.uid == resource.data.uid; }
-
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }

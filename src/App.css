@@ -961,7 +961,8 @@ body {
   margin-top: 26px;
 }
 
-.detail-info-grid article {
+.detail-info-grid article,
+.detail-info-card {
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -969,6 +970,60 @@ body {
   border: 1px solid #dde7da;
   border-radius: 16px;
   background: #fff;
+}
+
+/* Clickable card (button reset) */
+.detail-info-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.detail-info-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(23, 61, 44, 0.12);
+  border-color: #a8c9b0;
+}
+
+.detail-info-card:focus-visible {
+  outline: 2px solid var(--accent-mid);
+  outline-offset: 2px;
+}
+
+.detail-info-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-info-ai-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+
+.detail-info-card:hover .detail-info-ai-hint {
+  background: var(--accent-mid);
+  color: #fff;
+}
+
+/* "Added" state for the garden button */
+.detail-add--done {
+  background: #2d7a46 !important;
+  opacity: 1 !important;
+}
+
+/* Spin animation for loading state */
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .detail-info-icon {
@@ -1554,7 +1609,7 @@ body {
   /* Garden card: 1 column on small phone */
   .garden-card-grid { grid-template-columns: 1fr; gap: 14px; }
   .garden-stats { grid-template-columns: repeat(2, 1fr); }
-  .footer-main { grid-template-columns: 1fr; }
+  .footer-main { grid-template-columns: 1fr 1fr; }
   .community-feed-head > *, .community-create { max-width: 100%; }
   .garden-modal footer, .community-modal footer { flex-wrap: wrap; }
   .garden-modal footer button, .community-modal footer button { min-width: 0; flex: 1 1 auto; }
@@ -2548,6 +2603,10 @@ body {
   overscroll-behavior: contain;
   background: #173d2c;
   color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px 20px;
+  box-sizing: border-box;
 }
 
 .admin-brand {
@@ -2556,6 +2615,7 @@ body {
   gap: 10px;
   color: #fff;
   text-decoration: none;
+  margin-bottom: 4px;
 }
 
 .admin-brand-mark {
@@ -2569,7 +2629,19 @@ body {
 }
 
 .admin-brand > span:last-child {
-  color: var(--gw-dark) !important;
+  color: #fff !important;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.admin-brand > span:last-child small {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  color: #93aa99;
+  letter-spacing: 0.04em;
+  margin-top: 1px;
 }
 
 [data-theme="dark"] .admin-brand > span:last-child,
@@ -2578,7 +2650,7 @@ html.dark .admin-brand > span:last-child {
 }
 
 .admin-nav-caption {
-  margin: 28px 10px 8px;
+  margin: 16px 2px 8px;
   color: #93aa99;
   font-size: 10px;
   font-weight: 800;
@@ -3754,6 +3826,812 @@ html.dark .admin-brand > span:last-child {
   .admin-event-row time {
     display: none;
   }
+}
+
+/* ── Admin Dashboard – explicit text contrast (light + dark themes) ──────── */
+
+/* Stat cards: value and trend must stay dark on white card */
+.admin-stat-card > strong {
+  color: #0f1f17;
+}
+.admin-stat-card > small {
+  color: #718077;
+}
+
+/* Panel headings (table title, page titles) */
+.admin-panel-heading h2 {
+  color: #0f1f17;
+}
+
+/* Table: plant name and date cells */
+.admin-plant-cell strong {
+  color: #0f1f17;
+}
+.admin-table td {
+  color: #31583c;
+}
+
+/* Bottom cards: title text */
+.admin-tip-card strong,
+.admin-platform-card strong {
+  color: #0f1f17;
+}
+
+/* Topbar title */
+.admin-topbar h1 {
+  color: #0f1f17;
+}
+
+/* ── Dark-mode overrides for hardcoded-white admin surfaces ─────────────── */
+[data-theme="dark"] .admin-stat-card,
+[data-theme="dark"] .admin-panel-card,
+[data-theme="dark"] .admin-tip-card,
+[data-theme="dark"] .admin-platform-card,
+[data-theme="dark"] .admin-topbar,
+[data-theme="dark"] .admin-modal {
+  background: #111a17;
+  border-color: rgba(52, 211, 153, 0.12);
+}
+
+[data-theme="dark"] .admin-stat-card > strong,
+[data-theme="dark"] .admin-panel-heading h2,
+[data-theme="dark"] .admin-plant-cell strong,
+[data-theme="dark"] .admin-tip-card strong,
+[data-theme="dark"] .admin-platform-card strong,
+[data-theme="dark"] .admin-topbar h1,
+[data-theme="dark"] .admin-modal header h2 {
+  color: #e8f4ee;
+}
+
+[data-theme="dark"] .admin-stat-label,
+[data-theme="dark"] .admin-stat-card > small,
+[data-theme="dark"] .admin-panel-heading p,
+[data-theme="dark"] .admin-plant-cell small,
+[data-theme="dark"] .admin-table td,
+[data-theme="dark"] .admin-tip-card p,
+[data-theme="dark"] .admin-platform-card p,
+[data-theme="dark"] .admin-breadcrumb,
+[data-theme="dark"] .admin-event-row span,
+[data-theme="dark"] .admin-event-row time,
+[data-theme="dark"] .admin-section-kicker {
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-table th {
+  color: #9dc4ad;
+  border-color: rgba(52, 211, 153, 0.1);
+}
+
+[data-theme="dark"] .admin-table td {
+  border-color: rgba(52, 211, 153, 0.1);
+}
+
+[data-theme="dark"] .admin-event-row {
+  border-color: rgba(52, 211, 153, 0.1);
+}
+
+[data-theme="dark"] .admin-panel-heading {
+  border-color: rgba(52, 211, 153, 0.1);
+}
+
+[data-theme="dark"] .admin-category-pill {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-platform-card > b {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-row-actions button,
+[data-theme="dark"] .admin-event-row button {
+  background: #172218;
+  border-color: rgba(52, 211, 153, 0.15);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-outline-button {
+  background: #172218;
+  border-color: rgba(52, 211, 153, 0.2);
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-primary-button {
+  background: #2a6644;
+}
+
+[data-theme="dark"] .admin-search {
+  background: #172218;
+  border-color: rgba(52, 211, 153, 0.15);
+}
+
+[data-theme="dark"] .admin-search input {
+  background: transparent;
+  color: #e8f4ee;
+}
+
+[data-theme="dark"] .admin-topbar {
+  border-color: rgba(52, 211, 153, 0.1);
+}
+
+[data-theme="dark"] .admin-live {
+  border-color: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-language {
+  background: #172218;
+  border-color: rgba(52, 211, 153, 0.2);
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-top-avatar {
+  background: #2a4035;
+  color: #9dc4ad;
+  border-color: rgba(52, 211, 153, 0.2);
+}
+
+[data-theme="dark"] .admin-breadcrumb b {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-toast {
+  background: #0e2219;
+  border-color: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-empty {
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-empty strong {
+  color: #e8f4ee;
+}
+
+[data-theme="dark"] .admin-user-info {
+  border-color: rgba(52, 211, 153, 0.12);
+  background: #172218;
+}
+
+[data-theme="dark"] .admin-user-info strong {
+  color: #e8f4ee;
+}
+
+[data-theme="dark"] .admin-modal-footer {
+  background: #0e1a16;
+  border-color: rgba(52, 211, 153, 0.1);
+}
+
+[data-theme="dark"] .admin-modal-cancel {
+  background: #172218;
+  border-color: rgba(52, 211, 153, 0.2);
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-image-upload {
+  background: #0e1a16;
+  border-color: rgba(52, 211, 153, 0.2);
+}
+
+[data-theme="dark"] .admin-modal-close {
+  background: #172218;
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-modal header p {
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-field input,
+[data-theme="dark"] .admin-field select,
+[data-theme="dark"] .admin-field textarea {
+  background: #172218;
+  border-color: rgba(52, 211, 153, 0.2);
+  color: #e8f4ee;
+}
+
+[data-theme="dark"] .admin-field > span.admin-field-label {
+  color: #9dc4ad;
+}
+
+[data-theme="dark"] .admin-users-total strong {
+  color: #e8f4ee;
+}
+
+[data-theme="dark"] .admin-event-row strong {
+  color: #e8f4ee;
+}
+
+/* ── Global page padding & spacing ─────────────────────────────────────── */
+.page-section {
+  padding-top: 32px;
+  padding-bottom: 60px;
+}
+
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  margin: 6px 0 8px;
+  color: var(--text-primary);
+}
+
+.page-heading p {
+  color: var(--text-secondary);
+}
+
+.kicker {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── PlantDetail dark-mode ──────────────────────────────────────────────── */
+.detail-copy h1 {
+  color: var(--text-primary);
+}
+
+.scientific {
+  color: var(--text-muted);
+}
+
+.detail-description {
+  color: var(--text-secondary);
+}
+
+.back-link {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .back-link {
+  color: var(--accent-mid);
+}
+
+.detail-care-grid article {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.detail-care-grid small {
+  color: var(--text-muted);
+}
+
+.detail-care-grid strong {
+  color: var(--text-secondary);
+}
+
+.detail-favorite {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.detail-info-grid article,
+.detail-info-card {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.detail-info-body h2,
+.detail-info-grid h2 {
+  color: var(--text-primary);
+}
+
+.detail-info-body p,
+.detail-info-grid p {
+  color: var(--text-secondary);
+}
+
+.detail-info-icon {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.detail-category {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+/* ── Plant catalog cards (catalog-card) dark-mode ───────────────────────── */
+.catalog-card {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.catalog-card-body h2 {
+  color: var(--text-primary);
+}
+
+.catalog-card-body em {
+  color: var(--text-muted);
+}
+
+.catalog-card-meta span {
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+}
+
+.catalog-view {
+  border-color: var(--border);
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+}
+
+.catalog-add {
+  background: var(--accent);
+  color: #fff;
+}
+
+[data-theme="dark"] .catalog-add {
+  background: var(--accent-mid);
+}
+
+.catalog-search {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.catalog-search input {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.catalog-tool {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.catalog-tool.active,
+.catalog-tool:hover {
+  border-color: var(--accent-mid);
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.catalog-categories button {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.catalog-categories button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ── Plants page (plant-card) extra fixes ───────────────────────────────── */
+.plant-card-body {
+  background: var(--bg-surface);
+}
+
+.plant-card-body h3 {
+  color: var(--text-primary);
+}
+
+.plant-card-body em {
+  color: var(--text-muted);
+}
+
+.plant-meta span {
+  color: var(--text-muted);
+}
+
+/* search box shared */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-clear {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filters button {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.filters button.active,
+.filters button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.search-box--enhanced {
+  flex: 1;
+  min-width: 200px;
+}
+
+.catalog-favs-btn {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.catalog-favs-btn.active,
+.catalog-favs-btn:hover {
+  border-color: #b85d67;
+  color: #b85d67;
+}
+
+.search-results-count {
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.plants-favs-empty,
+.plants-ai-zone {
+  text-align: center;
+  padding: 40px 0;
+  color: var(--text-muted);
+}
+
+.plants-ai-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.plants-ai-banner--loading {
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+}
+
+.plants-ai-banner--hint {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.plants-ai-banner--error {
+  background: rgba(185, 93, 103, 0.1);
+  color: #b85d67;
+}
+
+.plants-ai-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.plants-ai-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ── MyGarden dark-mode ─────────────────────────────────────────────────── */
+.my-garden-page {
+  background: var(--bg-base);
+}
+
+.garden-dashboard-head h1 {
+  color: var(--text-primary);
+}
+
+.garden-dashboard-head p {
+  color: var(--text-muted);
+}
+
+.garden-stats article {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.garden-stats strong {
+  color: var(--text-primary);
+}
+
+.garden-stats small {
+  color: var(--text-muted);
+}
+
+.garden-plant-card {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.garden-card-title h3 {
+  color: var(--text-primary);
+}
+
+.garden-card-title p {
+  color: var(--text-muted);
+}
+
+.garden-card-info span {
+  color: var(--text-muted);
+}
+
+.garden-card-actions button {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.garden-toolbar > label {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.garden-toolbar input {
+  color: var(--text-primary);
+}
+
+.garden-toolbar > div button {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.garden-toolbar > div button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.garden-empty {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.garden-empty h3 {
+  color: var(--text-primary);
+}
+
+.garden-empty p {
+  color: var(--text-muted);
+}
+
+/* ── Community page dark-mode ────────────────────────────────────────────── */
+.community-page {
+  background: var(--bg-base);
+}
+
+.community-title {
+  color: var(--text-primary);
+}
+
+.community-post {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.community-post-head > div:nth-child(2) > strong {
+  color: var(--text-primary);
+}
+
+.community-post-head > div:nth-child(2) span {
+  color: var(--text-muted);
+}
+
+.community-category {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.community-post-actions button {
+  color: var(--text-secondary);
+}
+
+.community-post-copy {
+  color: var(--text-secondary);
+}
+
+.community-post-copy strong {
+  color: var(--text-primary);
+}
+
+.community-comments-panel {
+  background: var(--bg-surface-2);
+  border-color: var(--border);
+}
+
+.community-comments p {
+  color: var(--text-secondary);
+}
+
+.community-comments strong {
+  color: var(--text-primary);
+}
+
+.community-comment-form input {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.community-ai-answer {
+  background: var(--bg-surface-2);
+  border-color: var(--border);
+}
+
+.community-ai-answer > strong {
+  color: var(--text-primary);
+}
+
+.community-ai-answer p {
+  color: var(--text-secondary);
+}
+
+.community-ai-button {
+  background: var(--bg-surface-2);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+/* ── Garden modals dark-mode ────────────────────────────────────────────── */
+[data-theme="dark"] .garden-modal,
+[data-theme="dark"] .garden-detail-modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .garden-modal header,
+[data-theme="dark"] .garden-detail-modal header,
+[data-theme="dark"] .garden-detail-header {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .garden-modal header h2,
+[data-theme="dark"] .garden-detail-modal header h2,
+[data-theme="dark"] .garden-detail-header-info h2 {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .garden-modal header p,
+[data-theme="dark"] .garden-detail-header-info p {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .garden-field input,
+[data-theme="dark"] .garden-field select,
+[data-theme="dark"] .garden-field textarea {
+  background: var(--bg-surface-2);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .garden-modal form > footer {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .garden-detail-meta-row {
+  background: var(--bg-surface-2);
+}
+
+[data-theme="dark"] .garden-detail-meta-row strong {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .garden-detail-meta-row span {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .garden-detail-section h3 {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .garden-timeline-content strong {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .garden-timeline-content p {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .garden-detail-form input,
+[data-theme="dark"] .garden-detail-form--col textarea {
+  background: var(--bg-surface-2);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-state h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 20px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ── how-card text fix ──────────────────────────────────────────────────── */
+.how-card {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+/* ── Page heading kicker ────────────────────────────────────────────────── */
+[data-theme="dark"] .kicker {
+  color: var(--text-muted);
 }
 
 /* Profile page final layout */

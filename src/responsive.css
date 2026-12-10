@@ -348,15 +348,6 @@ video {
 }
 
 @media (max-width: 992px) {
-  .nav-links {
-    gap: clamp(8px, 1.2vw, 14px);
-  }
-
-  .nav-links a {
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
   .nav-inner .brand {
     font-size: 16px;
   }
@@ -376,16 +367,7 @@ video {
 }
 
 @media (max-width: 768px) {
-  .navbar {
-    height: 68px;
-  }
-
-  .nav-inner.container {
-    width: 100%;
-    padding-inline: 12px;
-    gap: 8px;
-    justify-content: space-between;
-  }
+  /* Navbar sizing handled in NavbarMobile.css */
 
   .brand {
     min-width: 0;
@@ -399,74 +381,10 @@ video {
     flex: 0 0 34px;
   }
 
-  .nav-actions {
-    flex: 0 0 auto;
-    gap: 8px;
-  }
+  /* mobile-top-actions is now the mobile control group — handled in NavbarMobile.css */
 
-  .nav-actions > .lang-dropdown,
-  .nav-actions > .profile-button {
-    display: none;
-  }
 
-  .menu-button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    color: var(--text-primary);
-    background: var(--bg-surface);
-  }
-
-  .nav-links {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 12px;
-    right: 12px;
-    z-index: 10001;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
-    margin: 0;
-    padding: 12px;
-    white-space: normal;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: var(--bg-surface);
-    box-shadow: 0 18px 45px rgba(0, 0, 0, .18);
-  }
-
-  .nav-links.open {
-    display: flex;
-  }
-
-  .nav-links a {
-    padding: 12px 14px;
-    border: 0;
-    border-radius: 12px;
-    white-space: normal;
-  }
-
-  .nav-links a:hover,
-  .nav-links a.active {
-    background: var(--accent-glow);
-  }
-
-  .mobile-nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 4px;
-    padding: 12px 10px 4px;
-    border-top: 1px solid var(--border);
-  }
-
-  .mobile-nav-actions .lang-dropdown {
-    margin-left: auto;
-  }
+  /* Mobile nav panel styles now in NavbarMobile.css */
 
   [data-theme="dark"] .menu-button {
     color: var(--text-primary);
@@ -934,156 +852,7 @@ video {
   }
 }
 
-/* Compact three-column header layout */
-.nav-inner.container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  position: relative;
-}
-
-.nav-inner .brand {
-  flex: 0 0 auto;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.desktop-nav.nav-links {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  margin: 0;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.desktop-nav.nav-links > a,
-.nav-more-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 9px 8px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text-secondary, #53665d);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.desktop-nav.nav-links > a:hover,
-.desktop-nav.nav-links > a.active,
-.nav-more-trigger:hover,
-.nav-more-trigger.active {
-  color: var(--accent-mid, var(--green));
-  background: var(--accent-glow, rgba(23, 61, 44, .07));
-}
-
-.nav-more { position: relative; flex: 0 0 auto; }
-.nav-more-trigger { cursor: pointer; }
-.nav-more-trigger svg { transition: transform .18s ease; }
-.nav-more-trigger svg.open { transform: rotate(180deg); }
-.nav-more-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 10002;
-  display: grid;
-  min-width: 160px;
-  gap: 3px;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--bg-surface);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, .16);
-}
-.nav-more-menu a { padding: 10px 12px; border-radius: 9px; white-space: nowrap; color: var(--text-secondary); }
-.nav-more-menu a:hover, .nav-more-menu a.active { color: var(--accent-mid); background: var(--accent-glow); }
-
-.nav-actions.desktop-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.nav-ai-actions { display: flex; align-items: center; gap: 4px; }
-.nav-actions.desktop-actions > *,
-.nav-actions.desktop-actions .nav-ai-actions > *,
-.nav-actions.desktop-actions .profile-button { flex-shrink: 0; }
-.nav-ai-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 9px;
-  border: 0 !important;
-  border-radius: 10px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--accent-mid, #16845c) !important;
-  font-size: 13px !important;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.nav-ai-link:hover, .nav-ai-link.active { background: var(--accent-glow, rgba(16, 185, 129, .1)) !important; }
-.nav-actions.desktop-actions .theme-toggle,
-.nav-actions.desktop-actions .lang-dropdown,
-.nav-actions.desktop-actions .profile-button { flex-shrink: 0; }
-.nav-inner > .menu-button,
-.mobile-nav { display: none; }
-
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .nav-inner.container { gap: 10px; }
-  .nav-ai-link { padding-inline: 7px; font-size: 12px !important; }
-  .nav-actions.desktop-actions { gap: 5px; }
-  .desktop-nav.nav-links > a, .nav-more-trigger { padding-inline: 6px; font-size: 13px; }
-}
-
-@media (max-width: 1023px) {
-  .navbar { height: 68px; }
-  .nav-inner.container { width: 100%; padding-inline: 16px; gap: 12px; }
-  .nav-inner > .menu-button {
-    display: grid;
-    flex: 0 0 44px;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    color: var(--text-primary);
-    background: var(--bg-surface);
-  }
-  .desktop-nav.nav-links, .nav-actions.desktop-actions { display: none; }
-  .nav-links.mobile-nav {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 12px;
-    right: 12px;
-    z-index: 10001;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
-    margin: 0;
-    padding: 12px;
-    white-space: normal;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: var(--bg-surface);
-    box-shadow: 0 18px 45px rgba(0, 0, 0, .18);
-  }
-  .nav-links.mobile-nav.open { display: flex; }
-  .mobile-nav > a { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 12px; white-space: normal; }
-  .mobile-nav > a:hover, .mobile-nav > a.active { background: var(--accent-glow); }
-  .mobile-nav > .nav-ai-link { color: var(--accent-mid) !important; }
-  .mobile-nav-actions { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 12px 10px 4px; border-top: 1px solid var(--border); }
-  .mobile-nav-actions .lang-dropdown { margin-left: auto; }
-}
+/* Navbar layout is fully managed in NavbarMobile.css */
 
 @media (max-width: 375px) {
   .nav-inner.container { padding-inline: 10px; }
@@ -1502,5 +1271,353 @@ video {
 
   .my-garden-page .garden-card-photo {
     height: 210px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE OPTIMISATION  —  360 px – 767 px
+   ─────────────────────────────────────────────────────────────────────────
+   Three concerns:
+     1. Footer  — 2-column grid instead of 4 blocks stacked vertically
+     2. Cards   — compact image heights, balanced gaps
+     3. Navbar  — safe px-4 gutters, compact open menu
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. FOOTER ─────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Replace 1-column stacking with a tidy 2-column grid */
+  .footer-main {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 20px 16px !important;
+    padding: 24px 16px 20px !important;
+    min-height: auto !important;
+  }
+
+  /* Brand block spans both columns */
+  .footer-brand-block {
+    grid-column: 1 / -1;
+  }
+
+  .footer-brand-block p {
+    margin-top: 8px !important;
+    font-size: 13px !important;
+    max-width: none !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Link columns sit side-by-side in col 1 and col 2 */
+  .footer-links-column {
+    gap: 5px !important;
+  }
+
+  .footer-links-column h3,
+  .footer-contact h3 {
+    margin: 0 0 5px !important;
+    font-size: 14px !important;
+  }
+
+  .footer-links-column a,
+  .footer-contact a {
+    font-size: 12px !important;
+    gap: 5px !important;
+  }
+
+  /* Contact block spans both columns at the bottom */
+  .footer-contact {
+    grid-column: 1 / -1 !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 8px 16px !important;
+    align-items: flex-start !important;
+  }
+
+  .footer-contact h3 {
+    width: 100% !important;
+  }
+
+  .footer-bottom p {
+    font-size: 11px !important;
+    min-height: 36px !important;
+    padding-inline: 16px !important;
+    text-align: center !important;
+  }
+}
+
+/* ── 2. PAGE SECTIONS — trim top/bottom padding ────────────────────────── */
+@media (max-width: 767px) {
+  /* Global page padding — was 32px top, 60px bottom */
+  .page-section {
+    padding-top: 20px !important;
+    padding-bottom: 36px !important;
+  }
+
+  /* Section inner blocks */
+  .section {
+    padding: 44px 0 !important;
+  }
+
+  /* Page heading */
+  .page-heading {
+    margin-bottom: 18px !important;
+  }
+
+  .page-heading h1 {
+    font-size: clamp(24px, 7vw, 32px) !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* ── Plant / Catalog card images ────────────────────────── */
+  .plant-image,
+  .plant-image img {
+    height: 160px !important;
+  }
+
+  .catalog-card-image {
+    height: 150px !important;
+  }
+
+  .catalog-card-image img {
+    height: 100% !important;
+  }
+
+  /* Card body — tighter padding, row-based meta */
+  .plant-card-body {
+    padding: 10px 12px 12px !important;
+  }
+
+  .plant-card-body h3 {
+    font-size: 15px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .plant-meta {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 6px 10px !important;
+    margin-top: 8px !important;
+  }
+
+  .plant-meta span {
+    flex: 0 1 auto !important;
+    font-size: 11px !important;
+  }
+
+  /* Catalog card body */
+  .catalog-card-body {
+    padding: 10px 12px !important;
+  }
+
+  .catalog-card-body h2 {
+    font-size: 15px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .catalog-card-body em {
+    font-size: 11px !important;
+  }
+
+  .catalog-card-meta span {
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+
+  /* Grid gaps */
+  .plant-grid,
+  .catalog-grid {
+    gap: 12px !important;
+  }
+
+  /* Detail page — compact image */
+  .detail-image {
+    height: clamp(220px, 55vw, 320px) !important;
+  }
+
+  /* Care grid cards — 2×2 keep but tighter */
+  .detail-care-grid {
+    gap: 8px !important;
+  }
+
+  .detail-care-grid article {
+    padding: 10px 12px !important;
+  }
+
+  /* Info cards at bottom */
+  .detail-info-grid {
+    gap: 10px !important;
+    margin-top: 16px !important;
+  }
+
+  .detail-info-grid article,
+  .detail-info-card {
+    padding: 12px 14px !important;
+  }
+
+  /* Section headings */
+  .section-heading {
+    margin-bottom: 20px !important;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(22px, 6vw, 30px) !important;
+  }
+
+  /* How-it-works cards */
+  .how-card {
+    padding: 20px 16px !important;
+  }
+
+  /* Stats bar */
+  .stats-section {
+    padding: 16px 0 !important;
+  }
+
+  .stats-grid strong {
+    font-size: 24px !important;
+  }
+
+  .stats-grid span {
+    font-size: 11px !important;
+  }
+
+  /* Community banner */
+  .community-inner {
+    gap: 14px !important;
+  }
+
+  /* My Garden stats compact */
+  .garden-stats {
+    gap: 10px !important;
+  }
+
+  .garden-stats article {
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+
+  .garden-stats strong {
+    font-size: 20px !important;
+  }
+
+  .garden-stats small {
+    font-size: 10px !important;
+  }
+
+  /* Watering calendar stats */
+  .watering-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .watering-stats article {
+    padding: 12px !important;
+  }
+
+  .watering-stats strong {
+    font-size: 20px !important;
+  }
+
+  /* Catalog hero — compact */
+  .catalog-hero {
+    padding: 20px 16px !important;
+    gap: 10px !important;
+  }
+
+  .catalog-hero h1 {
+    font-size: clamp(26px, 7vw, 36px) !important;
+    margin: 4px 0 6px !important;
+  }
+
+  .catalog-hero p {
+    font-size: 13px !important;
+  }
+}
+
+/* ── 3. NAVBAR — consistent px-4 gutters, compact open menu ───────────── */
+@media (max-width: 767px) {
+  .navbar {
+    height: 60px !important;
+  }
+
+  .nav-inner.container {
+    padding-inline: 16px !important;
+    gap: 10px !important;
+  }
+
+  .brand {
+    gap: 8px !important;
+    font-size: 15px !important;
+  }
+
+  .brand-mark {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  /* Burger button — 44×44 touch target */
+  .menu-button,
+  .nav-inner > .menu-button {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+  }
+
+  /* Open menu panel — compact rows */
+  .nav-links.mobile-nav,
+  .nav-links.mobile-nav.open {
+    left: 10px !important;
+    right: 10px !important;
+    padding: 8px !important;
+    gap: 2px !important;
+    max-height: calc(100dvh - 76px) !important;
+    border-radius: 16px !important;
+  }
+
+  .mobile-nav > a {
+    padding: 10px 12px !important;
+    font-size: 14px !important;
+    border-radius: 10px !important;
+  }
+
+  .mobile-nav-actions {
+    padding: 10px 8px 2px !important;
+    gap: 8px !important;
+    margin-top: 2px !important;
+  }
+
+  .theme-toggle {
+    width: 38px !important;
+    height: 38px !important;
+  }
+}
+
+/* ── Extra-small phones (≤ 390px) ─────────────────────────────────────── */
+@media (max-width: 390px) {
+  .footer-main {
+    gap: 16px 12px !important;
+    padding: 20px 12px 16px !important;
+  }
+
+  .plant-image,
+  .plant-image img {
+    height: 140px !important;
+  }
+
+  .catalog-card-image {
+    height: 130px !important;
+  }
+
+  .plant-card-body,
+  .catalog-card-body {
+    padding: 8px 10px 10px !important;
+  }
+
+  .nav-inner.container {
+    padding-inline: 12px !important;
+  }
+
+  .page-section {
+    padding-top: 16px !important;
+    padding-bottom: 28px !important;
   }
 }

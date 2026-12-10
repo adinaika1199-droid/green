@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Heart, Droplets, Sun, Leaf, ArrowLeft, Trash2 } from 'lucide-react'
-import { plants as localPlants, localizedPlantText } from '../data/plants'
+import { localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '../services/firebase'
@@ -84,13 +84,11 @@ export default function Favorites() {
     return unsub
   }, [])
 
-  // Merge both sources, deduplicate by id, then filter to favorites only
-  const favPlants = useMemo(() => {
-    const merged = new Map()
-    localPlants.forEach((p) => merged.set(p.id, p))
-    firestorePlants.forEach((p) => merged.set(p.id, p))
-    return Array.from(merged.values()).filter((p) => favorites.includes(p.id))
-  }, [firestorePlants, favorites])
+  // Жалаң Firestore'дон — favorites ID'лери дал келгендер
+  const favPlants = useMemo(
+    () => firestorePlants.filter((p) => favorites.includes(p.id)),
+    [firestorePlants, favorites],
+  )
 
   const clearAll = () => {
     favorites.forEach((id) => toggleFavorite(id))
