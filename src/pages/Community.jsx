@@ -133,25 +133,52 @@ export default function Community() {
     if (post.id === 'sample-1') {
       return {
         ...post,
-        species: lang === 'ru' ? 'Хавортия (Монстера)' : lang === 'en' ? 'Haworthia (Monstera)' : 'Морхорт (Монстера)',
+        author:   lang === 'ru' ? 'Мурат М.' : lang === 'en' ? 'Murat M.' : 'Мурат М.',
+        avatar:   'MM',
+        species:  lang === 'ru' ? 'Хавортия (Монстера)' : lang === 'en' ? 'Haworthia (Monstera)' : 'Морхорт (Монстера)',
         category: lang === 'ru' ? 'Вопрос/Совет' : lang === 'en' ? 'Question/Tip' : 'Суроо/Кеңеш',
-        caption: lang === 'ru' ? 'Кончики листьев желтеют. Кроме света и полива, что еще можно сделать?' : lang === 'en' ? 'The leaf tips are turning yellow. Besides light and watering, what else can I do?' : 'Жалбырагынын учтары саргайып жатат. Жарыктан жана сугаруудан башка эмне кылсам болот?',
+        caption:  lang === 'ru' ? 'Кончики листьев желтеют. Кроме света и полива, что ещё можно сделать?'
+          : lang === 'en' ? 'The leaf tips are turning yellow. Besides light and watering, what else can I do?'
+          : 'Жалбырагынын учтары саргайып жатат. Жарыктан жана сугаруудан башка эмне кылсам болот?',
+        comments: [{
+          id: 's1-c1',
+          author: lang === 'ru' ? 'Эрмек' : lang === 'en' ? 'Ermek' : 'Эрмек',
+          text: lang === 'ru' ? 'Когда верхний слой почвы высохнет — полейте, не допускайте застоя воды в поддоне.'
+            : lang === 'en' ? 'Water when the top layer of soil dries out, and make sure water does not pool at the bottom.'
+            : 'Жердин үстү кургаганда сугарып, түбүнөн суу чогулбагандай кылып коюңуз.',
+        }],
       }
     }
     if (post.id === 'sample-2') {
       return {
         ...post,
-        species: lang === 'ru' ? 'Бакла помидора' : lang === 'en' ? 'Garden tomato' : 'Бакча помидору',
+        author:   lang === 'ru' ? 'Данияр К.' : lang === 'en' ? 'Daniyar K.' : 'Данияр К.',
+        avatar:   'DK',
+        species:  lang === 'ru' ? 'Бакла помидора' : lang === 'en' ? 'Garden tomato' : 'Бакча помидору',
         category: lang === 'ru' ? 'Успех/Урожай' : lang === 'en' ? 'Success/Harvest' : 'Ийгилик/Түшүм',
-        caption: lang === 'ru' ? 'В этом году урожай помидоров получился очень хорошим. Показываю первую собранную корзину!' : lang === 'en' ? 'The tomato harvest was excellent this year. Here is the first basket I picked!' : 'Бул жылы помидор түшүмү абдан жакшы болду! Биринчи жыйган себетти көрсөтөм.',
+        caption:  lang === 'ru' ? 'В этом году урожай помидоров получился очень хорошим. Показываю первую собранную корзину!'
+          : lang === 'en' ? 'The tomato harvest was excellent this year. Here is the first basket I picked!'
+          : 'Бул жылы помидор түшүмү абдан жакшы болду! Биринчи жыйган себетти көрсөтөм.',
+        comments: [{
+          id: 's2-c1',
+          author: lang === 'ru' ? 'Мээрим' : lang === 'en' ? 'Meyrim' : 'Мээрим',
+          text: lang === 'ru' ? 'Прекрасный урожай! Как часто вы вносите удобрения?'
+            : lang === 'en' ? 'Amazing harvest! How often do you fertilise?'
+            : 'Керемет түшүм! Жер семирткичти канча жыштыкта бересиз?',
+        }],
       }
     }
     if (post.id === 'sample-3') {
       return {
         ...post,
-        species: lang === 'ru' ? 'Комнатный цветок' : lang === 'en' ? 'Indoor flower' : 'Чатыр гүлү',
+        author:   lang === 'ru' ? 'Нурзат А.' : lang === 'en' ? 'Nurzat A.' : 'Нурзат А.',
+        avatar:   'NA',
+        species:  lang === 'ru' ? 'Комнатный цветок' : lang === 'en' ? 'Indoor flower' : 'Чатыр гүлү',
         category: lang === 'ru' ? 'Комнатные растения' : lang === 'en' ? 'Indoor plants' : 'Бөлмө гүлдөрү',
-        caption: lang === 'ru' ? 'Я вижу первые цветки. Сколько часов света нужно в день?' : lang === 'en' ? 'I am seeing the first flowers. How many hours of light does it need each day?' : 'Алгачкы гүлдөөнү көрүп жатам. Айдын канча саат жарыгы керек болот?',
+        caption:  lang === 'ru' ? 'Я вижу первые цветки. Сколько часов света нужно в день?'
+          : lang === 'en' ? 'I am seeing the first flowers. How many hours of light does it need each day?'
+          : 'Алгачкы гүлдөөнү көрүп жатам. Айдын канча саат жарыгы керек болот?',
+        comments: [],
       }
     }
     return post
