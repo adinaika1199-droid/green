@@ -59,20 +59,26 @@ export default function PlantCatalog() {
   const [category, setCategory] = useState('all')
   const [favoritesOnly, setFavoritesOnly] = useState(() => !!location.state?.showFavorites)
   const [sortAsc, setSortAsc] = useState(true)
-  const [firestorePlants, setFirestorePlants] = useState([]) // бош → Firestore жүктөлүүдө
+  const [firestorePlants, setFirestorePlants] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   // Firestore'дон реалдуу убакытта окуу
   useEffect(() => {
-    if (!db) { setLoading(false); return undefined }
+    if (!db) { setLoading(false); setLoadError('Firebase конфигурацияланган жок'); return undefined }
     const unsub = onSnapshot(
       collection(db, 'plants'),
       (snapshot) => {
         const docs = snapshot.docs.map((d) => normalizeFirestorePlant({ id: d.id, ...d.data() }))
         setFirestorePlants(docs)
+        setLoadError('')
         setLoading(false)
       },
-      () => { setLoading(false) },
+      (err) => {
+        console.error('[PlantCatalog] Firestore error:', err?.code, err?.message)
+        setLoadError(err?.code || err?.message || 'Firestore error')
+        setLoading(false)
+      },
     )
     return unsub
   }, [])
@@ -121,7 +127,11 @@ export default function PlantCatalog() {
 
       <div className="catalog-categories"><SlidersHorizontal size={18}/>{categories.map(([key,label])=> <button type="button" key={key} className={category===key?'active':''} onClick={()=>setCategory(key)}>{label}</button>)}</div>
 
-      {filtered.length
+      {loading
+        ? <div className="empty-state"><Leaf size={38} className="reset-spin" style={{animation:'spin 1.5s linear infinite'}}/><p>{language === 'ru' ? 'Загрузка растений…' : language === 'en' ? 'Loading plants…' : 'Өсүмдүктөр жүктөлүүдө…'}</p></div>
+        : loadError
+          ? <div className="empty-state" style={{color:'var(--accent-mid)'}}><Leaf size={38}/><h3>{language === 'ru' ? 'Ошибка загрузки' : language === 'en' ? 'Loading error' : 'Жүктөө катасы'}</h3><p style={{fontSize:12,opacity:.7}}>{loadError}</p></div>
+        : filtered.length
           ? <div className="catalog-grid">{filtered.map((plant)=>{
         const name = localizedPlantText(plant.name,language)
         const fav = favorites.includes(plant.id)

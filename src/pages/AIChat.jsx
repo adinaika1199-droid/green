@@ -77,6 +77,13 @@ export default function AIChat() {
   }, [activePlant])
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [messages, loading])
 
+  // Warm up the Render API server on mount — it sleeps after 15 min of inactivity
+  // on the free tier, and the first request can take 30–60 s to wake it up.
+  useEffect(() => {
+    fetch('/api/health', { method: 'GET', signal: AbortSignal.timeout(60_000) })
+      .catch(() => { /* silent — just a warm-up ping */ })
+  }, [])
+
   const startNew = () => {
     setMessages([])
     setActivePlant(null)
