@@ -1777,9 +1777,18 @@ body {
   font-weight: 800;
 }
 .community-post-image {
+  display: block;
   width: 100%;
-  height: 360px;
+  aspect-ratio: 16 / 9;
+  max-height: 340px;
   object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 600px) {
+  .community-post-image {
+    max-height: 220px;
+  }
 }
 .community-post-actions {
   display: flex;
