@@ -192,7 +192,9 @@ export default function Community() {
                   <div><strong>{displayPost.author}</strong><span>#{displayPost.species}</span></div>
                   <span className="community-category">{displayPost.category}</span>
                 </header>
-                <img className="community-post-image" src={displayPost.image} alt={displayPost.species}/>
+                <div className="community-post-image-wrap">
+                  <img className="community-post-image" src={displayPost.image} alt={displayPost.species}/>
+                </div>
                 <div className="community-post-actions">
                   <button type="button" className={displayPost.liked ? 'liked' : ''} onClick={() => toggleLike(displayPost.id)} aria-label={t('communityFeed.liked')}>
                     <Heart size={22} fill={displayPost.liked ? 'currentColor' : 'none'}/><span>{displayPost.likes}</span>
