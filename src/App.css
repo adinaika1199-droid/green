@@ -1778,16 +1778,21 @@ body {
 }
 .community-post-image {
   display: block;
-  width: 100%;
+  width: calc(100% - 28px);
+  margin: 0 14px;
   aspect-ratio: 16 / 9;
-  max-height: 340px;
+  max-height: 300px;
   object-fit: cover;
   object-position: center;
+  border-radius: 12px;
 }
 
 @media (max-width: 600px) {
   .community-post-image {
-    max-height: 220px;
+    width: calc(100% - 20px);
+    margin: 0 10px;
+    max-height: 200px;
+    border-radius: 10px;
   }
 }
 .community-post-actions {
