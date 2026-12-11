@@ -1776,27 +1776,38 @@ body {
   font-size: 11px;
   font-weight: 800;
 }
+/* ── Community post image: square Instagram-style block ── */
 .community-post-image-wrap {
-  padding: 0 14px;
+  padding: 8px 14px 0;
+}
+
+.community-post-image-box {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg-surface-2);
 }
 
 .community-post-image {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 460px;
-  margin: 0 auto;
-  aspect-ratio: 1 / 1;
+  height: 100%;
   object-fit: cover;
   object-position: center;
-  border-radius: 12px;
+  display: block;
 }
 
 @media (max-width: 600px) {
   .community-post-image-wrap {
-    padding: 0 10px;
+    padding: 6px 10px 0;
   }
 
-  .community-post-image {
+  .community-post-image-box {
     max-width: 100%;
     border-radius: 10px;
   }
