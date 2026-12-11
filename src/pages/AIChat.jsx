@@ -47,8 +47,11 @@ function loadPlantContext() {
 export default function AIChat() {
   const { i18n } = useTranslation()
   const location = useLocation()
+
+  // useTranslation re-renders on language change, so i18n.resolvedLanguage is reactive here
   const lang = ['ky', 'ru', 'en'].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'ky'
   const copy = useMemo(() => ({ ...COPY[lang], ...API_ERRORS[lang] }), [lang])
+
   const [messages, setMessages] = useState(loadHistory)
   const [activePlant, setActivePlant] = useState(loadPlantContext)
   const [question, setQuestion] = useState('')
@@ -57,6 +60,11 @@ export default function AIChat() {
   const endRef = useRef(null)
   const inputRef = useRef(null)
   const handledHandoffRef = useRef('')
+
+  // Re-read lang from i18n on every render — useTranslation subscribes to changes
+  // so the component re-renders when the user switches language, keeping lang fresh.
+  const langRef = useRef(lang)
+  useEffect(() => { langRef.current = lang }, [lang])
 
   useEffect(() => {
     try { localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-100))) } catch { /* Storage can be unavailable in private browsing. */ }
@@ -81,6 +89,8 @@ export default function AIChat() {
     event?.preventDefault()
     const prompt = (suggestedQuestion || question).trim()
     if (!prompt || loading) return
+    // Always use the current language at the moment the request is sent
+    const currentLang = langRef.current
     const nextMessages = [...messages, { role: 'user', text: prompt }]
     setMessages(nextMessages)
     setQuestion('')
@@ -89,7 +99,7 @@ export default function AIChat() {
     try {
       const data = await requestAiJson('/api/plant/ask', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question: prompt, language: lang, plant: plantOverride || activePlant || undefined, history: nextMessages.slice(-20) }),
+        body: JSON.stringify({ question: prompt, language: currentLang, plant: plantOverride || activePlant || undefined, history: nextMessages.slice(-20) }),
       })
       if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error(copy.error)
       setMessages((current) => [...current, { role: 'assistant', text: data.answer.trim() }])
@@ -100,7 +110,7 @@ export default function AIChat() {
       setLoading(false)
       inputRef.current?.focus()
     }
-  }, [activePlant, copy, lang, loading, messages, question])
+  }, [activePlant, copy, loading, messages, question])
 
   const askRef = useRef(ask)
   useEffect(() => { askRef.current = ask }, [ask])
