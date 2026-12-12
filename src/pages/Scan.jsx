@@ -577,17 +577,18 @@ export default function Scan() {
 
   // ── Error message lookup ──────────────────────────────────────────────────
   const errorMessages = {
-    empty:            text.empty,
-    badFormat:        text.badFormat,
-    tooLarge:         text.tooLarge,
-    readError:        text.readError,
-    notConfigured:    text.notConfigured,
-    speechUnavailable:text.speechUnavailable,
-    cameraError:      text.cameraError,
-    cameraInsecure:   text.cameraInsecure,
-    invalidKey:       text.invalidKey,
-    rateLimited:      text.rateLimited,
-    errorGeneric:     text.errorGeneric,
+    empty:             text.empty,
+    badFormat:         text.badFormat,
+    tooLarge:          text.tooLarge,
+    readError:         text.readError,
+    notConfigured:     text.notConfigured,
+    speechUnavailable: text.speechUnavailable,
+    cameraError:       text.cameraError,
+    cameraInsecure:    text.cameraInsecure,
+    invalidKey:        text.invalidKey,
+    rateLimited:       text.rateLimited,
+    aiUnavailable:     text.errorGeneric,
+    errorGeneric:      text.errorGeneric,
   }
   const errorMsg = errorMessages[error] || (error ? text.errorGeneric : '')
 
