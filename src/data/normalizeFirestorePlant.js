@@ -10,8 +10,15 @@ export function normalizeFirestorePlant(data) {
     .toLocaleLowerCase()
   const categoryKey = categoryText.includes('outdoor') || categoryText.includes('наруж') || categoryText.includes('ачык') ? 'garden'
     : categoryText.includes('cactus') || categoryText.includes('кактус') || categoryText.includes('succulent') ? 'succulent'
-    : categoryText.includes('flower') || categoryText.includes('цвет') || categoryText.includes('гүл') ? 'flower'
-    : 'indoor'
+      : categoryText.includes('flower') || categoryText.includes('цвет') || categoryText.includes('гүл') ? 'flower'
+        : 'indoor'
+
+  const image = data.image
+    || data.imageUrl
+    || data.photoUrl
+    || data.photo
+    || data.url
+    || '/plants/aloe.jpg'
 
   return {
     ...data,
@@ -27,7 +34,7 @@ export function normalizeFirestorePlant(data) {
     roots: localized(data.roots),
     flowering: localized(data.flowering),
     care: localized(data.care),
-    image: data.image || '/plants/aloe.jpg',
+    image,
     temperature: data.temperature || '',
     humidity: data.humidity || '',
     _fromFirestore: true,

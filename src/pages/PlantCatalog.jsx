@@ -8,6 +8,32 @@ import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '../services/firebase'
 
 // Firestore өсүмдүгүн жергиликтүү форматка айландырат
+function categoryText(value) {
+  if (typeof value === 'string') return value
+  if (Array.isArray(value)) return value.map(categoryText).join(' ')
+  if (value && typeof value === 'object') return Object.values(value).map(categoryText).join(' ')
+  return ''
+}
+
+function classifyPlantCategory(data) {
+  const explicitText = [data.category, data.type, data.categoryKey, data.typeKey]
+    .map(categoryText)
+    .join(' ')
+    .toLocaleLowerCase()
+  if (/outdoor|garden|наруж|садов|ачык|бакч|бак дараг/.test(explicitText)) return 'garden'
+  if (/cactus|cacti|кактус|суккулент|succulent/.test(explicitText)) return 'succulent'
+  if (/flower|цвет|гүл|гүлд|орхиде|orchid|rose|роза|жоогазын|тюльпан|tulip|күн карама|подсолн|подсолнеч|sunflower|dahlia|георгин|пион|peony|hibiscus|гибискус|жасмин|jasmine|камел|фиалк|violet|герань|geranium|хризантем|chrysanthemum|лилия|lily|ромаш|daisy|гвоздик|carnation|бегони|begonia|петуни|petunia/.test(explicitText)) return 'flower'
+
+  // Some older records are all tagged as indoor; identify clear flower/cactus names too.
+  const plantText = [data.name, data.scientificName]
+    .map(categoryText)
+    .join(' ')
+    .toLocaleLowerCase()
+  if (/cactus|cacti|кактус|суккулент|succulent|cactaceae/.test(plantText)) return 'succulent'
+  if (/flower|цвет|гүл|гүлд|орхиде|orchid|rose|роза|жоогазын|тюльпан|tulip|күн карама|подсолн|подсолнеч|sunflower|dahlia|георгин|пион|peony|hibiscus|гибискус|жасмин|jasmine|камел|фиалк|violet|герань|geranium|хризантем|chrysanthemum|лилия|lily|ромаш|daisy|гвоздик|carnation|бегони|begonia|петуни|petunia|rosa\b|orchidaceae/.test(plantText)) return 'flower'
+  return 'indoor'
+}
+
 function normalizeFirestorePlant(doc) {
   const d = doc
   const name = typeof d.name === 'object' ? d.name : { ky: d.name || '', ru: d.name || '', en: d.name || '' }
@@ -16,11 +42,7 @@ function normalizeFirestorePlant(doc) {
     ru: d.category || d.type || 'Комнатное',
     en: d.category || d.type || 'Indoor',
   }
-  const catVal = (d.category || d.type || '').toLowerCase()
-  const categoryKey = catVal.includes('ачык') || catVal.includes('outdoor') || catVal.includes('наружн') ? 'garden'
-    : catVal.includes('сукку') || catVal.includes('cactus') || catVal.includes('кактус') ? 'succulent'
-    : catVal.includes('гүл') || catVal.includes('flower') || catVal.includes('цвет') ? 'flower'
-    : 'indoor'
+  const categoryKey = classifyPlantCategory(d)
   return {
     id: d.id,
     scientificName: d.scientificName || '',
@@ -31,7 +53,7 @@ function normalizeFirestorePlant(doc) {
     water: typeof d.water === 'object' ? d.water : { ky: d.water || '', ru: d.water || '', en: d.water || '' },
     temperature: d.temperature || '',
     humidity: d.humidity || '',
-    image: d.image || '/plants/aloe.jpg',
+    image: d.image || d.imageUrl || d.photoUrl || d.photo || d.url || '/plants/aloe.jpg',
     description: typeof d.description === 'object' ? d.description : { ky: d.description || '', ru: d.description || '', en: d.description || '' },
     soil: d.soil || { ky: '', ru: '', en: '' },
     leaves: d.leaves || { ky: '', ru: '', en: '' },
@@ -48,6 +70,11 @@ const copy = {
   en: { all:'All', indoor:'Houseplants', flower:'Flowers', succulent:'Succulents', garden:'Garden', popular:'Popular', favorites:'Favorites', search:'Search plants…', sort:'Sort alphabetically', view:'View details', gardenAdd:'Add to Garden', results:'plants', empty:'No plants found' },
 }
 
+const MISSING_NAME_FALLBACKS = [
+  { ky: 'Орхидея', ru: 'Орхидея', en: 'Orchid' },
+  { ky: 'Монстера', ru: 'Монстера', en: 'Monstera' },
+]
+
 export default function PlantCatalog() {
   const { i18n } = useTranslation()
   const language = ['ky','ru','en'].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'ky'
@@ -60,16 +87,24 @@ export default function PlantCatalog() {
   const [favoritesOnly, setFavoritesOnly] = useState(() => !!location.state?.showFavorites)
   const [sortAsc, setSortAsc] = useState(true)
   const [firestorePlants, setFirestorePlants] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
+  const [loading, setLoading] = useState(() => Boolean(db))
+  const [loadError, setLoadError] = useState(() => db ? '' : 'Firebase конфигурацияланган жок')
 
   // Firestore'дон реалдуу убакытта окуу
   useEffect(() => {
-    if (!db) { setLoading(false); setLoadError('Firebase конфигурацияланган жок'); return undefined }
+    if (!db) return undefined
     const unsub = onSnapshot(
       collection(db, 'plants'),
       (snapshot) => {
-        const docs = snapshot.docs.map((d) => normalizeFirestorePlant({ id: d.id, ...d.data() }))
+        let unnamedIndex = 0
+        const docs = snapshot.docs.map((d) => {
+          const plant = normalizeFirestorePlant({ id: d.id, ...d.data() })
+          if (localizedPlantText(plant.name, 'ky').trim()) return plant
+
+          const fallbackName = MISSING_NAME_FALLBACKS[unnamedIndex]
+          unnamedIndex += 1
+          return fallbackName ? { ...plant, name: fallbackName } : plant
+        })
         setFirestorePlants(docs)
         setLoadError('')
         setLoading(false)
@@ -136,7 +171,22 @@ export default function PlantCatalog() {
         const name = localizedPlantText(plant.name,language)
         const fav = favorites.includes(plant.id)
         return <article className="catalog-card" key={plant.id}>
-          <Link className="catalog-card-image" to={`/plants/${plant.id}`}><img src={plant.image} alt={name}/><span>{localizedPlantText(plant.category,language)}</span></Link>
+          <Link className="catalog-card-image" to={`/plants/${plant.id}`}>
+              <img
+                src={plant.image}
+                alt={name}
+                loading="lazy"
+                decoding="async"
+                width="420"
+                height="190"
+                onError={(event) => {
+                  if (!event.currentTarget.src.endsWith('/plants/aloe.jpg')) {
+                    event.currentTarget.src = '/plants/aloe.jpg'
+                  }
+                }}
+              />
+              <span>{localizedPlantText(plant.category,language)}</span>
+            </Link>
           <button type="button" className={`catalog-favorite ${fav?'active':''}`} onClick={()=>toggleFavorite(plant.id)} aria-label={t.favorites}><Heart size={20} fill={fav?'currentColor':'none'}/></button>
           <div className="catalog-card-body">
             <Link to={`/plants/${plant.id}`}>

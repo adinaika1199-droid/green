@@ -6,9 +6,10 @@
 /** Returns the localised string from a {ky, ru, en} object or plain string. */
 export function localizedPlantText(value, language) {
   if (!value) return ''
-  return typeof value === 'object'
-    ? (value[language] || value.en || value.ky || '')
-    : value
+  if (typeof value !== 'object') return value
+
+  const candidates = [value[language], value.en, value.ky, value.ru, ...Object.values(value)]
+  return candidates.find((text) => typeof text === 'string' && text.trim()) || ''
 }
 
 /**

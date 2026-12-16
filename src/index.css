@@ -20,8 +20,8 @@
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light;
-  color: #173d2c;
-  background: var(--bg);
+  color: var(--text-primary, #173d2c);
+  background: var(--bg-base, var(--bg));
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -53,7 +53,7 @@ h1,
 h2 {
   font-family: var(--heading);
   font-weight: 500;
-  color: var(--text-h);
+  color: var(--text-primary, var(--text-h));
 }
 
 h1 {
@@ -104,9 +104,15 @@ html {
   overflow-x: clip;
 }
 
-body, #root { max-width: 100%; overflow-x: clip; }
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
 
-html { overflow-x: hidden; }
+html {
+  overflow-x: hidden;
+}
 
 button,
 input,
@@ -144,7 +150,9 @@ img {
   z-index: 50;
   backdrop-filter: blur(14px);
   box-shadow: var(--shadow-sm, 0 2px 8px rgba(20, 50, 35, 0.08));
-  transition: background 0.3s ease, border-color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .nav-inner {
@@ -224,7 +232,10 @@ img {
   place-items: center;
   color: var(--text-secondary, #53665d);
   background: transparent;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 
 .nav-favs-btn {
@@ -236,7 +247,10 @@ img {
   place-items: center;
   color: var(--text-secondary, #53665d);
   background: transparent;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
   flex-shrink: 0;
 }
 
@@ -259,7 +273,9 @@ img {
   color: var(--green);
 }
 
-.mobile-nav-actions { display: none; }
+.mobile-nav-actions {
+  display: none;
+}
 
 /* ── Dark mode navbar ── */
 [data-theme="dark"] .navbar {

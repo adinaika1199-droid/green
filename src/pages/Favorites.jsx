@@ -6,6 +6,7 @@ import { useApp } from '../context/useApp'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '../services/firebase'
 import { useEffect, useMemo, useState } from 'react'
+import './Favorites.css'
 
 function normalizeFirestorePlant(doc) {
   const d = doc
@@ -37,6 +38,7 @@ const copy = {
     clear:    'Баарын тазалоо',
     plants:   'өсүмдүк',
     view:     'Толук маалымат',
+    remove:   'Сүйүктүүлөрдөн алып салуу',
   },
   ru: {
     title:    'Избранное',
@@ -48,6 +50,7 @@ const copy = {
     clear:    'Очистить всё',
     plants:   'растений',
     view:     'Подробнее',
+    remove:   'Удалить из избранного',
   },
   en: {
     title:    'My Favourites',
@@ -59,6 +62,7 @@ const copy = {
     clear:    'Clear all',
     plants:   'plants',
     view:     'View details',
+    remove:   'Remove from favourites',
   },
 }
 
@@ -104,20 +108,20 @@ export default function Favorites() {
             <ArrowLeft size={18} /> {t.back}
           </button>
           <div className="fav-heading">
-            <span className="fav-icon"><Heart size={22} fill="currentColor" /></span>
-            <div>
-              <h1>{t.title}</h1>
-              <p>{t.sub}</p>
+            <h1>{t.title}</h1>
+            <p>{t.sub}</p>
+          </div>
+          <div className="fav-toolbar">
+            <div className="fav-summary">
+              <span className="fav-icon" aria-hidden="true"><Heart size={19} fill="currentColor" /></span>
+              <span className="fav-count">{favPlants.length} {t.plants}</span>
             </div>
             {favPlants.length > 0 && (
-              <span className="fav-count">{favPlants.length} {t.plants}</span>
+              <button type="button" className="fav-clear" onClick={clearAll}>
+                <Trash2 size={16} /> {t.clear}
+              </button>
             )}
           </div>
-          {favPlants.length > 0 && (
-            <button type="button" className="fav-clear" onClick={clearAll}>
-              <Trash2 size={15} /> {t.clear}
-            </button>
-          )}
         </header>
 
         {/* ── Empty state ── */}
@@ -147,7 +151,8 @@ export default function Favorites() {
                     type="button"
                     className="fav-card-remove"
                     onClick={() => toggleFavorite(plant.id)}
-                    aria-label="Remove from favourites"
+                    aria-label={t.remove}
+                    title={t.remove}
                   >
                     <Heart size={18} fill="currentColor" />
                   </button>

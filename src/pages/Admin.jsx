@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { collection, deleteDoc, doc, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
-import { Activity, CalendarDays, ChartNoAxesCombined, Check, ChevronRight, CircleHelp, Flower2, ImagePlus, LayoutDashboard, Leaf, LogOut, Menu, Pencil, Plus, Search, Settings2, ShieldCheck, Trash2, Users, X } from 'lucide-react'
+import { Activity, CalendarDays, ChartNoAxesCombined, Check, ChevronRight, CircleHelp, Flower2, ImagePlus, LayoutDashboard, Leaf, LogOut, Menu, Pencil, Plus, Search, Settings2, ShieldCheck, Trash2, UserCheck, Users, X } from 'lucide-react'
 import { auth, db } from '../services/firebase'
 import { useTranslation } from 'react-i18next'
+import { useApp } from '../context/useApp'
+import { isAdmin } from '../utils/adminAccess'
 
-const ADMIN_EMAIL = 'admin@adina.com'
-const ADMIN_UID = '0gplnjjvGgZQDeBprJ7U81KGEjw1'
-const isAdmin = (user) => user?.uid === ADMIN_UID || user?.email === ADMIN_EMAIL
 const initialForm = { name: '', type: 'Үй өсүмдүгү', scientificName: '', description: '', date: '' }
 const navigation = [
   { id: 'dashboard', label: 'Башкы бет', icon: LayoutDashboard },
@@ -18,9 +17,45 @@ const navigation = [
 ]
 
 const adminCopy = {
-  ky:{menu:'МЕНЮ',panel:'Админ панель',dashboard:'Башкы бет',plants:'Өсүмдүктөр',events:'Иш-чаралар',users:'Колдонуучулар',logout:'Чыгуу',help:'Жардам керекпи?',helpText:'Платформаны башкаруу боюнча кеңештер.',getHelp:'Жардам алуу',administrator:'Администратор',active:'Система активдүү',hello:'Кайырдуу күн! 👋',welcome:'Жашыл дүйнөнү бирге өстүрөбүз',welcomeText:'Платформаңыздын бүгүнкү абалы жана акыркы жаңылыктар.',usersLabel:'Колдонуучулар',plantsLabel:'Өсүмдүктөр',eventsLabel:'Иш-чаралар',statusLabel:'Платформа статусу',statusValue:'Активдүү',statusTrend:'Баары жакшы иштеп жатат',latest:'Акыркы өсүмдүктөр',latestText:'Жакында кошулган өсүмдүктөрдүн тизмеси',viewAll:'Баарын көрүү',addPlant:'Өсүмдүк кошуу',search:'Өсүмдүктүн атын издөө...'},
-  ru:{menu:'МЕНЮ',panel:'Админ-панель',dashboard:'Главная',plants:'Растения',events:'События',users:'Пользователи',logout:'Выйти',help:'Нужна помощь?',helpText:'Советы по управлению платформой.',getHelp:'Получить помощь',administrator:'Администратор',active:'Система активна',hello:'Добрый день! 👋',welcome:'Вместе сделаем мир зелёнее',welcomeText:'Текущее состояние и последние обновления платформы.',usersLabel:'Пользователи',plantsLabel:'Растения',eventsLabel:'События',statusLabel:'Статус платформы',statusValue:'Активна',statusTrend:'Все работает нормально',latest:'Последние растения',latestText:'Недавно добавленные растения',viewAll:'Посмотреть все',addPlant:'Добавить растение',search:'Поиск растения...',name:'Название',save:'Сохранить',cancel:'Отмена',edit:'Изменить',delete:'Удалить',photo:'Загрузить фото'},
-  en:{menu:'MENU',panel:'Admin Panel',dashboard:'Dashboard',plants:'Plants',events:'Events',users:'Users',logout:'Logout',help:'Need help?',helpText:'Platform management tips and guidance.',getHelp:'Get help',administrator:'Administrator',active:'System active',hello:'Good day! 👋',welcome:'Let us grow a greener world together',welcomeText:'Current platform status and recent updates.',usersLabel:'Users',plantsLabel:'Plants',eventsLabel:'Events',statusLabel:'Platform status',statusValue:'Active',statusTrend:'Everything is running normally',latest:'Latest plants',latestText:'Recently added plants',viewAll:'View all',addPlant:'Add plant',search:'Search plants...',name:'Name',save:'Save',cancel:'Cancel',edit:'Edit',delete:'Delete',photo:'Upload photo'},
+  ky:{menu:'МЕНЮ',panel:'Админ панель',dashboard:'Башкы бет',plants:'Өсүмдүктөр',events:'Иш-чаралар',users:'Колдонуучулар',logout:'Чыгуу',help:'Жардам керекпи?',helpText:'Платформаны башкаруу боюнча кеңештер.',getHelp:'Жардам алуу',administrator:'Администратор',active:'Система активдүү',hello:'Кайырлуу күн! 👋',welcome:'Жашыл дүйнөнү бирге өстүрөбүз',welcomeText:'Платформаңыздын бүгүнкү абалы жана акыркы жаңылыктары.',usersLabel:'Колдонуучулар',plantsLabel:'Өсүмдүктөр',eventsLabel:'Иш-чаралар',statusLabel:'Платформа статусу',statusValue:'Активдүү',statusTrend:'Баары жакшы иштеп жатат',userTrend:'Катталган аккаунттар',catalog:'КАТАЛОГ',community:'КООМЧУЛУК',catalogManagement:'КАТАЛОГДУ БАШКАРУУ',registeredAccounts:'Платформада катталган чыныгы аккаунттар',latest:'Акыркы өсүмдүктөр',latestText:'Жакында кошулган өсүмдүктөрдүн тизмеси',viewAll:'Баарын көрүү',addPlant:'Өсүмдүк кошуу',search:'Өсүмдүктүн атын издөө...',searchUsers:'Email же аты боюнча издөө...',joined:'Катталган күнү',verified:'Ырасталган',pending:'Ырастала элек',total:'жалпы',noUsers:'Колдонуучулар азырынча жок',noUsersText:'Аккаунт түзгөн колдонуучулар бул жерде көрүнөт.',noMatches:'Издөөгө ылайык колдонуучу табылган жок.',usersError:'Колдонуучуларды жүктөө мүмкүн болгон жок. Firestore эрежелерин администраторго окууга уруксат бергидей жаңыртыңыз.',loadingUsers:'Колдонуучулар жүктөлүүдө…',name:'Аты',save:'Сактоо',cancel:'Жокко чыгаруу',edit:'Өзгөртүү',delete:'Өчүрүү',photo:'Сүрөт жүктөө',inCatalog:'Каталогдо',onPlatform:'Платформада',addEvent:'Иш-чара кошуу',noDescription:'Сүрөттөмө жок',plantsInFirestore:'өсүмдүк Firestore базасында',eventsInFirestore:'иш-чара Firestore базасында',fixPhotos:'Сүрөттөрдү оңдоо',catalogSection:'КАТАЛОГДУ БАШКАРУУ',newEvent:'ЖАҢЫ ИШ-ЧАРА',plantCatalog:'ӨСҮМДҮК КАТАЛОГУ',editEntry:'Маалыматты өзгөртүү',addEventTitle:'Иш-чара кошуу',addPlantTitle:'Өсүмдүк кошуу',formIntro:'Маалыматты толтуруп, сүрөт жүктөңүз.',eventName:'Иш-чаранын аталышы',plantName:'Өсүмдүктүн аталышы',eventExample:'Мисалы: Жазгы фестиваль',plantExample:'Мисалы: Монстера',type:'Түрү',houseplant:'Үй өсүмдүгү',outdoor:'Ачык аба',succulent:'Суккулент',gardenTree:'Бак дарагы',scientificName:'Илимий аталышы',eventType:'Иш-чаранын түрү',eventDate:'Өтүү күнү',description:'Кыскача сүрөттөмө',shortInfo:'Кыскача маалымат…',preview:'Алдын ала көрүү',uploadPhoto:'Сүрөт жүктөө',imageFormat:'JPG же PNG, 10 МБга чейин',changePhoto:'Алмаштыруу',choosePhoto:'Тандоо',saving:'Сакталууда…',securityStatus:'Коопсуздук абалы',securityText:'Firebase менен корголгон администратордук сессия.',protected:'Корголгон',expandCatalog:'Өсүмдүк каталогун байытыңыз',expandCatalogText:'Жаңы өсүмдүктөрдү кошуп, колдонуучуларга кам көрүү боюнча көбүрөөк маалымат бериңиз.'},
+  ru:{menu:'МЕНЮ',panel:'Админ-панель',dashboard:'Главная',plants:'Растения',events:'События',users:'Пользователи',logout:'Выйти',help:'Нужна помощь?',helpText:'Советы по управлению платформой.',getHelp:'Получить помощь',administrator:'Администратор',active:'Система активна',hello:'Добрый день! 👋',welcome:'Вместе сделаем мир зелёнее',welcomeText:'Текущее состояние и последние обновления платформы.',usersLabel:'Пользователи',plantsLabel:'Растения',eventsLabel:'События',statusLabel:'Статус платформы',statusValue:'Активна',statusTrend:'Все работает нормально',userTrend:'Зарегистрированные аккаунты',catalog:'КАТАЛОГ',community:'СООБЩЕСТВО',catalogManagement:'УПРАВЛЕНИЕ КАТАЛОГОМ',registeredAccounts:'Реальные аккаунты, зарегистрированные на платформе',latest:'Последние растения',latestText:'Недавно добавленные растения',viewAll:'Посмотреть все',addPlant:'Добавить растение',search:'Поиск растений...',searchUsers:'Поиск по имени или email...',joined:'Дата регистрации',verified:'Подтверждён',pending:'Не подтверждён',total:'всего',noUsers:'Пользователей пока нет',noUsersText:'Здесь появятся реальные зарегистрированные аккаунты.',noMatches:'По запросу пользователи не найдены.',usersError:'Не удалось загрузить пользователей. Обновите правила Firestore, чтобы разрешить администратору чтение.',loadingUsers:'Загрузка пользователей…',name:'Название',save:'Сохранить',cancel:'Отмена',edit:'Изменить',delete:'Удалить',photo:'Загрузить фото',inCatalog:'В каталоге',onPlatform:'На платформе',addEvent:'Добавить событие',noDescription:'Описание не добавлено',plantsInFirestore:'растений в Firestore',eventsInFirestore:'мероприятий в Firestore',fixPhotos:'Исправить фото',catalogSection:'УПРАВЛЕНИЕ КАТАЛОГОМ',newEvent:'НОВОЕ МЕРОПРИЯТИЕ',plantCatalog:'КАТАЛОГ РАСТЕНИЙ',editEntry:'Редактировать',addEventTitle:'Добавить событие',addPlantTitle:'Добавить растение',formIntro:'Заполните поля и при необходимости загрузите фото.',eventName:'Название мероприятия',plantName:'Название растения',eventExample:'Напр. Весенний фестиваль',plantExample:'Напр. Монстера',type:'Тип',houseplant:'Комнатное растение',outdoor:'Открытый воздух',succulent:'Кактус/Суккулент',gardenTree:'Садовое дерево',scientificName:'Научное название',eventType:'Тип мероприятия',eventDate:'Дата проведения',description:'Краткое описание',shortInfo:'Краткая информация о растении…',preview:'Предпросмотр',uploadPhoto:'Загрузить фото',imageFormat:'JPG или PNG, до 10 МБ',changePhoto:'Изменить',choosePhoto:'Выбрать',saving:'Сохранение…',securityStatus:'Состояние безопасности',securityText:'Администраторская сессия защищена Firebase.',protected:'Защищено',expandCatalog:'Расширьте каталог растений',expandCatalogText:'Добавляйте новые растения и делитесь полезной информацией с пользователями.'},
+  en:{menu:'MENU',panel:'Admin Panel',dashboard:'Dashboard',plants:'Plants',events:'Events',users:'Users',logout:'Logout',help:'Need help?',helpText:'Platform management tips and guidance.',getHelp:'Get help',administrator:'Administrator',active:'System active',hello:'Good day! 👋',welcome:'Let us grow a greener world together',welcomeText:'Current platform status and recent updates.',usersLabel:'Users',plantsLabel:'Plants',eventsLabel:'Events',statusLabel:'Platform status',statusValue:'Active',statusTrend:'Everything is running normally',userTrend:'Registered accounts',catalog:'CATALOG',community:'COMMUNITY',catalogManagement:'CATALOG MANAGEMENT',registeredAccounts:'Real accounts registered on the platform',latest:'Latest plants',latestText:'Recently added plants',viewAll:'View all',addPlant:'Add plant',search:'Search plants...',searchUsers:'Search by name or email...',joined:'Joined',verified:'Verified',pending:'Email not verified',total:'total',noUsers:'No users yet',noUsersText:'Real registered accounts will appear here.',noMatches:'No users match your search.',usersError:'Could not load users. Update Firestore rules to allow admin read access.',loadingUsers:'Loading users…',name:'Name',save:'Save',cancel:'Cancel',edit:'Edit',delete:'Delete',photo:'Upload photo',inCatalog:'In catalog',onPlatform:'On platform',addEvent:'Add event',noDescription:'No description added',plantsInFirestore:'plants in Firestore',eventsInFirestore:'events in Firestore',fixPhotos:'Fix photos',catalogSection:'CATALOG MANAGEMENT',newEvent:'NEW EVENT',plantCatalog:'PLANT CATALOG',editEntry:'Edit entry',addEventTitle:'Add event',addPlantTitle:'Add plant',formIntro:'Fill in the fields and optionally upload a photo.',eventName:'Event name',plantName:'Plant name',eventExample:'e.g. Spring festival',plantExample:'e.g. Monstera',type:'Type',houseplant:'Houseplant',outdoor:'Outdoor plant',succulent:'Cactus/Succulent',gardenTree:'Garden tree',scientificName:'Scientific name',eventType:'Event type',eventDate:'Event date',description:'Short description',shortInfo:'Brief information…',preview:'Preview',uploadPhoto:'Upload photo',imageFormat:'JPG or PNG, up to 10 MB',changePhoto:'Change',choosePhoto:'Choose',saving:'Saving…',securityStatus:'Security status',securityText:'The administrator session is protected by Firebase.',protected:'Protected',expandCatalog:'Expand the plant catalog',expandCatalogText:'Add new plants and provide users with useful care information.'},
+}
+
+const HELP_GUIDE = {
+  ky: {
+    title: 'Админ панелине жардам',
+    intro: 'Керектүү бөлүмдү тандаңыз — тиешелүү бетке түз өтөсүз.',
+    note: 'Колдонуучулар тизмеси Firestore эрежелерин жарыялагандан кийин көрүнөт.',
+    close: 'Жабуу',
+    steps: [
+      { page: 'plants', title: 'Өсүмдүктөрдү башкаруу', text: 'Өсүмдүк кошуп, сүрөтүн жана маалыматтарын өзгөртүңүз же каталогдон алып салыңыз.', action: 'Өсүмдүктөргө өтүү' },
+      { page: 'events', title: 'Иш-чараларды башкаруу', text: 'Жамаат үчүн жаңы иш-чара кошуп, датасын жана сүрөттөмөсүн түзөтүңүз.', action: 'Иш-чараларга өтүү' },
+      { page: 'users', title: 'Колдонуучуларды көрүү', text: 'Катталган аккаунттарды, email ырастоосун жана катталган күнүн текшериңиз.', action: 'Колдонуучуларга өтүү' },
+    ],
+  },
+  ru: {
+    title: 'Помощь по админ-панели',
+    intro: 'Выберите нужный раздел — панель сразу откроет соответствующую страницу.',
+    note: 'Список пользователей появится после публикации правил Firestore.',
+    close: 'Закрыть',
+    steps: [
+      { page: 'plants', title: 'Управление растениями', text: 'Добавляйте растения, меняйте фото и сведения или удаляйте записи из каталога.', action: 'Открыть растения' },
+      { page: 'events', title: 'Управление событиями', text: 'Создавайте события для сообщества и редактируйте даты и описания.', action: 'Открыть события' },
+      { page: 'users', title: 'Просмотр пользователей', text: 'Проверяйте зарегистрированные аккаунты, подтверждение email и дату регистрации.', action: 'Открыть пользователей' },
+    ],
+  },
+  en: {
+    title: 'Admin panel help',
+    intro: 'Choose a section to jump directly to its management page.',
+    note: 'The user directory appears after the Firestore rules are published.',
+    close: 'Close',
+    steps: [
+      { page: 'plants', title: 'Manage plants', text: 'Add plants, update their photos and details, or remove catalog entries.', action: 'Open plants' },
+      { page: 'events', title: 'Manage events', text: 'Create community events and edit their dates and descriptions.', action: 'Open events' },
+      { page: 'users', title: 'View users', text: 'Check registered accounts, email verification, and registration dates.', action: 'Open users' },
+    ],
+  },
 }
 
 function formatDate(value, lang = 'ky') {
@@ -30,6 +65,12 @@ function formatDate(value, lang = 'ky') {
   return date && !Number.isNaN(date.getTime())
     ? new Intl.DateTimeFormat(locale, { day:'numeric', month:'short', year:'numeric' }).format(date)
     : fallback
+}
+
+function localizedValue(value, lang = 'ky') {
+  if (typeof value === 'string') return value
+  if (!value || typeof value !== 'object') return ''
+  return value[lang] || value.ky || value.ru || value.en || ''
 }
 
 function compressImageToBase64(file) {
@@ -68,17 +109,79 @@ function waitAtMost(promise, milliseconds, message) {
   ]).finally(() => window.clearTimeout(timeoutId))
 }
 
+const ADMIN_LANGUAGES = [
+  { code: 'ky', label: 'Кыргызча', short: 'KY', flag: '🇰🇬' },
+  { code: 'ru', label: 'Русский', short: 'RU', flag: '🇷🇺' },
+  { code: 'en', label: 'English', short: 'EN', flag: '🇬🇧' },
+]
+
+function AdminLanguagePicker({ value, onChange, language }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef(null)
+  const selected = ADMIN_LANGUAGES.find((item) => item.code === value) || ADMIN_LANGUAGES[0]
+  const ariaLabel = language === 'ru' ? 'Язык интерфейса' : language === 'en' ? 'Interface language' : 'Интерфейстин тили'
+
+  useEffect(() => {
+    if (!open) return undefined
+    const handlePointerDown = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false)
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
+  return <div className="admin-language-picker" ref={rootRef}>
+    <button
+      type="button"
+      className={`admin-language-trigger${open ? ' is-open' : ''}`}
+      onClick={() => setOpen((current) => !current)}
+      aria-label={ariaLabel}
+      aria-haspopup="listbox"
+      aria-expanded={open}
+    >
+      <span className="admin-language-flag" aria-hidden="true">{selected.flag}</span>
+      <span className="admin-language-short">{selected.short}</span>
+      <ChevronRight className={open ? 'admin-language-chevron is-open' : 'admin-language-chevron'} size={15}/>
+    </button>
+    {open && <div className="admin-language-menu" role="listbox" aria-label={ariaLabel}>
+      {ADMIN_LANGUAGES.map((option) => <button
+        type="button"
+        role="option"
+        aria-selected={value === option.code}
+        className={`admin-language-option${value === option.code ? ' is-selected' : ''}`}
+        key={option.code}
+        onClick={() => { onChange(option.code); setOpen(false) }}
+      >
+        <span className="admin-language-option-flag" aria-hidden="true">{option.flag}</span>
+        <span>{option.label}</span>
+        {value === option.code && <Check size={15} className="admin-language-option-check"/>}
+      </button>)}
+    </div>}
+  </div>
+}
+
 export default function Admin() {
   const navigate = useNavigate()
-  const { i18n } = useTranslation()
-  const lang = ['ky','ru','en'].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'ky'
+  const { language, setLanguage } = useApp()
+  const lang = ['ky','ru','en'].includes(language) ? language : 'ky'
   const t = adminCopy[lang]
+  const helpGuide = HELP_GUIDE[lang]
   const [user, setUser] = useState(() => auth ? undefined : null)
   const [activePage, setActivePage] = useState('dashboard')
   const [plants, setPlants] = useState([])
   const [events, setEvents] = useState([])
-  const [usersCount] = useState(2400)
+  const [users, setUsers] = useState([])
+  const [usersLoading, setUsersLoading] = useState(() => Boolean(db))
+  const [usersError, setUsersError] = useState('')
   const [search, setSearch] = useState('')
+  const [userSearch, setUserSearch] = useState('')
   const [modal, setModal] = useState(null)
   const [form, setForm] = useState(initialForm)
   const [imageFile, setImageFile] = useState(null)
@@ -87,6 +190,7 @@ export default function Admin() {
   const [notice, setNotice] = useState('')
   const [loadError, setLoadError] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
 
   useEffect(() => {
     if (!auth) return undefined
@@ -101,6 +205,15 @@ export default function Admin() {
   }, [])
 
   useEffect(() => {
+    if (!helpOpen) return undefined
+    const handleHelpKey = (event) => {
+      if (event.key === 'Escape') setHelpOpen(false)
+    }
+    document.addEventListener('keydown', handleHelpKey)
+    return () => document.removeEventListener('keydown', handleHelpKey)
+  }, [helpOpen])
+
+  useEffect(() => {
     if (!user || !db) return undefined
     const stopPlants = onSnapshot(collection(db, 'plants'), (snapshot) => {
       setPlants(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => {
@@ -111,10 +224,29 @@ export default function Admin() {
       setLoadError('')
     }, () => setLoadError('Өсүмдүктөрдү окууга уруксат жок. Firestore эрежелерин текшериңиз.'))
     const stopEvents = onSnapshot(collection(db, 'events'), (snapshot) => setEvents(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))), () => {})
-    return () => { stopPlants(); stopEvents() }
-  }, [user])
+    const stopUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
+      setUsers(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => {
+        const aDate = a.createdAt?.toMillis?.() || 0
+        const bDate = b.createdAt?.toMillis?.() || 0
+        return bDate - aDate
+      }))
+      setUsersError('')
+      setUsersLoading(false)
+    }, () => {
+      setUsersError(t.usersError)
+      setUsersLoading(false)
+    })
+    return () => { stopPlants(); stopEvents(); stopUsers() }
+  }, [user, t.usersError])
 
-  const filteredPlants = useMemo(() => plants.filter((plant) => (plant.name || '').toLocaleLowerCase('ky').includes(search.toLocaleLowerCase('ky'))), [plants, search])
+  const filteredUsers = useMemo(() => {
+    const needle = userSearch.trim().toLocaleLowerCase()
+    if (!needle) return users
+    return users.filter((item) => `${item.displayName || ''} ${item.email || ''}`.toLocaleLowerCase().includes(needle))
+  }, [users, userSearch])
+  const displayedUsersError = usersError || (!db && user ? t.usersError : '')
+
+  const filteredPlants = useMemo(() => plants.filter((plant) => localizedValue(plant.name, lang).toLocaleLowerCase(lang).includes(search.toLocaleLowerCase(lang))), [plants, search, lang])
 
   const fetchPlants = async () => {
     if (!db) return
@@ -123,7 +255,7 @@ export default function Admin() {
   }
 
   const openModal = (kind, item = null) => {
-    setForm(item ? { name: item.name || '', type: item.category || item.type || 'Үй өсүмдүгү', scientificName: item.scientificName || '', description: item.description || '', date: item.date || '' } : initialForm)
+    setForm(item ? { name: localizedValue(item.name, lang), type: translateCategory(localizedValue(item.category || item.type, lang), 'ky') || 'Үй өсүмдүгү', scientificName: item.scientificName || '', description: localizedValue(item.description, lang), date: item.date || '' } : initialForm)
     setImageFile(null)
     setImagePreview(item?.image || '')
     setModal({ kind, item, newId: item ? null : doc(collection(db, kind === 'event' ? 'events' : 'plants')).id })
@@ -169,7 +301,7 @@ export default function Admin() {
       setNotice(isEvent ? 'Иш-чара сакталды.' : 'Өсүмдүк сакталды.')
     } catch (error) {
       const message = error.code === 'permission-denied'
-        ? 'Firestore уруксат бербеди. Firebase Console’до firestore.rules эрежелерин жарыялаңыз жана admin@adina.com аккаунту менен киргениңизди текшериңиз.'
+        ? 'Firestore уруксат бербеди. Firebase Console’до жаңырылган firestore.rules жана storage.rules эрежелерин жарыялаңыз жана авторизацияланган аккаунтта киргендигиңизди текшериңиз.'
         : error.code === 'unavailable'
           ? 'Firebase жеткиликсиз. Интернетти текшерип, кайра аракет кылыңыз.'
           : error.message || 'Сактоо ишке ашкан жок.'
@@ -221,7 +353,7 @@ export default function Admin() {
   if (user === undefined) return <main className="admin-loading-screen">Кирүү текшерилүүдө…</main>
   if (!user) return <Navigate to="/admin/login" replace />
 
-  const title = navigation.find((item) => item.id === activePage)?.label || 'Башкы бет'
+  const title = t[activePage] || t.dashboard
   const visiblePlants = activePage === 'dashboard' ? plants.slice(0, 5) : filteredPlants
 
   return <main className="admin-shell">
@@ -235,7 +367,7 @@ export default function Admin() {
         })}
       </nav>
       <div className="admin-sidebar-spacer" />
-      <div className="admin-help-card"><span><CircleHelp size={18}/></span><strong>{t.help}</strong><p>{t.helpText}</p></div>
+      <div className="admin-help-card"><span><CircleHelp size={18}/></span><strong>{t.help}</strong><p>{t.helpText}</p><button type="button" onClick={() => setHelpOpen(true)}>{t.getHelp}<ChevronRight size={14}/></button></div>
       <button type="button" className="admin-logout" onClick={logout}><LogOut size={18}/>{t.logout}</button>
       <div className="admin-user"><div className="admin-user-avatar">{user.email?.[0]?.toUpperCase() || 'A'}</div><span><strong>{t.administrator}</strong><small>{user.email}</small></span><Settings2 size={17}/></div>
     </aside>
@@ -243,9 +375,9 @@ export default function Admin() {
 
     <section className="admin-main">
       <header className="admin-topbar">
-        <button type="button" className="admin-menu-toggle" onClick={() => setSidebarOpen(true)} aria-label="Меню"><Menu size={21}/></button>
+        <button type="button" className="admin-menu-toggle" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? (lang === 'ru' ? 'Закрыть меню' : lang === 'en' ? 'Close menu' : 'Менюну жабуу') : (lang === 'ru' ? 'Открыть меню' : lang === 'en' ? 'Open menu' : 'Менюну ачуу')} aria-expanded={sidebarOpen}><Menu size={21}/></button>
         <div><span className="admin-breadcrumb">{t.panel} <ChevronRight size={14}/> <b>{title}</b></span><h1>{activePage === 'dashboard' ? t.hello : title}</h1></div>
-        <div className="admin-topbar-right"><span className="admin-live"><i/> {t.active}</span><select className="admin-language" value={lang} onChange={(event)=>i18n.changeLanguage(event.target.value)} aria-label="Language"><option value="ky">KY</option><option value="ru">RU</option><option value="en">EN</option></select><div className="admin-top-avatar">{user.email?.[0]?.toUpperCase() || 'A'}</div></div>
+        <div className="admin-topbar-right"><span className="admin-live"><i/> {t.active}</span><AdminLanguagePicker value={lang} onChange={setLanguage} language={lang}/><div className="admin-top-avatar">{user.email?.[0]?.toUpperCase() || 'A'}</div></div>
       </header>
 
       <div className="admin-content">
@@ -253,23 +385,50 @@ export default function Admin() {
         {activePage === 'dashboard' && <>
           <div className="admin-welcome"><div><span>GREEN WORLD · {t.panel}</span><h2>{t.welcome}</h2><p>{t.welcomeText}</p></div><div className="admin-welcome-art"><Leaf size={76}/><span/><i/></div></div>
           <div className="admin-stats-grid">
-            <StatCard icon={Users} tone="mint" label={t.usersLabel} value={usersCount.toLocaleString(lang)} trend={lang==='ru'?'+12% в этом месяце':lang==='en'?' +12% this month':'+12% ушул айда'} />
-            <StatCard icon={Leaf} tone="blue" label={t.plantsLabel} value={plants.length} trend={lang==='ru'?'В каталоге':lang==='en'?'In catalog':'Каталогдо'} />
-            <StatCard icon={CalendarDays} tone="orange" label={t.eventsLabel} value={events.length} trend={lang==='ru'?'На платформе':lang==='en'?'On platform':'Платформада'} />
+            <StatCard icon={Users} tone="mint" label={t.usersLabel} value={usersLoading ? '…' : users.length.toLocaleString(lang)} trend={t.userTrend} />
+            <StatCard icon={Leaf} tone="blue" label={t.plantsLabel} value={plants.length} trend={t.inCatalog} />
+            <StatCard icon={CalendarDays} tone="orange" label={t.eventsLabel} value={events.length} trend={t.onPlatform} />
             <StatCard icon={Activity} tone="violet" label={t.statusLabel} value={t.statusValue} trend={t.statusTrend} status />
           </div>
           <section className="admin-panel-card">
-            <div className="admin-panel-heading"><div><span className="admin-section-kicker">КАТАЛОГ</span><h2>{t.latest}</h2><p>{t.latestText}</p></div><button className="admin-outline-button" onClick={() => setActivePage('plants')}>{t.viewAll} <ChevronRight size={16}/></button></div>
+            <div className="admin-panel-heading"><div><span className="admin-section-kicker">{t.catalog}</span><h2>{t.latest}</h2><p>{t.latestText}</p></div><button className="admin-outline-button" onClick={() => setActivePage('plants')}>{t.viewAll} <ChevronRight size={16}/></button></div>
             <PlantTable items={visiblePlants} onEdit={(item) => openModal('plant', item)} onDelete={(item) => removeItem('plant', item)} error={loadError} />
           </section>
-          <div className="admin-bottom-grid"><div className="admin-tip-card"><span className="admin-tip-icon"><Flower2 size={21}/></span><div><strong>{lang==='ru'?'Расширьте каталог растений':lang==='en'?'Expand the plant catalog':'Өсүмдүк каталогун байытыңыз'}</strong><p>{lang==='ru'?'Добавляйте новые растения и делитесь полезной информацией с пользователями.':lang==='en'?'Add new plants and provide users with useful care information.':'Жаңы өсүмдүктөрдү кошуп, колдонуучуларга кам көрүү боюнча көбүрөөк маалымат бериңиз.'}</p></div><button onClick={() => openModal('plant')} aria-label={t.addPlant}><Plus size={18}/></button></div><div className="admin-platform-card"><span className="admin-platform-icon"><ShieldCheck size={21}/></span><div><strong>{lang==='ru'?'Состояние безопасности':lang==='en'?'Security status':'Коопсуздук абалы'}</strong><p>{lang==='ru'?'Администраторская сессия защищена Firebase.':lang==='en'?'The administrator session is protected by Firebase.':'Firebase менен корголгон администратордук сессия.'}</p></div><b>{lang==='ru'?'Защищено':lang==='en'?'Protected':'Корголгон'}</b></div></div>
+          <div className="admin-bottom-grid"><div className="admin-tip-card"><span className="admin-tip-icon"><Flower2 size={21}/></span><div><strong>{t.expandCatalog}</strong><p>{t.expandCatalogText}</p></div><button onClick={() => openModal('plant')} aria-label={t.addPlant}><Plus size={18}/></button></div><div className="admin-platform-card"><span className="admin-platform-icon"><ShieldCheck size={21}/></span><div><strong>{t.securityStatus}</strong><p>{t.securityText}</p></div><b>{t.protected}</b></div></div>
         </>}
 
-        {activePage === 'plants' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{lang==='ru'?'УПРАВЛЕНИЕ КАТАЛОГОМ':lang==='en'?'CATALOG MANAGEMENT':'КАТАЛОГДУ БАШКАРУУ'}</span><h2>{t.plants}</h2><p>{plants.length} {lang==='ru'?'растений в Firestore':lang==='en'?'plants in Firestore':'өсүмдүк Firestore базасында'}</p></div><div style={{display:'flex',gap:'8px'}}><button className="admin-outline-button" onClick={fixBadImages} title={lang==='ru'?'Исправить неверные фото':lang==='en'?'Fix incorrect photos':'Туура эмес сүрөттөрдү алмаштыруу'}>🔄 {lang==='ru'?'Исправить фото':lang==='en'?'Fix photos':'Сүрөттөрдү оңдоо'}</button><button className="admin-primary-button" onClick={() => openModal('plant')}><Plus size={18}/> {t.addPlant}</button></div></div><label className="admin-search"><Search size={17}/><input placeholder={t.search} value={search} onChange={(event) => setSearch(event.target.value)}/></label><PlantTable items={filteredPlants} onEdit={(item) => openModal('plant', item)} onDelete={(item) => removeItem('plant', item)} error={loadError}/></section>}
+        {activePage === 'plants' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{t.catalogManagement}</span><h2>{t.plants}</h2><p>{plants.length} {t.plantsInFirestore}</p></div><div style={{display:'flex',gap:'8px'}}><button className="admin-outline-button" onClick={fixBadImages} title={t.fixPhotos}>🔄 {t.fixPhotos}</button><button className="admin-primary-button" onClick={() => openModal('plant')}><Plus size={18}/> {t.addPlant}</button></div></div><label className="admin-search"><Search size={17}/><input placeholder={t.search} value={search} onChange={(event) => setSearch(event.target.value)}/></label><PlantTable items={filteredPlants} onEdit={(item) => openModal('plant', item)} onDelete={(item) => removeItem('plant', item)} error={loadError}/></section>}
 
-        {activePage === 'events' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{lang==='ru'?'СООБЩЕСТВО':lang==='en'?'COMMUNITY':'КООМЧУЛУК'}</span><h2>{t.events}</h2><p>{events.length} {lang==='ru'?'мероприятий в Firestore':lang==='en'?'events in Firestore':'иш-чара Firestore базасында'}</p></div><button className="admin-primary-button" onClick={() => openModal('event')}><Plus size={18}/> {lang==='ru'?'Добавить событие':lang==='en'?'Add event':'Иш-чара кошуу'}</button></div><div className="admin-event-list">{events.map((item)=><article className="admin-event-row" key={item.id}><div className="admin-event-icon"><CalendarDays size={20}/></div><div><strong>{item.name}</strong><span>{item.description || (lang==='ru'?'Описание не добавлено':lang==='en'?'No description added':'Сүрөттөмө кошулган эмес')}</span></div><time>{formatDate(item.date || item.createdAt, lang)}</time><button onClick={()=>openModal('event',item)} aria-label={t.edit}><Pencil size={16}/></button><button className="danger" onClick={()=>removeItem('event',item)} aria-label={t.delete}><Trash2 size={16}/></button></article>)}</div></section>}
+        {activePage === 'events' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{t.community}</span><h2>{t.events}</h2><p>{events.length} {t.eventsInFirestore}</p></div><button className="admin-primary-button" onClick={() => openModal('event')}><Plus size={18}/> {t.addEvent}</button></div><div className="admin-event-list">{events.map((item)=><article className="admin-event-row" key={item.id}><div className="admin-event-icon"><CalendarDays size={20}/></div><div><strong>{item.name}</strong><span>{item.description || t.noDescription}</span></div><time>{formatDate(item.date || item.createdAt, lang)}</time><button onClick={()=>openModal('event',item)} aria-label={t.edit}><Pencil size={16}/></button><button className="danger" onClick={()=>removeItem('event',item)} aria-label={t.delete}><Trash2 size={16}/></button></article>)}</div></section>}
 
-        {activePage === 'users' && <section className="admin-panel-card admin-page-card"><div className="admin-panel-heading"><div><span className="admin-section-kicker">{lang==='ru'?'СООБЩЕСТВО':lang==='en'?'COMMUNITY':'ЖАМААТ'}</span><h2>{t.users}</h2><p>{lang==='ru'?'Пользователи, зарегистрированные через Firebase Auth':lang==='en'?'Users registered through Firebase Auth':'Firebase Auth менен катталган колдонуучулар'}</p></div><div className="admin-users-total"><Users size={18}/><strong>{usersCount.toLocaleString(lang)}</strong><span>{lang==='ru'?'всего':lang==='en'?'total':'жалпы'}</span></div></div><div className="admin-user-info"><div className="admin-user-info-icon"><Users size={24}/></div><div><strong>{lang==='ru'?'Список пользователей':lang==='en'?'User list':'Колдонуучулардын тизмеси'}</strong><p>{lang==='ru'?'Личные данные пользователей не доступны в этой демо-панели. Показано только общее количество.':lang==='en'?'Personal user details are not available in this demo panel. Only the total count is shown.':'Колдонуучулардын жеке маалыматы бул жерде ачылбайт. Учурда жалпы саны гана көрсөтүлөт.'}</p></div></div></section>}
+        {activePage === 'users' && <section className="admin-panel-card admin-page-card">
+          <div className="admin-panel-heading">
+            <div>
+              <span className="admin-section-kicker">{t.community}</span>
+              <h2>{t.users}</h2>
+              <p>{t.registeredAccounts}</p>
+            </div>
+            <div className="admin-users-total"><Users size={18}/><strong>{usersLoading ? '…' : users.length.toLocaleString(lang)}</strong><span>{t.total}</span></div>
+          </div>
+          <label className="admin-search admin-users-search"><Search size={17}/><input placeholder={t.searchUsers} value={userSearch} onChange={(event) => setUserSearch(event.target.value)}/></label>
+          <div className="admin-user-list" aria-live="polite">
+            {usersLoading && <div className="admin-users-message"><span className="admin-users-spinner"/>{t.loadingUsers}</div>}
+            {!usersLoading && displayedUsersError && <div className="admin-users-message is-error"><CircleHelp size={20}/>{displayedUsersError}</div>}
+            {!usersLoading && !displayedUsersError && filteredUsers.length === 0 && <div className="admin-users-message"><Users size={22}/><strong>{userSearch ? t.noMatches : t.noUsers}</strong><span>{userSearch ? '' : t.noUsersText}</span></div>}
+            {!usersLoading && !displayedUsersError && filteredUsers.map((item) => {
+              const email = item.email || ''
+              const displayName = item.displayName || email.split('@')[0] || item.id
+              return <article className="admin-user-row" key={item.id}>
+                <span className="admin-user-row-avatar">{displayName.slice(0, 1).toLocaleUpperCase()}</span>
+                <span className="admin-user-row-identity"><strong>{displayName}</strong><small>{email || item.id}</small></span>
+                <span className={`admin-user-status ${item.emailVerified ? 'is-verified' : 'is-pending'}`}>
+                  {item.emailVerified && <UserCheck size={14}/>} {item.emailVerified ? t.verified : t.pending}
+                </span>
+                <time title={t.joined} aria-label={`${t.joined}: ${formatDate(item.createdAt, lang)}`}>{formatDate(item.createdAt, lang)}</time>
+              </article>
+            })}
+          </div>
+        </section>}
       </div>
     </section>
 
@@ -286,20 +445,18 @@ export default function Admin() {
             <div>
               <span className="admin-section-kicker">
                 {modal.kind === 'event'
-                  ? (lang === 'ru' ? 'НОВОЕ МЕРОПРИЯТИЕ' : lang === 'en' ? 'NEW EVENT' : 'ЖАҢЫ ИШ-ЧАРА')
-                  : (lang === 'ru' ? 'КАТАЛОГ РАСТЕНИЙ'  : lang === 'en' ? 'PLANT CATALOG' : 'ӨСҮМДҮК КАТАЛОГУ')}
+                  ? t.newEvent
+                  : t.plantCatalog}
               </span>
               <h2 id="admin-modal-title">
                 {modal.item
-                  ? (lang === 'ru' ? 'Редактировать' : lang === 'en' ? 'Edit entry' : 'Маалыматты өзгөртүү')
+                  ? t.editEntry
                   : modal.kind === 'event'
-                    ? (lang === 'ru' ? 'Добавить событие'   : lang === 'en' ? 'Add event'  : 'Иш-чара кошуу')
-                    : (lang === 'ru' ? 'Добавить растение'  : lang === 'en' ? 'Add plant'  : 'Өсүмдүк кошуу')}
+                    ? t.addEventTitle
+                    : t.addPlantTitle}
               </h2>
               <p>
-                {lang === 'ru' ? 'Заполните поля и при необходимости загрузите фото.'
-                  : lang === 'en' ? 'Fill in the fields and optionally upload a photo.'
-                  : 'Маалыматты толтуруп, сүрөт жүктөңүз.'}
+                {t.formIntro}
               </p>
             </div>
             <button type="button" className="admin-modal-close" onClick={() => setModal(null)} aria-label="Жабуу">
@@ -319,24 +476,22 @@ export default function Admin() {
                   : (
                     <span>
                       <ImagePlus size={28} />
-                      <b>{lang === 'ru' ? 'Загрузить фото' : lang === 'en' ? 'Upload photo' : 'Сүрөт жүктөө'}</b>
-                      <small>{lang === 'ru' ? 'JPG или PNG, до 10 МБ' : lang === 'en' ? 'JPG or PNG, up to 10 MB' : 'JPG же PNG, 10 МБга чейин'}</small>
+                      <b>{t.uploadPhoto}</b>
+                      <small>{t.imageFormat}</small>
                     </span>
                   )}
                 <span className="admin-image-change-btn">
                   <ImagePlus size={13} />
                   {imagePreview
-                    ? (lang === 'ru' ? 'Изменить' : lang === 'en' ? 'Change' : 'Алмаштыруу')
-                    : (lang === 'ru' ? 'Выбрать' : lang === 'en' ? 'Choose' : 'Тандоо')}
+                    ? t.changePhoto
+                    : t.choosePhoto}
                 </span>
               </label>
 
               {/* Name — full width */}
               <div className="admin-field admin-field-full">
                 <span className="admin-field-label">
-                  {modal.kind === 'event'
-                    ? (lang === 'ru' ? 'Название мероприятия' : lang === 'en' ? 'Event name' : 'Иш-чаранын аталышы')
-                    : (lang === 'ru' ? 'Название растения'    : lang === 'en' ? 'Plant name' : 'Өсүмдүктүн аталышы')}
+                    {modal.kind === 'event' ? t.eventName : t.plantName}
                   {' *'}
                 </span>
                 <input
@@ -344,9 +499,7 @@ export default function Admin() {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder={
-                    modal.kind === 'event'
-                      ? (lang === 'ru' ? 'Напр. Весенний фестиваль' : lang === 'en' ? 'e.g. Spring festival' : 'Мис. Жазгы фестиваль')
-                      : (lang === 'ru' ? 'Напр. Монстера' : lang === 'en' ? 'e.g. Monstera' : 'Мис. Монстера')
+                    modal.kind === 'event' ? t.eventExample : t.plantExample
                   }
                 />
               </div>
@@ -355,19 +508,19 @@ export default function Admin() {
               {modal.kind === 'plant' && (<>
                 <div className="admin-field">
                   <span className="admin-field-label">
-                    {lang === 'ru' ? 'Тип' : lang === 'en' ? 'Type' : 'Түрү'}
+                    {t.type}
                   </span>
                   <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-                    <option value="Үй өсүмдүгү">{lang === 'ru' ? 'Комнатное растение' : lang === 'en' ? 'Houseplant'        : 'Үй өсүмдүгү'}</option>
-                    <option value="Ачык аба">    {lang === 'ru' ? 'Открытый воздух'   : lang === 'en' ? 'Outdoor plant'     : 'Ачык аба'}</option>
-                    <option value="Суккулент">   {lang === 'ru' ? 'Кактус/Суккулент'  : lang === 'en' ? 'Cactus/Succulent'  : 'Суккулент'}</option>
-                    <option value="Бак дарагы">  {lang === 'ru' ? 'Садовое дерево'    : lang === 'en' ? 'Garden tree'       : 'Бак дарагы'}</option>
+                    <option value="Үй өсүмдүгү">{t.houseplant}</option>
+                    <option value="Ачык аба">{t.outdoor}</option>
+                    <option value="Суккулент">{t.succulent}</option>
+                    <option value="Бак дарагы">{t.gardenTree}</option>
                   </select>
                 </div>
 
                 <div className="admin-field">
                   <span className="admin-field-label">
-                    {lang === 'ru' ? 'Научное название' : lang === 'en' ? 'Scientific name' : 'Илимий аталышы'}
+                    {t.scientificName}
                   </span>
                   <input
                     value={form.scientificName}
@@ -381,14 +534,14 @@ export default function Admin() {
               {modal.kind === 'event' && (<>
                 <div className="admin-field">
                   <span className="admin-field-label">
-                    {lang === 'ru' ? 'Тип мероприятия' : lang === 'en' ? 'Event type' : 'Иш-чаранын түрү'}
+                    {t.eventType}
                   </span>
                   <input value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} />
                 </div>
 
                 <div className="admin-field">
                   <span className="admin-field-label">
-                    {lang === 'ru' ? 'Дата проведения' : lang === 'en' ? 'Event date' : 'Өтүү күнү'}
+                    {t.eventDate}
                   </span>
                   <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
                 </div>
@@ -397,13 +550,13 @@ export default function Admin() {
               {/* Description — full width */}
               <div className="admin-field admin-field-full">
                 <span className="admin-field-label">
-                  {lang === 'ru' ? 'Краткое описание' : lang === 'en' ? 'Short description' : 'Кыскача сүрөттөмө'}
+                  {t.description}
                 </span>
                 <textarea
                   rows={3}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder={lang === 'ru' ? 'Краткая информация о растении…' : lang === 'en' ? 'Brief information…' : 'Кыскача маалымат…'}
+                  placeholder={t.shortInfo}
                 />
               </div>
             </div>
@@ -415,7 +568,7 @@ export default function Admin() {
               </button>
               <button type="submit" className="admin-modal-save" disabled={saving}>
                 {saving
-                  ? (lang === 'ru' ? 'Сохранение…' : lang === 'en' ? 'Saving…' : 'Сакталууда…')
+                  ? t.saving
                   : <><Check size={16} /> {t.save}</>}
               </button>
             </div>
@@ -424,6 +577,22 @@ export default function Admin() {
         </section>
       </div>
     )}
+
+    {helpOpen && <div className="admin-help-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHelpOpen(false) }}>
+      <section className="admin-help-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-help-title">
+        <header>
+          <div><span className="admin-help-dialog-icon"><CircleHelp size={20}/></span><div><span className="admin-section-kicker">{t.panel}</span><h2 id="admin-help-title">{helpGuide.title}</h2><p>{helpGuide.intro}</p></div></div>
+          <button type="button" className="admin-modal-close" onClick={() => setHelpOpen(false)} aria-label={helpGuide.close} autoFocus><X size={18}/></button>
+        </header>
+        <div className="admin-help-guide-list">
+          {helpGuide.steps.map((step, index) => <article key={step.page}>
+            <span className="admin-help-guide-number">{index + 1}</span>
+            <div><h3>{step.title}</h3><p>{step.text}</p><button type="button" onClick={() => { setActivePage(step.page); setHelpOpen(false) }}>{step.action}<ChevronRight size={15}/></button></div>
+          </article>)}
+        </div>
+        <p className="admin-help-note"><ShieldCheck size={16}/>{helpGuide.note}</p>
+      </section>
+    </div>}
   </main>
 }
 
@@ -468,5 +637,5 @@ function PlantTable({ items, onEdit, onDelete, error }) {
       : ['ӨСҮМДҮК','ТҮРҮ','КОШУЛГАН КҮНҮ','АРАКЕТТЕР']
   if (error) return <div className="admin-empty admin-error-state"><CircleHelp size={25}/><strong>{locale==='ru'?'Данные не загружены':locale==='en'?'Data could not be loaded':'Маалымат жүктөлгөн жок'}</strong><span>{error}</span></div>
   if (items.length === 0) return <div className="admin-empty"><Leaf size={27}/><strong>{locale==='ru'?'Растений пока нет':locale==='en'?'No plants yet':'Азырынча өсүмдүк жок'}</strong><span>{locale==='ru'?'Добавьте первое растение':locale==='en'?'Add your first plant':'Жаңы өсүмдүктү кошкондо бул тизмеде көрүнөт.'}</span></div>
-  return <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{columns[0]}</th><th>{columns[1]}</th><th>{columns[2]}</th><th>{columns[3]}</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td data-label={columns[0]}><div className="admin-plant-cell"><img src={item.image || '/plants/aloe.jpg'} alt=""/><span><strong>{item.name || '—'}</strong><small>{item.scientificName || '—'}</small></span></div></td><td data-label={columns[1]}><span className="admin-category-pill">{translateCategory(item.category || item.type, locale)}</span></td><td data-label={columns[2]}>{formatDate(item.createdAt, locale)}</td><td data-label={columns[3]}><div className="admin-row-actions"><button type="button" onClick={() => onEdit(item)} aria-label={locale==='ru'?'Изменить':locale==='en'?'Edit':'Өзгөртүү'}><Pencil size={16}/></button><button type="button" className="danger" onClick={() => onDelete(item)} aria-label={locale==='ru'?'Удалить':locale==='en'?'Delete':'Өчүрүү'}><Trash2 size={16}/></button></div></td></tr>)}</tbody></table></div>
+  return <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{columns[0]}</th><th>{columns[1]}</th><th>{columns[2]}</th><th>{columns[3]}</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td data-label={columns[0]}><div className="admin-plant-cell"><img src={item.image || '/plants/aloe.jpg'} alt=""/><span><strong>{localizedValue(item.name, locale) || '—'}</strong><small>{item.scientificName || '—'}</small></span></div></td><td data-label={columns[1]}><span className="admin-category-pill">{translateCategory(localizedValue(item.category || item.type, locale), locale)}</span></td><td data-label={columns[2]}>{formatDate(item.createdAt, locale)}</td><td data-label={columns[3]}><div className="admin-row-actions"><button type="button" onClick={() => onEdit(item)} aria-label={locale==='ru'?'Изменить':locale==='en'?'Edit':'Өзгөртүү'}><Pencil size={16}/></button><button type="button" className="danger" onClick={() => onDelete(item)} aria-label={locale==='ru'?'Удалить':locale==='en'?'Delete':'Өчүрүү'}><Trash2 size={16}/></button></div></td></tr>)}</tbody></table></div>
 }

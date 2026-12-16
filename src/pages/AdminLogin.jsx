@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { Leaf, LockKeyhole, Mail, Shield, Sprout, Users, BarChart2 } from 'lucide-react'
 import { auth, isFirebaseConfigured } from '../services/firebase'
+import { isAdmin } from '../utils/adminAccess'
 
 const messages = {
   'auth/invalid-credential':     'Неверный email или пароль.',
@@ -12,9 +13,6 @@ const messages = {
   'auth/too-many-requests':      'Слишком много попыток. Попробуйте позже.',
   'auth/network-request-failed': 'Нет подключения к интернету.',
 }
-const ADMIN_EMAIL = 'admin@adina.com'
-const ADMIN_UID = '0gplnjjvGgZQDeBprJ7U81KGEjw1'
-const isAdmin = (user) => user?.uid === ADMIN_UID || user?.email === ADMIN_EMAIL
 
 const STATS = [
   { icon: Sprout,   value: '12K+', label: 'Растений'      },

@@ -21,11 +21,18 @@ function LangDropdown({ current, onChange }) {
   const active = LANGS.find((lang) => lang.code === current) || LANGS[0]
 
   useEffect(() => {
-    const handler = (event) => {
+    const outsideHandler = (event) => {
       if (ref.current && !ref.current.contains(event.target)) setOpen(false)
     }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
+    const keyboardHandler = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', outsideHandler)
+    document.addEventListener('keydown', keyboardHandler)
+    return () => {
+      document.removeEventListener('mousedown', outsideHandler)
+      document.removeEventListener('keydown', keyboardHandler)
+    }
   }, [])
 
   return (
@@ -99,7 +106,11 @@ export default function Navbar() {
   const moreRef = useRef(null)
   const { t, i18n } = useTranslation()
   const { setLanguage, theme, toggleTheme } = useApp()
-  const lang = i18n.resolvedLanguage
+  const lang = ['ky', 'ru', 'en'].includes(i18n.resolvedLanguage)
+    ? i18n.resolvedLanguage
+    : ['ky', 'ru', 'en'].includes(i18n.language)
+      ? i18n.language
+      : 'ky'
 
   const copy = {
     ky: {
@@ -236,7 +247,7 @@ export default function Navbar() {
             <div className="nav-ai-actions">{aiLinks.map(renderAiLink)}</div>
             <button
               type="button" className="theme-toggle"
-              onClick={toggleTheme} aria-label={copy.theme} title={copy.theme}
+              onClick={toggleTheme} aria-label={copy.theme} aria-pressed={theme === 'dark'} title={copy.theme}
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -253,7 +264,7 @@ export default function Navbar() {
           <div className="mobile-top-actions">
             <button
               type="button" className="theme-toggle"
-              onClick={toggleTheme} aria-label={copy.theme}
+              onClick={toggleTheme} aria-label={copy.theme} aria-pressed={theme === 'dark'}
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>

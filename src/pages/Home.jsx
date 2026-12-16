@@ -30,11 +30,11 @@ const L = {
     statT:   'Биздин статистика',
     statS:   'Платформа маалыматтары',
     watering:'Сугаруу маалымдамасы',
-    waterS:  'Өсүмдүктөрүңүз сугарылышы керекпи?',
+    waterS:  'Өсімдүктөрүңүз сугарылышы керекпи?',
     waterT:  'Бүгүн сугаруу керек:',
     waterN:  'өсүмдүк',
     waterBtn:'Бакчаны ачуу',
-    s1v: '12K+',  s1l: 'Өсүмдүк',
+    s1v: '12K+',  s1l: 'Өсімдүк',
     s2v: '2.4K',  s2l: 'Колдонуучу',
     s3v: '98%',   s3l: 'AI тактыгы',
     s4v: '26',    s4l: 'Дарак тигилди',
@@ -69,7 +69,7 @@ const L = {
     waterT:  'Сегодня нужен полив:',
     waterN:  'растений',
     waterBtn:'Открыть сад',
-    s1v: '12K+',  s1l: 'Растений',
+    s1v: '12K+',  s2l: 'Растений',
     s2v: '2.4K',  s2l: 'Пользователей',
     s3v: '98%',   s3l: 'Точность AI',
     s4v: '26',    s4l: 'Деревьев посажено',
@@ -123,12 +123,15 @@ export default function Home() {
   const t = L[lang]
 
   const [featured, setFeatured] = useState([])
+  const [plantsLoading, setPlantsLoading] = useState(true)
+
   useEffect(() => {
-    if (!db) return undefined
+    if (!db) { setPlantsLoading(false); return undefined }
     const q = query(collection(db, 'plants'), limit(6))
     const unsub = onSnapshot(q, (snap) => {
       setFeatured(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
-    }, () => {})
+      setPlantsLoading(false)
+    }, () => { setPlantsLoading(false) })
     return unsub
   }, [])
 
@@ -295,29 +298,48 @@ export default function Home() {
             </Link>
           </div>
           <div className="plant-grid">
-            {featured.map((plant, i) => (
-              <article className="plant-card" key={plant.id}>
-                <Link to={`/plants/${plant.id}`}>
-                  <div className="plant-image">
-                    <img src={plant.image} alt={localizedPlantText(plant.name, lang)} />
-                    <span className="plant-category-badge">
-                      {localizedPlantText(plant.category, lang)}
-                    </span>
-                    <span className={`plant-difficulty diff-${i >= 4 ? 0 : i % 3}`}>
-                      {i >= 4 ? 'Оңой' : ['Оңой','Орточо','Татаал'][i % 3]}
-                    </span>
-                  </div>
-                  <div className="plant-card-body">
-                    <h3>{localizedPlantText(plant.name, lang)}</h3>
-                    <em>{plant.scientificName}</em>
-                    <div className="plant-meta">
-                      <span><Droplets size={14} /> {localizedPlantText(plant.water, lang)}</span>
-                      <span><Sprout size={14} /> {localizedPlantText(plant.light, lang)}</span>
+            {plantsLoading
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <article className="plant-card plant-card--skeleton" key={i} aria-hidden="true">
+                    <div className="plant-image plant-image--skeleton" />
+                    <div className="plant-card-body plant-card-body--skeleton">
+                      <div className="skeleton-line skeleton-line--title" />
+                      <div className="skeleton-line skeleton-line--sub" />
+                      <div className="skeleton-line skeleton-line--meta" />
                     </div>
-                  </div>
-                </Link>
-              </article>
-            ))}
+                  </article>
+                ))
+              : featured.map((plant, i) => (
+                  <article className="plant-card" key={plant.id}>
+                    <Link to={`/plants/${plant.id}`}>
+                      <div className="plant-image">
+                        <img
+                          src={plant.image}
+                          alt={localizedPlantText(plant.name, lang)}
+                          loading={i < 3 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          width="420"
+                          height="210"
+                        />
+                        <span className="plant-category-badge">
+                          {localizedPlantText(plant.category, lang)}
+                        </span>
+                        <span className={`plant-difficulty diff-${i >= 4 ? 0 : i % 3}`}>
+                          {i >= 4 ? 'Оңой' : ['Оңой','Орточо','Татаал'][i % 3]}
+                        </span>
+                      </div>
+                      <div className="plant-card-body">
+                        <h3>{localizedPlantText(plant.name, lang)}</h3>
+                        <em>{plant.scientificName}</em>
+                        <div className="plant-meta">
+                          <span><Droplets size={14} /> {localizedPlantText(plant.water, lang)}</span>
+                          <span><Sprout size={14} /> {localizedPlantText(plant.light, lang)}</span>
+                        </div>
+                      </div>
+                    </Link>
+                  </article>
+                ))
+            }
           </div>
         </div>
       </section>

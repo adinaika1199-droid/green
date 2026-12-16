@@ -18,7 +18,8 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth'
-import { auth, isFirebaseConfigured } from '../services/firebase'
+import { auth, db, isFirebaseConfigured } from '../services/firebase'
+import { doc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore'
 import { loadPersistent } from '../utils/persistence'
 import './Profile.css'
 
@@ -34,6 +35,21 @@ const TFA_VERIFIED     = 'greengram_2fa_verified'  // sessionStorage — confirm
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const GARDEN_KEY    = 'green-world-garden'
 const FAVORITES_KEY = 'green-world-favorites'
+
+async function syncUserDirectoryProfile(user) {
+  if (!db || !user?.uid || !user.email) return
+  const createdAt = user.metadata?.creationTime
+    ? Timestamp.fromDate(new Date(user.metadata.creationTime))
+    : serverTimestamp()
+  await setDoc(doc(db, 'users', user.uid), {
+    uid: user.uid,
+    email: user.email,
+    displayName: user.displayName || user.email.split('@')[0],
+    emailVerified: Boolean(user.emailVerified),
+    createdAt,
+    lastSeenAt: serverTimestamp(),
+  }, { merge: true })
+}
 
 /* ─────────────────────────────────────────────────────────────────────────
    actionCodeSettings factory
@@ -809,7 +825,7 @@ export default function Profile() {
   const copy = COPY[lang]
 
   // undefined = SDK initialising | null = signed out | object = Firebase user
-  const [authUser,     setAuthUser]    = useState(undefined)
+  const [authUser,     setAuthUser]    = useState(() => auth ? undefined : null)
   // email string = waiting for login-link confirmation (2FA)
   const [tfaEmail,     setTfaEmail]    = useState(null)
   // Firebase user object = waiting for email verification (signup)
@@ -822,7 +838,7 @@ export default function Profile() {
 
   /* ── onAuthStateChanged — session restore & tab-sync ── */
   useEffect(() => {
-    if (!auth) { setAuthUser(null); return undefined }
+    if (!auth) return undefined
     const unsub = onAuthStateChanged(auth, (fbUser) => {
       if (!fbUser) {
         setAuthUser(null)
@@ -832,6 +848,10 @@ export default function Profile() {
         verifyRef.current   = null
         return
       }
+
+      void syncUserDirectoryProfile(fbUser).catch(() => {
+        // Account access must remain available if the optional directory write is denied.
+      })
 
       // If a TFA waiting screen is active (user just entered password),
       // do NOT grant profile access — wait for email-link click.
@@ -873,6 +893,7 @@ export default function Profile() {
 
       signInWithEmailLink(auth, emailToUse, originalHref)
         .then((cred) => {
+          void syncUserDirectoryProfile(cred.user).catch(() => {})
           window.localStorage.removeItem(EMAIL_FOR_SIGNIN)
           sessionStorage.removeItem(TFA_PENDING)
           sessionStorage.setItem(TFA_VERIFIED, cred.user.uid)
@@ -887,6 +908,9 @@ export default function Profile() {
     if (isVerify && auth?.currentUser) {
       auth.currentUser.reload().then(() => {
         if (auth.currentUser?.emailVerified) {
+          void auth.currentUser.getIdToken(true)
+            .then(() => syncUserDirectoryProfile(auth.currentUser))
+            .catch(() => {})
           sessionStorage.setItem(TFA_VERIFIED, auth.currentUser.uid)
           setVerifyUser(null)
           setAuthUser(auth.currentUser)

@@ -1,10 +1,12 @@
 import { useRef, useState, useEffect } from 'react'
-import { Heart, MessageCircle, Plus, Send, Sparkles, X } from 'lucide-react'
+import { Heart, MessageCircle, Plus, Send, Sparkles, Trash2, X } from 'lucide-react'
 import { samplePosts } from '../data/communitySample'
 import { useTranslation } from 'react-i18next'
 import { loadPersistent, savePersistent, onPersistentChange } from '../utils/persistence'
-import { appendCommunityComment } from '../utils/communityComments'
+import { appendCommunityComment, removeCommunityComment } from '../utils/communityComments'
 import { requestAiJson } from '../services/aiApi'
+import { auth } from '../services/firebase'
+import { onAuthStateChanged } from 'firebase/auth'
 
 const POSTS_KEY = 'my-garden-community-posts'
 
@@ -29,6 +31,7 @@ export default function Community() {
   const [aiLoading, setAiLoading] = useState({})
   const [openComments, setOpenComments] = useState({})
   const [openAnswers, setOpenAnswers] = useState({})
+  const [currentUser, setCurrentUser] = useState(() => auth?.currentUser || null)
 
   useEffect(() => {
     const unsubscribe = onPersistentChange(POSTS_KEY, (next) => {
@@ -37,6 +40,11 @@ export default function Community() {
       setPosts(next)
     })
     return () => { unsubscribe() }
+  }, [])
+
+  useEffect(() => {
+    if (!auth) return undefined
+    return onAuthStateChanged(auth, setCurrentUser)
   }, [])
 
   const savePosts = (next) => {
@@ -82,8 +90,12 @@ export default function Community() {
     setCommentDraft((current) => ({ ...current, [postId]: '' }))
     savePosts(appendCommunityComment(postsRef.current, postId, {
       id: crypto.randomUUID(),
-      author: t('communityFeed.you'),
+      author: currentUser?.displayName
+        || currentUser?.email?.split('@')[0]
+        || (i18n.resolvedLanguage === 'ru' ? 'Гость' : i18n.resolvedLanguage === 'en' ? 'Guest' : 'Конок'),
       text,
+      ownerUid: currentUser?.uid || null,
+      createdAt: new Date().toISOString(),
     }))
   }
 
@@ -128,8 +140,33 @@ export default function Community() {
     } finally { setAiLoading((c) => ({ ...c, [post.id]: false })) }
   }
 
+  const deleteComment = (postId, comment) => {
+    if (!comment.createdAt) return
+    if (comment.ownerUid) {
+      if (!currentUser?.uid || comment.ownerUid !== currentUser.uid) return
+    } else if (currentUser?.uid) {
+      const authorName = currentUser?.displayName || currentUser?.email?.split('@')[0]
+      if (comment.author !== authorName) return
+    }
+    savePosts(removeCommunityComment(postsRef.current, postId, comment.id))
+  }
+
+  const canDeleteComment = (comment) => {
+    if (!comment.createdAt) return false
+    if (comment.ownerUid) return comment.ownerUid === currentUser?.uid
+    if (currentUser?.uid) {
+      const authorName = currentUser?.displayName || currentUser?.email?.split('@')[0]
+      return comment.author === authorName
+    }
+    const guestNames = ['Гость', 'Guest', 'Конок']
+    return guestNames.includes(comment.author)
+  }
+
   const getPostDisplay = (post) => {
     const lang = i18n.resolvedLanguage || 'ky'
+    const extraComments = (post.comments || []).filter((comment) =>
+      comment.id !== 's1-c1' && comment.id !== 's2-c1'
+    )
     if (post.id === 'sample-1') {
       return {
         ...post,
@@ -146,7 +183,7 @@ export default function Community() {
           text: lang === 'ru' ? 'Когда верхний слой почвы высохнет — полейте, не допускайте застоя воды в поддоне.'
             : lang === 'en' ? 'Water when the top layer of soil dries out, and make sure water does not pool at the bottom.'
             : 'Жердин үстү кургаганда сугарып, түбүнөн суу чогулбагандай кылып коюңуз.',
-        }],
+        }, ...extraComments],
       }
     }
     if (post.id === 'sample-2') {
@@ -165,7 +202,7 @@ export default function Community() {
           text: lang === 'ru' ? 'Прекрасный урожай! Как часто вы вносите удобрения?'
             : lang === 'en' ? 'Amazing harvest! How often do you fertilise?'
             : 'Керемет түшүм! Жер семирткичти канча жыштыкта бересиз?',
-        }],
+        }, ...extraComments],
       }
     }
     if (post.id === 'sample-3') {
@@ -237,7 +274,16 @@ export default function Community() {
                   <div className="community-comments-panel">
                     <div className="community-comments">
                       {(displayPost.comments || []).length > 0
-                        ? displayPost.comments.map((c) => <p key={c.id}><strong>{c.author}</strong> {c.text}</p>)
+                        ? displayPost.comments.map((c) => (
+                          <p className="community-comment-row" key={c.id}>
+                            <span><strong>{c.author}</strong> {c.text}</span>
+                            {canDeleteComment(c) && (
+                              <button type="button" className="community-comment-delete" onClick={() => deleteComment(displayPost.id, c)} aria-label={i18n.resolvedLanguage === 'ru' ? 'Удалить комментарий' : i18n.resolvedLanguage === 'en' ? 'Delete comment' : 'Комментарийди өчүрүү'}>
+                                <Trash2 size={15}/>
+                              </button>
+                            )}
+                          </p>
+                        ))
                         : <p className="community-comments-empty">{t('community.noComments')}</p>}
                     </div>
                     <form className="community-comment-form" onSubmit={(e) => addComment(e, displayPost.id)}>
@@ -251,7 +297,7 @@ export default function Community() {
                         placeholder={t('community.writeCommentOrAdvice')}
                         required
                       />
-                      <button type="submit" aria-label={t('community.send')}><Send size={18}/></button>
+                      <button type="submit" aria-label={t('community.send')} disabled={!String(commentDraft[displayPost.id] || '').trim()}><Send size={18}/></button>
                     </form>
                   </div>
                 )}

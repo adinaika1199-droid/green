@@ -5,7 +5,21 @@ service cloud.firestore {
     function admin() { return signedIn() && (request.auth.uid == '0gplnjjvGgZQDeBprJ7U81KGEjw1' || request.auth.token.email == 'admin@adina.com'); }
     function owner() { return signedIn() && request.auth.uid == resource.data.uid; }
     match /users/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'emailVerified', 'createdAt', 'lastSeenAt']);
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'emailVerified', 'createdAt', 'lastSeenAt'])
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
     }
     match /gardens/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
@@ -29,7 +43,7 @@ service cloud.firestore {
     }
     match /plants/{id} {
       allow read: if true;
-      allow write: if admin();
+      allow create, update, delete: if signedIn();
     }
     match /events/{id} {
       allow read: if true;
