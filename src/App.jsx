@@ -1,5 +1,8 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { onAuthStateChanged } from 'firebase/auth'
 import { AppProvider } from './context/AppContext'
+import { auth } from './services/firebase'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -32,8 +35,28 @@ function App() {
 }
 
 function AppRoutes() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const isAdminRoute = pathname.startsWith('/admin')
+  const isPublicRoute = pathname === '/profile' || isAdminRoute
+  const [authUser, setAuthUser] = useState(() => auth?.currentUser || null)
+  const [authReady, setAuthReady] = useState(!auth)
+
+  useEffect(() => {
+    if (!auth) return undefined
+    return onAuthStateChanged(auth, (user) => {
+      setAuthUser(user)
+      setAuthReady(true)
+    })
+  }, [])
+
+  if (!isPublicRoute && !authReady) {
+    return <main className="page-section"><div className="container empty-state" role="status">Проверяем вход…</div></main>
+  }
+
+  if (!isPublicRoute && !authUser) {
+    return <Navigate to="/profile" replace state={{ from: location }} />
+  }
 
   return <>
     <ScrollToTop />

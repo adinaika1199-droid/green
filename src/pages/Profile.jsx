@@ -5,7 +5,7 @@ import {
   RefreshCw, CheckCircle2, AlertCircle, Lock,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   createUserWithEmailAndPassword,
   isSignInWithEmailLink,
@@ -821,6 +821,8 @@ function AuthScreen({ lang, copy, onTfaPending, onVerifyPending }) {
 ───────────────────────────────────────────────────────────────────────── */
 export default function Profile() {
   const { i18n } = useTranslation()
+  const location = useLocation()
+  const navigate = useNavigate()
   const lang = ['ky', 'ru', 'en'].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'ky'
   const copy = COPY[lang]
 
@@ -831,6 +833,12 @@ export default function Profile() {
   // Firebase user object = waiting for email verification (signup)
   const [verifyUser,   setVerifyUser]  = useState(null)
   const [loggingOut,   setLoggingOut]  = useState(false)
+
+  useEffect(() => {
+    const destination = location.state?.from
+    if (!authUser || !destination?.pathname || destination.pathname === '/profile') return
+    navigate(`${destination.pathname}${destination.search || ''}${destination.hash || ''}`, { replace: true })
+  }, [authUser, location.state, navigate])
 
   // Refs so onAuthStateChanged can read current values without stale closure
   const tfaEmailRef  = useRef(null)
