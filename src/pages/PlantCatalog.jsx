@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Search, Heart, Droplets, Sun, SlidersHorizontal, ArrowUpAZ, Leaf } from 'lucide-react'
-import { localizedPlantText } from '../data/plants'
+import { LOCAL_FALLBACK_PLANTS, localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '../services/firebase'
@@ -92,10 +92,27 @@ export default function PlantCatalog() {
 
   // Firestore'дон реалдуу убакытта окуу
   useEffect(() => {
-    if (!db) return undefined
+    if (!db) {
+      setFirestorePlants(LOCAL_FALLBACK_PLANTS)
+      setLoadError('')
+      setLoading(false)
+      return undefined
+    }
+
+    let settled = false
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return
+      settled = true
+      setFirestorePlants((current) => current.length ? current : LOCAL_FALLBACK_PLANTS)
+      setLoadError('')
+      setLoading(false)
+    }, 8000)
+
     const unsub = onSnapshot(
       collection(db, 'plants'),
       (snapshot) => {
+        settled = true
+        window.clearTimeout(timeoutId)
         let unnamedIndex = 0
         const docs = snapshot.docs.map((d) => {
           const plant = normalizeFirestorePlant({ id: d.id, ...d.data() })
@@ -105,17 +122,23 @@ export default function PlantCatalog() {
           unnamedIndex += 1
           return fallbackName ? { ...plant, name: fallbackName } : plant
         })
-        setFirestorePlants(docs)
+        setFirestorePlants(docs.length ? docs : LOCAL_FALLBACK_PLANTS)
         setLoadError('')
         setLoading(false)
       },
       (err) => {
+        settled = true
+        window.clearTimeout(timeoutId)
         console.error('[PlantCatalog] Firestore error:', err?.code, err?.message)
-        setLoadError(err?.code || err?.message || 'Firestore error')
+        setFirestorePlants(LOCAL_FALLBACK_PLANTS)
+        setLoadError('')
         setLoading(false)
       },
     )
-    return unsub
+    return () => {
+      window.clearTimeout(timeoutId)
+      unsub()
+    }
   }, [])
 
   // Жалаң Firestore маалыматы
@@ -166,44 +189,44 @@ export default function PlantCatalog() {
         ? <div className="empty-state"><Leaf size={38} className="reset-spin" style={{animation:'spin 1.5s linear infinite'}}/><p>{language === 'ru' ? 'Загрузка растений…' : language === 'en' ? 'Loading plants…' : 'Өсүмдүктөр жүктөлүүдө…'}</p></div>
         : loadError
           ? <div className="empty-state" style={{color:'var(--accent-mid)'}}><Leaf size={38}/><h3>{language === 'ru' ? 'Ошибка загрузки' : language === 'en' ? 'Loading error' : 'Жүктөө катасы'}</h3><p style={{fontSize:12,opacity:.7}}>{loadError}</p></div>
-        : filtered.length
-          ? <div className="catalog-grid">{filtered.map((plant)=>{
-        const name = localizedPlantText(plant.name,language)
-        const fav = favorites.includes(plant.id)
-        return <article className="catalog-card" key={plant.id}>
-          <Link className="catalog-card-image" to={`/plants/${plant.id}`}>
-              <img
-                src={plant.image}
-                alt={name}
-                loading="lazy"
-                decoding="async"
-                width="420"
-                height="190"
-                onError={(event) => {
-                  if (!event.currentTarget.src.endsWith('/plants/aloe.jpg')) {
-                    event.currentTarget.src = '/plants/aloe.jpg'
-                  }
-                }}
-              />
-              <span>{localizedPlantText(plant.category,language)}</span>
-            </Link>
-          <button type="button" className={`catalog-favorite ${fav?'active':''}`} onClick={()=>toggleFavorite(plant.id)} aria-label={t.favorites}><Heart size={20} fill={fav?'currentColor':'none'}/></button>
-          <div className="catalog-card-body">
-            <Link to={`/plants/${plant.id}`}>
-              <h2>{name}</h2>
-              {plant.scientificName && <em>{plant.scientificName}</em>}
-            </Link>
-            <div className="catalog-card-meta">
-              {localizedPlantText(plant.water,language) && <span><Droplets size={16}/>{localizedPlantText(plant.water,language)}</span>}
-              {localizedPlantText(plant.light,language) && <span><Sun size={16}/>{localizedPlantText(plant.light,language)}</span>}
+          : filtered.length
+            ? <div className="catalog-grid">{filtered.map((plant)=>{
+          const name = localizedPlantText(plant.name,language)
+          const fav = favorites.includes(plant.id)
+          return <article className="catalog-card" key={plant.id}>
+            <Link className="catalog-card-image" to={`/plants/${plant.id}`}>
+                <img
+                  src={plant.image}
+                  alt={name}
+                  loading="lazy"
+                  decoding="async"
+                  width="420"
+                  height="190"
+                  onError={(event) => {
+                    if (!event.currentTarget.src.endsWith('/plants/aloe.jpg')) {
+                      event.currentTarget.src = '/plants/aloe.jpg'
+                    }
+                  }}
+                />
+                <span>{localizedPlantText(plant.category,language)}</span>
+              </Link>
+            <button type="button" className={`catalog-favorite ${fav?'active':''}`} onClick={()=>toggleFavorite(plant.id)} aria-label={t.favorites}><Heart size={20} fill={fav?'currentColor':'none'}/></button>
+            <div className="catalog-card-body">
+              <Link to={`/plants/${plant.id}`}>
+                <h2>{name}</h2>
+                {plant.scientificName && <em>{plant.scientificName}</em>}
+              </Link>
+              <div className="catalog-card-meta">
+                {localizedPlantText(plant.water,language) && <span><Droplets size={16}/>{localizedPlantText(plant.water,language)}</span>}
+                {localizedPlantText(plant.light,language) && <span><Sun size={16}/>{localizedPlantText(plant.light,language)}</span>}
+              </div>
+              <div className="catalog-card-actions">
+                <Link className="catalog-view" to={`/plants/${plant.id}`}>{t.view}</Link>
+                <button type="button" className="catalog-add" onClick={()=>addToGarden(plant)}><Leaf size={16}/>{t.gardenAdd}</button>
+              </div>
             </div>
-            <div className="catalog-card-actions">
-              <Link className="catalog-view" to={`/plants/${plant.id}`}>{t.view}</Link>
-              <button type="button" className="catalog-add" onClick={()=>addToGarden(plant)}><Leaf size={16}/>{t.gardenAdd}</button>
-            </div>
-          </div>
-        </article>
-      })}</div> : <div className="empty-state"><Leaf size={38}/><h3>{t.empty}</h3></div>}
+          </article>
+        })}</div> : <div className="empty-state"><Leaf size={38}/><h3>{t.empty}</h3></div>}
     </div>
   </main>
 }

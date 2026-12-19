@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Camera, Leaf, Droplets, Sprout, Brain,
          HeartHandshake, Scan, TreePine, CalendarDays,
          Users, BarChart3, Sparkles } from 'lucide-react'
-import { localizedPlantText } from '../data/plants'
+import { LOCAL_FALLBACK_PLANTS, localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 import { useEffect, useState } from 'react'
 import { collection, onSnapshot, limit, query } from 'firebase/firestore'
@@ -126,13 +126,37 @@ export default function Home() {
   const [plantsLoading, setPlantsLoading] = useState(true)
 
   useEffect(() => {
-    if (!db) { setPlantsLoading(false); return undefined }
+    if (!db) {
+      setFeatured(LOCAL_FALLBACK_PLANTS.slice(0, 6))
+      setPlantsLoading(false)
+      return undefined
+    }
+
+    let settled = false
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return
+      settled = true
+      setFeatured((current) => current.length ? current : LOCAL_FALLBACK_PLANTS.slice(0, 6))
+      setPlantsLoading(false)
+    }, 8000)
+
     const q = query(collection(db, 'plants'), limit(6))
     const unsub = onSnapshot(q, (snap) => {
-      setFeatured(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+      settled = true
+      window.clearTimeout(timeoutId)
+      const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      setFeatured(docs.length ? docs : LOCAL_FALLBACK_PLANTS.slice(0, 6))
       setPlantsLoading(false)
-    }, () => { setPlantsLoading(false) })
-    return unsub
+    }, () => {
+      settled = true
+      window.clearTimeout(timeoutId)
+      setFeatured(LOCAL_FALLBACK_PLANTS.slice(0, 6))
+      setPlantsLoading(false)
+    })
+    return () => {
+      window.clearTimeout(timeoutId)
+      unsub()
+    }
   }, [])
 
   return (
@@ -304,36 +328,67 @@ export default function Home() {
                     </div>
                   </article>
                 ))
-              : featured.map((plant, i) => (
-                  <article className="plant-card" key={plant.id}>
-                    <Link to={`/plants/${plant.id}`}>
-                      <div className="plant-image">
-                        <img
-                          src={plant.image}
-                          alt={localizedPlantText(plant.name, lang)}
-                          loading={i < 3 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          width="420"
-                          height="210"
-                        />
-                        <span className="plant-category-badge">
-                          {localizedPlantText(plant.category, lang)}
-                        </span>
-                        <span className={`plant-difficulty diff-${i >= 4 ? 0 : i % 3}`}>
-                          {i >= 4 ? 'Оңой' : ['Оңой','Орточо','Татаал'][i % 3]}
-                        </span>
-                      </div>
-                      <div className="plant-card-body">
-                        <h3>{localizedPlantText(plant.name, lang)}</h3>
-                        <em>{plant.scientificName}</em>
-                        <div className="plant-meta">
-                          <span><Droplets size={14} /> {localizedPlantText(plant.water, lang)}</span>
-                          <span><Sprout size={14} /> {localizedPlantText(plant.light, lang)}</span>
+              : featured.length > 0
+                ? featured.map((plant, i) => (
+                    <article className="plant-card" key={plant.id}>
+                      <Link to={`/plants/${plant.id}`}>
+                        <div className="plant-image">
+                          <img
+                            src={plant.image}
+                            alt={localizedPlantText(plant.name, lang)}
+                            loading={i < 3 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            width="420"
+                            height="210"
+                          />
+                          <span className="plant-category-badge">
+                            {localizedPlantText(plant.category, lang)}
+                          </span>
+                          <span className={`plant-difficulty diff-${i >= 4 ? 0 : i % 3}`}>
+                            {i >= 4 ? 'Оңой' : ['Оңой','Орточо','Татаал'][i % 3]}
+                          </span>
                         </div>
-                      </div>
-                    </Link>
-                  </article>
-                ))
+                        <div className="plant-card-body">
+                          <h3>{localizedPlantText(plant.name, lang)}</h3>
+                          <em>{plant.scientificName}</em>
+                          <div className="plant-meta">
+                            <span><Droplets size={14} /> {localizedPlantText(plant.water, lang)}</span>
+                            <span><Sprout size={14} /> {localizedPlantText(plant.light, lang)}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    </article>
+                  ))
+                : LOCAL_FALLBACK_PLANTS.map((plant, i) => (
+                    <article className="plant-card" key={i}>
+                      <Link to={`/plants/${plant.id}`}>
+                        <div className="plant-image">
+                          <img
+                            src={plant.image}
+                            alt={localizedPlantText(plant.name, lang)}
+                            loading={i < 3 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            width="420"
+                            height="210"
+                          />
+                          <span className="plant-category-badge">
+                            {localizedPlantText(plant.category, lang)}
+                          </span>
+                          <span className={`plant-difficulty diff-${i >= 4 ? 0 : i % 3}`}>
+                            {i >= 4 ? 'Оңой' : ['Оңой','Орточо','Татаал'][i % 3]}
+                          </span>
+                        </div>
+                        <div className="plant-card-body">
+                          <h3>{localizedPlantText(plant.name, lang)}</h3>
+                          <em>{plant.scientificName}</em>
+                          <div className="plant-meta">
+                            <span><Droplets size={14} /> {localizedPlantText(plant.water, lang)}</span>
+                            <span><Sprout size={14} /> {localizedPlantText(plant.light, lang)}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    </article>
+                  ))
             }
           </div>
         </div>
