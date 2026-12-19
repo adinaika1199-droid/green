@@ -1447,14 +1447,19 @@ video {
   /* Contact block spans both columns at the bottom */
   .footer-contact {
     grid-column: 1 / -1 !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    gap: 8px 16px !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
     align-items: flex-start !important;
   }
 
   .footer-contact h3 {
-    width: 100% !important;
+    width: auto !important;
+  }
+
+  .footer-contact a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .footer-bottom p {
@@ -1462,6 +1467,37 @@ video {
     min-height: 36px !important;
     padding-inline: 16px !important;
     text-align: center !important;
+  }
+
+  /* The fixed bottom navigation must not cover footer contacts or copyright. */
+  .technova-footer {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Keep every platform metric inside the phone viewport instead of clipping
+   the five-column desktop row horizontally. */
+@media (max-width: 540px) {
+  .tn-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .tn-stat {
+    min-width: 0;
+    padding: 20px 10px;
+  }
+
+  .tn-stat-val {
+    font-size: clamp(24px, 8vw, 32px);
+  }
+
+  .tn-stat-lbl {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .tn-stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
