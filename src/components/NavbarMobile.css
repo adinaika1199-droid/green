@@ -256,10 +256,16 @@
   }
 
   .mobile-top-actions .lang-trigger {
-    width: 62px;
+    width: 112px;
+    min-width: 0;
     height: 38px;
     padding: 0 7px;
-    justify-content: center;
+    justify-content: space-between;
+  }
+
+  .mobile-top-actions .lang-trigger .lang-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .mobile-top-actions .lang-menu {

@@ -10,9 +10,9 @@ import { useApp } from '../context/useApp'
 import './NavbarMobile.css'
 
 const LANGS = [
-  { code: 'ky', flag: '🇰🇬', label: 'KY' },
-  { code: 'ru', flag: '🇷🇺', label: 'RU' },
-  { code: 'en', flag: '🇬🇧', label: 'EN' },
+  { code: 'ky', label: 'KY', name: 'Кыргызча' },
+  { code: 'ru', label: 'RU', name: 'Русский' },
+  { code: 'en', label: 'EN', name: 'English' },
 ]
 
 function LangDropdown({ current, onChange }) {
@@ -43,9 +43,9 @@ function LangDropdown({ current, onChange }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={active.name}
       >
-        <span className="lang-flag">{active.flag}</span>
-        <span className="lang-label">{active.label}</span>
+        <span className="lang-name">{active.name}</span>
         <ChevronDown size={13} className={`lang-chevron${open ? ' open' : ''}`} />
       </button>
       {open && (
@@ -57,9 +57,10 @@ function LangDropdown({ current, onChange }) {
               aria-selected={lang.code === current}
               className={lang.code === current ? 'active' : ''}
               onClick={() => { onChange(lang.code); setOpen(false) }}
+              aria-label={`${lang.label} — ${lang.name}`}
             >
-              <span className="lang-flag">{lang.flag}</span>
-              <span className="lang-label">{lang.label}</span>
+              <span className="lang-code">{lang.label}</span>
+              <span className="lang-name">{lang.name}</span>
             </li>
           ))}
         </ul>
@@ -69,13 +70,13 @@ function LangDropdown({ current, onChange }) {
 }
 
 /* ── Bottom Navigation Bar (mobile only) ──────────────────────────────── */
-function BottomNav({ copy, onNavigate }) {
+function BottomNav({ copy, aiScanLabel, onNavigate }) {
   const items = [
     { to: '/',          icon: Home,        label: copy.home,    end: true },
     { to: '/plants',    icon: Leaf,        label: copy.plants         },
     { to: '/my-garden', icon: Sprout,      label: copy.garden         },
     { to: '/calendar',  icon: CalendarDays,label: copy.calendar       },
-    { to: '/ai-scan',   icon: ScanLine,    label: copy.aiScan         },
+    { to: '/ai-scan',   icon: ScanLine,    label: aiScanLabel         },
   ]
 
   return (
@@ -116,28 +117,28 @@ export default function Navbar() {
     ky: {
       gallery: 'Галерея', community: 'Коомчулук', calendar: 'Календарь',
       more: 'Дагы', brandBefore: 'Менин', brandAccent: 'бакчам',
-      aiChat: 'AI ЧАТ', aiScan: 'AI Scan', theme: 'Теманы өзгөртүү',
+      theme: 'Теманы өзгөртүү',
       favs: 'Сүйүктүүлөр', home: 'Башкы', plants: 'Өсүмдүктөр',
       garden: 'Бакча',
     },
     ru: {
       gallery: 'Галерея', community: 'Сообщество', calendar: 'Календарь',
       more: 'Ещё', brandBefore: 'Мой', brandAccent: 'сад',
-      aiChat: 'AI ЧАТ', aiScan: 'AI Scan', theme: 'Сменить тему',
+      theme: 'Сменить тему',
       favs: 'Избранное', home: 'Главная', plants: 'Растения',
       garden: 'Сад',
     },
     en: {
       gallery: 'Gallery', community: 'Community', calendar: 'Calendar',
       more: 'More', brandBefore: 'My', brandAccent: 'Garden',
-      aiChat: 'AI CHAT', aiScan: 'AI Scan', theme: 'Change theme',
+      theme: 'Change theme',
       favs: 'Favourites', home: 'Home', plants: 'Plants',
       garden: 'Garden',
     },
   }[lang] ?? {
     gallery: 'Галерея', community: 'Коомчулук', calendar: 'Календарь',
     more: 'Дагы', brandBefore: 'Менин', brandAccent: 'бакчам',
-    aiChat: 'AI ЧАТ', aiScan: 'AI Scan', theme: 'Теманы өзгөртүү',
+    theme: 'Теманы өзгөртүү',
     favs: 'Сүйүктүүлөр', home: 'Башкы', plants: 'Өсүмдүктөр',
     garden: 'Бакча',
   }
@@ -154,8 +155,8 @@ export default function Navbar() {
     ['/community', copy.community],
   ]
   const aiLinks = [
-    ['/ai-scan', 'AI Plant Scan', <ScanLine   size={16} key="scan" />],
-    ['/ai-chat', copy.aiChat,     <MessageCircle size={16} key="chat" />],
+    ['/ai-scan', t('nav.aiPlantScan'), <ScanLine size={16} key="scan" />],
+    ['/ai-chat', t('nav.aiChat'), <MessageCircle size={16} key="chat" />],
   ]
 
   /* Extra links shown ONLY in the mobile slide-down panel
@@ -163,7 +164,7 @@ export default function Navbar() {
   const mobileExtraLinks = [
     ['/gallery',   copy.gallery],
     ['/community', copy.community],
-    ['/ai-chat',   copy.aiChat],
+    ['/ai-chat',   t('nav.aiChat')],
     ['/favorites', copy.favs],
   ]
 
@@ -293,7 +294,7 @@ export default function Navbar() {
       </header>
 
       {/* Bottom navigation bar — mobile only */}
-      <BottomNav copy={copy} onNavigate={handleNavigationClick} />
+      <BottomNav copy={copy} aiScanLabel={t('nav.aiScan')} onNavigate={handleNavigationClick} />
     </>
   )
 }

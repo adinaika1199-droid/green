@@ -24,7 +24,9 @@
     "community": "Коомчулук",
     "map": "Eco Map",
     "catalog": "Өсүмдүктөр",
-    "aiScan": "AI Scan"
+    "aiScan": "AI сканер",
+    "aiPlantScan": "Өсүмдүк AI сканери",
+    "aiChat": "AI менен чат"
   },
   "home": {
     "eyebrow": "Акылдуу экологиялык платформа",

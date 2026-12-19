@@ -20,6 +20,7 @@ const COPY = {
     back: 'Каталогго кайтуу',
     watering: 'Сугаруу', light: 'Жарык', temperature: 'Температура', humidity: 'Нымдуулук',
     soil: 'Топурак', care: 'Кам көрүү', benefits: 'Пайдалы жактары', diseases: 'Болушу мүмкүн болгон оорулар',
+    categories: { indoor: 'Үй өсүмдүгү', garden: 'Бакча өсүмдүгү', flower: 'Гүлдүү өсүмдүк', succulent: 'Суккулент' },
     garden: 'Менин бакчага кошуу', added: 'Бакчага кошулду ✓',
     alreadyIn: 'Бакчада бар',
     loginNeeded: 'Кошуу үчүн профилиңизге кириңиз',
@@ -37,6 +38,7 @@ const COPY = {
     back: 'Назад в каталог',
     watering: 'Полив', light: 'Освещение', temperature: 'Температура', humidity: 'Влажность',
     soil: 'Почва', care: 'Уход', benefits: 'Польза', diseases: 'Возможные проблемы',
+    categories: { indoor: 'Комнатное растение', garden: 'Садовое растение', flower: 'Цветущее растение', succulent: 'Суккулент' },
     garden: 'Добавить в мой сад', added: 'Добавлено в сад ✓',
     alreadyIn: 'Уже в саду',
     loginNeeded: 'Войдите, чтобы добавить в сад',
@@ -54,6 +56,7 @@ const COPY = {
     back: 'Back to catalog',
     watering: 'Watering', light: 'Light', temperature: 'Temperature', humidity: 'Humidity',
     soil: 'Soil', care: 'Care', benefits: 'Benefits', diseases: 'Possible problems',
+    categories: { indoor: 'Houseplant', garden: 'Garden plant', flower: 'Flowering plant', succulent: 'Succulent' },
     garden: 'Add to My Garden', added: 'Added to garden ✓',
     alreadyIn: 'Already in garden',
     loginNeeded: 'Sign in to add to garden',
@@ -108,7 +111,7 @@ function Toast({ message, type = 'success', onClose }) {
 export default function PlantDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation()
   const { favorites, toggleFavorite } = useApp()
   const language = ['ky', 'ru', 'en'].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'ky'
   const copy = COPY[language]
@@ -140,6 +143,9 @@ export default function PlantDetail() {
   const plant = firestorePlant
 
   const name    = plant ? localizedPlantText(plant.name, language) : ''
+  const categoryLabel = plant
+    ? copy.categories[plant.categoryKey] || localizedPlantText(plant.category, language)
+    : ''
   const isFav   = favorites.includes(plant?.id ?? '')
   const inGarden = gardenIds.includes(plant?.id ?? '')
 
@@ -279,14 +285,14 @@ export default function PlantDetail() {
           <div className="detail-image">
             <img src={plant.image} alt={name} />
             <span className="detail-category">
-              {localizedPlantText(plant.category, language)}
+              {categoryLabel}
             </span>
           </div>
 
           <div className="detail-copy">
             <div className="detail-title-row">
               <div>
-                <span className="kicker">{localizedPlantText(plant.category, language)}</span>
+                <span className="kicker">{categoryLabel}</span>
                 <h1>{name}</h1>
                 <em className="scientific">{plant.scientificName}</em>
               </div>
@@ -353,7 +359,7 @@ export default function PlantDetail() {
         </div>
 
         {/* ── Info cards — clickable → AI chat ── */}
-        <div className="detail-info-grid">
+        <div className="plant-info-cards">
           {[
             { key: 'soil',     icon: Leaf,       label: copy.soil,     text: plant.soil },
             { key: 'care',     icon: Sparkles,   label: copy.care,     text: plant.care },
@@ -363,17 +369,16 @@ export default function PlantDetail() {
             <button
               key={key}
               type="button"
-              className="detail-info-card"
+              className="plant-info-card"
               onClick={() => openAiChat(key)}
-              aria-label={`${label} — ${language === 'ru' ? 'спросить AI' : language === 'en' ? 'ask AI' : 'AI дан сура'}`}
+              aria-label={`${label} — ${t('plants.aiAsk')}`}
             >
-              <div className="detail-info-icon"><Icon /></div>
-              <div className="detail-info-body">
+              <div className="plant-info-icon"><Icon /></div>
+              <div className="plant-info-content">
                 <h2>{label}</h2>
                 <p>{localizedPlantText(text, language)}</p>
-                <span className="detail-info-ai-hint">
-                  <Sparkles size={12} />
-                  {language === 'ru' ? 'Спросить AI' : language === 'en' ? 'Ask AI' : 'AI дан сура'}
+                <span className="plant-info-ask">
+                  {t('plants.aiAsk')}
                 </span>
               </div>
             </button>

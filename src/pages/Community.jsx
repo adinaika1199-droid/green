@@ -10,6 +10,11 @@ import { onAuthStateChanged } from 'firebase/auth'
 
 const POSTS_KEY = 'my-garden-community-posts'
 
+function createId() {
+  if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID()
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
 function loadPosts() {
   const saved = loadPersistent(POSTS_KEY, null)
   if (!Array.isArray(saved)) return samplePosts
@@ -89,7 +94,7 @@ export default function Community() {
     commentDraftRef.current = { ...commentDraftRef.current, [postId]: '' }
     setCommentDraft((current) => ({ ...current, [postId]: '' }))
     savePosts(appendCommunityComment(postsRef.current, postId, {
-      id: crypto.randomUUID(),
+      id: createId(),
       author: currentUser?.displayName
         || currentUser?.email?.split('@')[0]
         || (i18n.resolvedLanguage === 'ru' ? 'Гость' : i18n.resolvedLanguage === 'en' ? 'Guest' : 'Конок'),
@@ -104,7 +109,7 @@ export default function Community() {
     if (!draft.image) { alert(t('communityFeed.selectImage')); return }
     if (!draft.caption.trim()) return
     const post = {
-      id: crypto.randomUUID(),
+      id: createId(),
       author: t('communityFeed.you'),
       avatar: 'С',
       date: new Date().toISOString(),
@@ -215,7 +220,7 @@ export default function Community() {
         caption:  lang === 'ru' ? 'Я вижу первые цветки. Сколько часов света нужно в день?'
           : lang === 'en' ? 'I am seeing the first flowers. How many hours of light does it need each day?'
           : 'Алгачкы гүлдөөнү көрүп жатам. Айдын канча саат жарыгы керек болот?',
-        comments: [],
+        comments: extraComments,
       }
     }
     return post
@@ -258,7 +263,15 @@ export default function Community() {
                 </header>
                 <div className="community-post-image-wrap">
                   <div className="community-post-image-box">
-                    <img className="community-post-image" src={displayPost.image} alt={displayPost.species}/>
+                    <img
+                      className="community-post-image"
+                      src={displayPost.image}
+                      alt={displayPost.species}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null
+                        event.currentTarget.src = '/plants/peperomia.jpg'
+                      }}
+                    />
                   </div>
                 </div>
                 <div className="community-post-actions">

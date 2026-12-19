@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { collection, deleteDoc, doc, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
-import { Activity, CalendarDays, ChartNoAxesCombined, Check, ChevronRight, CircleHelp, Flower2, ImagePlus, LayoutDashboard, Leaf, LogOut, Menu, Pencil, Plus, Search, Settings2, ShieldCheck, Trash2, UserCheck, Users, X } from 'lucide-react'
+import { Activity, CalendarDays, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, CircleHelp, Flower2, ImagePlus, LayoutDashboard, Leaf, LogOut, Menu, Moon, Pencil, Plus, Search, Settings2, ShieldCheck, Sun, Trash2, UserCheck, Users, X } from 'lucide-react'
 import { auth, db } from '../services/firebase'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../context/useApp'
@@ -110,9 +110,9 @@ function waitAtMost(promise, milliseconds, message) {
 }
 
 const ADMIN_LANGUAGES = [
-  { code: 'ky', label: 'Кыргызча', short: 'KY', flag: '🇰🇬' },
-  { code: 'ru', label: 'Русский', short: 'RU', flag: '🇷🇺' },
-  { code: 'en', label: 'English', short: 'EN', flag: '🇬🇧' },
+  { code: 'ky', label: 'Кыргызча', short: 'KY' },
+  { code: 'ru', label: 'Русский', short: 'RU' },
+  { code: 'en', label: 'English', short: 'EN' },
 ]
 
 function AdminLanguagePicker({ value, onChange, language }) {
@@ -146,9 +146,8 @@ function AdminLanguagePicker({ value, onChange, language }) {
       aria-haspopup="listbox"
       aria-expanded={open}
     >
-      <span className="admin-language-flag" aria-hidden="true">{selected.flag}</span>
-      <span className="admin-language-short">{selected.short}</span>
-      <ChevronRight className={open ? 'admin-language-chevron is-open' : 'admin-language-chevron'} size={15}/>
+      <span className="admin-language-label">{selected.label}</span>
+      <ChevronDown className={open ? 'admin-language-chevron is-open' : 'admin-language-chevron'} size={15}/>
     </button>
     {open && <div className="admin-language-menu" role="listbox" aria-label={ariaLabel}>
       {ADMIN_LANGUAGES.map((option) => <button
@@ -159,7 +158,7 @@ function AdminLanguagePicker({ value, onChange, language }) {
         key={option.code}
         onClick={() => { onChange(option.code); setOpen(false) }}
       >
-        <span className="admin-language-option-flag" aria-hidden="true">{option.flag}</span>
+        <span className="admin-language-option-short">{option.short}</span>
         <span>{option.label}</span>
         {value === option.code && <Check size={15} className="admin-language-option-check"/>}
       </button>)}
@@ -169,7 +168,7 @@ function AdminLanguagePicker({ value, onChange, language }) {
 
 export default function Admin() {
   const navigate = useNavigate()
-  const { language, setLanguage } = useApp()
+  const { language, setLanguage, theme, toggleTheme } = useApp()
   const lang = ['ky','ru','en'].includes(language) ? language : 'ky'
   const t = adminCopy[lang]
   const helpGuide = HELP_GUIDE[lang]
@@ -354,6 +353,9 @@ export default function Admin() {
   if (!user) return <Navigate to="/admin/login" replace />
 
   const title = t[activePage] || t.dashboard
+  const themeToggleLabel = theme === 'dark'
+    ? (lang === 'ru' ? 'Включить светлую тему' : lang === 'en' ? 'Switch to light theme' : 'Ачык теманы күйгүзүү')
+    : (lang === 'ru' ? 'Включить тёмную тему' : lang === 'en' ? 'Switch to dark theme' : 'Караңгы теманы күйгүзүү')
   const visiblePlants = activePage === 'dashboard' ? plants.slice(0, 5) : filteredPlants
 
   return <main className="admin-shell">
@@ -377,7 +379,7 @@ export default function Admin() {
       <header className="admin-topbar">
         <button type="button" className="admin-menu-toggle" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? (lang === 'ru' ? 'Закрыть меню' : lang === 'en' ? 'Close menu' : 'Менюну жабуу') : (lang === 'ru' ? 'Открыть меню' : lang === 'en' ? 'Open menu' : 'Менюну ачуу')} aria-expanded={sidebarOpen}><Menu size={21}/></button>
         <div><span className="admin-breadcrumb">{t.panel} <ChevronRight size={14}/> <b>{title}</b></span><h1>{activePage === 'dashboard' ? t.hello : title}</h1></div>
-        <div className="admin-topbar-right"><span className="admin-live"><i/> {t.active}</span><AdminLanguagePicker value={lang} onChange={setLanguage} language={lang}/><div className="admin-top-avatar">{user.email?.[0]?.toUpperCase() || 'A'}</div></div>
+        <div className="admin-topbar-right"><span className="admin-live"><i/> {t.active}</span><button type="button" className="admin-theme-toggle" onClick={toggleTheme} aria-label={themeToggleLabel} title={themeToggleLabel} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}</button><AdminLanguagePicker value={lang} onChange={setLanguage} language={lang}/><div className="admin-top-avatar">{user.email?.[0]?.toUpperCase() || 'A'}</div></div>
       </header>
 
       <div className="admin-content">

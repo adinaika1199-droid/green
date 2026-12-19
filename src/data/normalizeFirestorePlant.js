@@ -8,7 +8,7 @@ export function normalizeFirestorePlant(data) {
     .flatMap((value) => typeof value === 'object' && value !== null ? Object.values(value) : [value || ''])
     .join(' ')
     .toLocaleLowerCase()
-  const categoryKey = categoryText.includes('outdoor') || categoryText.includes('наруж') || categoryText.includes('ачык') ? 'garden'
+  const categoryKey = categoryText.includes('outdoor') || categoryText.includes('наруж') || categoryText.includes('ачык') || categoryText.includes('бакча') || categoryText.includes('садов') || categoryText.includes('garden tree') || categoryText.includes('бак дарагы') ? 'garden'
     : categoryText.includes('cactus') || categoryText.includes('кактус') || categoryText.includes('succulent') ? 'succulent'
       : categoryText.includes('flower') || categoryText.includes('цвет') || categoryText.includes('гүл') ? 'flower'
         : 'indoor'

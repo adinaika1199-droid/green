@@ -24,7 +24,9 @@
     "community": "Community",
     "map": "Eco Map",
     "catalog": "Plants",
-    "aiScan": "AI Scan"
+    "aiScan": "AI Scan",
+    "aiPlantScan": "AI Plant Scan",
+    "aiChat": "AI Chat"
   },
   "home": {
     "eyebrow": "Nature is waiting for you",

@@ -3,13 +3,27 @@
  * All plant data lives in Firebase Firestore — no local fallback arrays.
  */
 
+const LEGACY_PLANT_TEXT = {
+  'бакча': { ky: 'Бакча', ru: 'Сад', en: 'Garden' },
+  'үй өсүмдүгү': { ky: 'Үй өсүмдүгү', ru: 'Комнатное растение', en: 'Houseplant' },
+  'үй өсүмдүктөрү': { ky: 'Үй өсүмдүктөрү', ru: 'Комнатные растения', en: 'Houseplants' },
+  'ачык аба': { ky: 'Ачык аба', ru: 'На открытом воздухе', en: 'Outdoor' },
+  'бак дарагы': { ky: 'Бак дарагы', ru: 'Садовое дерево', en: 'Garden tree' },
+}
+
+const translateLegacyPlantText = (text, language) => {
+  if (typeof text !== 'string') return ''
+  return LEGACY_PLANT_TEXT[text.trim().toLocaleLowerCase()]?.[language] || text
+}
+
 /** Returns the localised string from a {ky, ru, en} object or plain string. */
 export function localizedPlantText(value, language) {
   if (!value) return ''
-  if (typeof value !== 'object') return value
+  if (typeof value !== 'object') return translateLegacyPlantText(value, language)
 
   const candidates = [value[language], value.en, value.ky, value.ru, ...Object.values(value)]
-  return candidates.find((text) => typeof text === 'string' && text.trim()) || ''
+  const text = candidates.find((candidate) => typeof candidate === 'string' && candidate.trim())
+  return translateLegacyPlantText(text, language)
 }
 
 /**

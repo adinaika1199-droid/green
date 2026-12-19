@@ -328,6 +328,104 @@ video {
   overscroll-behavior-inline: contain;
 }
 
+/* Plant detail information cards: keep each card self-contained and prevent
+   broad button/grid rules from flattening them into one crowded row. */
+.plant-detail-page .plant-info-cards {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  margin-top: 26px;
+}
+
+.plant-detail-page .plant-info-card {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0, 1fr) !important;
+  align-items: start !important;
+  justify-content: start !important;
+  gap: 14px !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 120px;
+  padding: 18px !important;
+  appearance: none;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px;
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  white-space: normal;
+}
+
+.plant-detail-page .plant-info-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.plant-detail-page .plant-info-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.plant-detail-page .plant-info-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 7px;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.plant-detail-page .plant-info-content h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.plant-detail-page .plant-info-content p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.plant-detail-page .plant-info-ask {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 2px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .plant-detail-page .plant-info-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .plant-detail-page .plant-info-card {
+    min-height: 0;
+    padding: 16px !important;
+  }
+}
+
 @media (max-width: 1200px) {
   .detail-layout {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -2192,7 +2290,7 @@ html[data-theme="light"] .tn-stat-lbl {
   }
 
   .admin-language-trigger {
-    min-width: 68px;
+    min-width: 120px;
     height: 38px;
     gap: 5px;
     padding-inline: 8px;
@@ -2518,4 +2616,177 @@ html[data-theme="light"] .tn-stat-lbl {
   .scan-result h2
 )::first-letter {
   text-transform: uppercase;
+}
+
+.admin-theme-toggle {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dce7da;
+  border-radius: 13px;
+  background: #fff;
+  color: #31583c;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.admin-theme-toggle:hover {
+  border-color: #9dc7a3;
+  background: #f5faf3;
+  transform: translateY(-1px);
+}
+
+.admin-theme-toggle:focus-visible {
+  outline: 3px solid var(--accent-mid);
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] .admin-shell {
+  color-scheme: dark;
+  color: var(--text-primary);
+  background: var(--bg-base);
+}
+
+[data-theme="dark"] .admin-shell .admin-main,
+[data-theme="dark"] .admin-shell .admin-loading-screen {
+  color: var(--text-primary);
+  background: var(--bg-base);
+}
+
+[data-theme="dark"] .admin-shell .admin-topbar,
+[data-theme="dark"] .admin-shell .admin-panel-card,
+[data-theme="dark"] .admin-shell .admin-stat-card,
+[data-theme="dark"] .admin-shell .admin-tip-card,
+[data-theme="dark"] .admin-shell .admin-platform-card,
+[data-theme="dark"] .admin-shell .admin-event-row,
+[data-theme="dark"] .admin-shell .admin-user-row,
+[data-theme="dark"] .admin-shell .admin-search,
+[data-theme="dark"] .admin-shell .admin-modal,
+[data-theme="dark"] .admin-shell .admin-help-dialog {
+  color: var(--text-primary);
+  border-color: var(--border);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .admin-shell .admin-topbar {
+  border-bottom-color: var(--border);
+}
+
+[data-theme="dark"] .admin-shell .admin-panel-heading,
+[data-theme="dark"] .admin-shell .admin-table th,
+[data-theme="dark"] .admin-shell .admin-table td,
+[data-theme="dark"] .admin-shell .admin-event-row {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .admin-shell .admin-topbar h1,
+[data-theme="dark"] .admin-shell .admin-modal header h2,
+[data-theme="dark"] .admin-shell .admin-modal .admin-field-label,
+[data-theme="dark"] .admin-shell .admin-panel-heading h2,
+[data-theme="dark"] .admin-shell .admin-stat-card > strong,
+[data-theme="dark"] .admin-shell .admin-tip-card strong,
+[data-theme="dark"] .admin-shell .admin-platform-card strong,
+[data-theme="dark"] .admin-shell .admin-event-row strong,
+[data-theme="dark"] .admin-shell .admin-user-row-identity strong,
+[data-theme="dark"] .admin-shell .admin-users-total strong,
+[data-theme="dark"] .admin-shell .admin-empty strong,
+[data-theme="dark"] .admin-shell .admin-help-dialog h2,
+[data-theme="dark"] .admin-shell .admin-help-guide-list h3 {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .admin-shell .admin-panel-heading p,
+[data-theme="dark"] .admin-shell .admin-stat-label,
+[data-theme="dark"] .admin-shell .admin-stat-card > small,
+[data-theme="dark"] .admin-shell .admin-tip-card p,
+[data-theme="dark"] .admin-shell .admin-platform-card p,
+[data-theme="dark"] .admin-shell .admin-event-row span,
+[data-theme="dark"] .admin-shell .admin-event-row time,
+[data-theme="dark"] .admin-shell .admin-user-row-identity small,
+[data-theme="dark"] .admin-shell .admin-user-row time,
+[data-theme="dark"] .admin-shell .admin-users-total span,
+[data-theme="dark"] .admin-shell .admin-table th,
+[data-theme="dark"] .admin-shell .admin-empty,
+[data-theme="dark"] .admin-shell .admin-help-dialog header p,
+[data-theme="dark"] .admin-shell .admin-help-guide-list p,
+[data-theme="dark"] .admin-shell .admin-help-note {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .admin-shell .admin-table td,
+[data-theme="dark"] .admin-shell .admin-event-row > div,
+[data-theme="dark"] .admin-shell .admin-users-message {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .admin-shell .admin-search input,
+[data-theme="dark"] .admin-shell .admin-modal input,
+[data-theme="dark"] .admin-shell .admin-modal select,
+[data-theme="dark"] .admin-shell .admin-modal textarea {
+  color-scheme: dark;
+  color: var(--text-primary);
+  background: var(--bg-surface-2);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .admin-shell .admin-search input::placeholder,
+[data-theme="dark"] .admin-shell .admin-modal input::placeholder,
+[data-theme="dark"] .admin-shell .admin-modal textarea::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .admin-shell .admin-language-trigger,
+[data-theme="dark"] .admin-shell .admin-language-menu,
+[data-theme="dark"] .admin-shell .admin-language-option,
+[data-theme="dark"] .admin-shell .admin-theme-toggle,
+[data-theme="dark"] .admin-shell .admin-menu-toggle,
+[data-theme="dark"] .admin-shell .admin-outline-button,
+[data-theme="dark"] .admin-shell .admin-row-actions button,
+[data-theme="dark"] .admin-shell .admin-event-row button {
+  color: var(--text-primary);
+  border-color: var(--border);
+  background: var(--bg-surface-2);
+}
+
+[data-theme="dark"] .admin-shell .admin-language-option:hover,
+[data-theme="dark"] .admin-shell .admin-language-option.is-selected,
+[data-theme="dark"] .admin-shell .admin-language-trigger:hover,
+[data-theme="dark"] .admin-shell .admin-theme-toggle:hover,
+[data-theme="dark"] .admin-shell .admin-outline-button:hover {
+  background: var(--accent-glow);
+  color: var(--accent-bright);
+}
+
+[data-theme="dark"] .admin-shell .admin-user-row-avatar,
+[data-theme="dark"] .admin-shell .admin-help-dialog-icon,
+[data-theme="dark"] .admin-shell .admin-help-guide-number,
+[data-theme="dark"] .admin-shell .admin-help-guide-list article,
+[data-theme="dark"] .admin-shell .admin-help-note {
+  color: var(--accent-bright);
+  border-color: var(--border);
+  background: var(--bg-surface-2);
+}
+
+[data-theme="dark"] .admin-shell .admin-help-dialog > header {
+  border-bottom-color: var(--border);
+}
+
+[data-theme="dark"] .admin-shell .admin-modal header,
+[data-theme="dark"] .admin-shell .admin-modal-footer {
+  border-color: var(--border);
+}
+
+@media (max-width: 820px) {
+  .admin-theme-toggle {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
 }

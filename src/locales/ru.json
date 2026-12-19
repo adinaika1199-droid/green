@@ -24,7 +24,9 @@
     "community": "Сообщество",
     "map": "Eco Map",
     "catalog": "Растения",
-    "aiScan": "AI Scan"
+    "aiScan": "AI-сканер",
+    "aiPlantScan": "AI-сканер растений",
+    "aiChat": "Чат с AI"
   },
   "home": {
     "eyebrow": "Умная экологическая платформа",
