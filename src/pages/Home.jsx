@@ -24,7 +24,7 @@ const L = {
     innovT:  'Планетаны сактоого арналган.',
     howSub:  'Үч кадам',
     how:     'Кантип иштейт?',
-    popular: 'Популярдуу өсүмдүктөр',
+    popular: 'Популярдуу өсімдүктөр',
     popSub:  'Каталогдон тандалган',
     viewAll: 'Баарын көрүү',
     statT:   'Биздин статистика',
@@ -167,11 +167,6 @@ export default function Home() {
 
             {/* Trust pill */}
             <div className="tn-trust">
-              <div className="tn-avatars">
-                {['🌿','🌸','🌱'].map((e,i) => (
-                  <span key={i} className="tn-av">{e}</span>
-                ))}
-              </div>
               <div>
                 <strong>{t.trust}</strong>
                 <small>{t.trustL}</small>
