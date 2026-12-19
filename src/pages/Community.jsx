@@ -81,9 +81,14 @@ export default function Community() {
     reader.readAsDataURL(file)
   }
 
-  const toggleLike = (id) => savePosts(posts.map((post) => post.id === id
-    ? { ...post, liked: !post.liked, likes: Math.max(0, post.likes + (post.liked ? -1 : 1)) }
-    : post))
+  // Community reactions are local-first and must work for visitors without an account.
+  // Read the latest ref so rapid taps cannot toggle from a stale render snapshot.
+  const toggleLike = (id) => savePosts(postsRef.current.map((post) => {
+    if (post.id !== id) return post
+    const liked = !post.liked
+    const likes = Number(post.likes) || 0
+    return { ...post, liked, likes: Math.max(0, likes + (liked ? 1 : -1)) }
+  }))
 
   const addComment = (event, postId) => {
     event.preventDefault()
@@ -121,7 +126,7 @@ export default function Community() {
       likes: 0,
       comments: [],
     }
-    savePosts([post, ...posts])
+    savePosts([post, ...postsRef.current])
     closeComposer()
   }
 

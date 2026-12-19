@@ -5,14 +5,33 @@ import {
   ArrowLeft, Droplets, Sun, Thermometer, Cloud,
   Sprout, Leaf, Heart, ShieldCheck, Bug, Sparkles, Check, X,
 } from 'lucide-react'
-import { localizedPlantText } from '../data/plants'
+import { LOCAL_FALLBACK_PLANTS, localizedPlantText } from '../data/plants'
 import { normalizeFirestorePlant } from '../data/normalizeFirestorePlant'
-import { doc, onSnapshot, addDoc, collection, serverTimestamp } from 'firebase/firestore'
+import { onSnapshot, addDoc, collection, serverTimestamp } from 'firebase/firestore'
 import { db, auth } from '../services/firebase'
 import { useApp } from '../context/useApp'
 import { loadPersistent, savePersistent } from '../utils/persistence'
 
 const GARDEN_KEY = 'green-world-garden'
+
+function slugifyPlantValue(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .trim()
+    .replace(/[^a-z0-9а-яё]+/gi, '-')
+    .replace(/^-|-$/g, '')
+}
+
+function plantMatchesRoute(plant, routeId) {
+  const routeSlug = slugifyPlantValue(routeId)
+  const values = [plant.id, plant.slug, plant.name, plant.scientificName]
+  const candidates = values.flatMap((value) =>
+    typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value) : [],
+  )
+  return candidates.some((value) => slugifyPlantValue(value) === routeSlug)
+}
 
 /* ── copy ──────────────────────────────────────────────────────────────── */
 const COPY = {
@@ -25,7 +44,7 @@ const COPY = {
     alreadyIn: 'Бакчада бар',
     loginNeeded: 'Кошуу үчүн профилиңизге кириңиз',
     favorite: 'Сүйүктүүлөргө кошуу', removeFavorite: 'Сүйүктүүлөрдөн алып салуу',
-    empty: 'Өсүмдүк табылган жок',
+    empty: 'Өсімдүк табылган жок',
     aiHint: (name, topic) => `${name} жөнүндө: ${topic}`,
     topics: {
       soil:     'топурагы жана отургузуу',
@@ -125,12 +144,18 @@ export default function PlantDetail() {
   useEffect(() => {
     if (!db || !id) return undefined
     const unsub = onSnapshot(
-      doc(db, 'plants', id),
+      collection(db, 'plants'),
       (snap) => {
+        const matchedDoc = snap.docs.find((item) => plantMatchesRoute(
+          normalizeFirestorePlant({ id: item.id, ...item.data() }),
+          id,
+        ))
         setFirestoreLookup({
           id,
           resolved: true,
-          plant: snap.exists() ? normalizeFirestorePlant({ id: snap.id, ...snap.data() }) : null,
+          plant: matchedDoc
+            ? normalizeFirestorePlant({ id: matchedDoc.id, ...matchedDoc.data() })
+            : null,
         })
       },
       () => setFirestoreLookup({ id, resolved: true, plant: null }),
@@ -140,7 +165,8 @@ export default function PlantDetail() {
 
   const firestorePlant  = firestoreLookup.id === id ? firestoreLookup.plant : null
   const firestorePending = Boolean(db && (firestoreLookup.id !== id || !firestoreLookup.resolved))
-  const plant = firestorePlant
+  const fallbackPlant = LOCAL_FALLBACK_PLANTS.find((item) => plantMatchesRoute(item, id)) || null
+  const plant = firestorePlant || fallbackPlant
 
   const name    = plant ? localizedPlantText(plant.name, language) : ''
   const categoryLabel = plant
