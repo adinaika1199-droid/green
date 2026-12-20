@@ -6,6 +6,7 @@ import { Leaf, LockKeyhole, Mail, Shield, Sprout, Users, TreePine } from 'lucide
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
 import { isAdmin } from '../utils/adminAccess'
 import { subscribeToTreeCount } from '../services/treeStats'
+import { displayProjectStat, PROJECT_STATS } from '../data/projectStats'
 
 const messages = {
   'auth/invalid-credential':     'Неверный email или пароль.',
@@ -105,13 +106,13 @@ export default function AdminLogin() {
           {/* Stats row */}
           <div className="adl-stats">
             {[
-              { icon: Sprout, value: stats.plants, label: 'Каталог' },
-              { icon: Users, value: stats.users, label: 'Пользователи' },
-              { icon: TreePine, value: stats.trees, label: 'Деревья' },
+              { icon: Sprout, value: displayProjectStat(stats.plants, PROJECT_STATS.plants), label: 'Каталог' },
+              { icon: Users, value: displayProjectStat(stats.users, PROJECT_STATS.users), label: 'Пользователи' },
+              { icon: TreePine, value: displayProjectStat(stats.trees, PROJECT_STATS.trees), label: 'Деревья' },
             ].map(({ icon: Icon, value, label }) => (
               <div className="adl-stat" key={label}>
                 <span className="adl-stat-icon"><Icon size={16} /></span>
-                <strong>{value === null ? '—' : value.toLocaleString('ru-RU')}</strong>
+                <strong>{value}</strong>
                 <span>{label}</span>
               </div>
             ))}

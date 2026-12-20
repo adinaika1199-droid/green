@@ -9,6 +9,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { collection, getCountFromServer, onSnapshot, limit, query } from 'firebase/firestore'
 import { auth, db } from '../services/firebase'
 import { subscribeToTreeCount } from '../services/treeStats'
+import { displayProjectStat, PROJECT_STATS } from '../data/projectStats'
 
 /* ── Localized copy ───────────────────────────────────────────── */
 const L = {
@@ -38,7 +39,7 @@ const L = {
     s1l: 'Өсүмдүктөр каталогдо',
     s2l: 'Колдонуучулар',
     s3l: 'Дарактар',
-    statsNote: 'Колдонуучулардын саны киргенде көрүнөт; дарактардын саны кошулган жазуулардан алынат.',
+    statsNote: 'Базадагы так сан жүктөлгөндө жаңыртылат; азыр долбоордогу баштапкы көрсөткүчтөр көрсөтүлүүдө.',
     steps: [
       { icon: Camera,         t: 'Сүрөткө тартыңыз',          d: 'Өсүмдүктүн сүрөтүн жүктөңүз.' },
       { icon: Brain,          t: 'AI анализ жасайт',           d: 'Түрүн жана абалын аныктайт.' },
@@ -71,7 +72,7 @@ const L = {
     s1l: 'Растений в каталоге',
     s2l: 'Пользователи',
     s3l: 'Деревья',
-    statsNote: 'Число пользователей доступно после входа; деревья считаются по записям пользователей.',
+    statsNote: 'Когда база вернёт точные числа, они обновятся; пока показаны исходные значения проекта.',
     steps: [
       { icon: Camera,         t: 'Сфотографируйте',    d: 'Загрузите фото растения.' },
       { icon: Brain,          t: 'AI анализирует',     d: 'Определяет вид и состояние.' },
@@ -104,7 +105,7 @@ const L = {
     s1l: 'Plants in catalog',
     s2l: 'Users',
     s3l: 'Trees',
-    statsNote: 'User total is available after sign-in; trees count user-submitted records.',
+    statsNote: 'Live database totals replace these project defaults when available.',
     steps: [
       { icon: Camera,         t: 'Take a photo',      d: 'Upload a plant photo.' },
       { icon: Brain,          t: 'AI analyses',       d: 'Identifies species & health.' },
@@ -216,7 +217,7 @@ export default function Home() {
             {/* Trust pill */}
             <div className="tn-trust">
               <div>
-                <strong>{stats.users === null ? '—' : stats.users.toLocaleString(lang)}</strong>
+                <strong>{displayProjectStat(stats.users, PROJECT_STATS.users, lang)}</strong>
                 <small>{t.trustL}</small>
               </div>
             </div>
@@ -429,9 +430,9 @@ export default function Home() {
           </div>
           <div className="tn-stats-grid">
             {[
-              { v: stats.plants === null ? '—' : stats.plants.toLocaleString(lang), l: t.s1l, icon: Leaf },
-              { v: stats.users === null ? '—' : stats.users.toLocaleString(lang), l: t.s2l, icon: Users },
-              { v: stats.trees === null ? '—' : stats.trees.toLocaleString(lang), l: t.s3l, icon: TreePine },
+              { v: displayProjectStat(stats.plants, PROJECT_STATS.plants, lang), l: t.s1l, icon: Leaf },
+              { v: displayProjectStat(stats.users, PROJECT_STATS.users, lang), l: t.s2l, icon: Users },
+              { v: displayProjectStat(stats.trees, PROJECT_STATS.trees, lang), l: t.s3l, icon: TreePine },
             ].map(({ v, l, icon: Icon }) => (
               <div className="tn-stat" key={l}>
                 <span className="tn-stat-icon"><Icon size={20} /></span>

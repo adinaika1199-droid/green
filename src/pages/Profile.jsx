@@ -21,6 +21,7 @@ import {
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
 import { doc, serverTimestamp, setDoc, Timestamp, collection, getCountFromServer } from 'firebase/firestore'
 import { subscribeToTreeCount } from '../services/treeStats'
+import { displayProjectStat, PROJECT_STATS } from '../data/projectStats'
 import { loadPersistent } from '../utils/persistence'
 import './Profile.css'
 
@@ -128,7 +129,7 @@ const COPY = {
     logoutBtn: 'Чыгуу', loggingOut: 'Чыгуу…',
     joinedLabel: 'Катталган',
     statsPlants: 'Каталог', statsUsers: 'Колдонуучулар', statsTrees: 'Бактар',
-    statsTreesNote: 'Санакка колдонуучулар кошкон бактар кирет; тигилгени өзүнчө текшерилбейт.',
+    statsTreesNote: 'Так маалымат жүктөлгөнгө чейин долбоордогу баштапкы сандар көрсөтүлөт.',
     features: ['AI өсүмдүк таануу', 'Жеке бакча', 'Өсүмдүктчүлөр коомчулугу'],
     heroTitle: 'Жашыл дүйнө — келечек кепили',
     heroText: 'Өсүмдүктөрдү таанып, бакчаңды жакшырт жана коомчулук менен бөлүш.',
@@ -185,7 +186,7 @@ const COPY = {
     logoutBtn: 'Выйти', loggingOut: 'Выход…',
     joinedLabel: 'Зарегистрирован',
     statsPlants: 'Каталог', statsUsers: 'Пользователи', statsTrees: 'Деревья',
-    statsTreesNote: 'Считаются деревья, добавленные пользователями; факт посадки отдельно не проверяется.',
+    statsTreesNote: 'Пока нет точных данных, показаны исходные значения проекта.',
     features: ['AI распознавание растений', 'Персональный сад', 'Сообщество садоводов'],
     heroTitle: 'Зелёный мир — залог будущего',
     heroText: 'Определяйте растения, ухаживайте за садом и делитесь опытом с сообществом.',
@@ -239,7 +240,7 @@ const COPY = {
     logoutBtn: 'Sign out', loggingOut: 'Signing out…',
     joinedLabel: 'Joined',
     statsPlants: 'Catalog', statsUsers: 'Users', statsTrees: 'Trees',
-    statsTreesNote: 'Counts user-added tree records; actual planting is not independently verified.',
+    statsTreesNote: 'Project defaults are shown until accurate live totals are available.',
     features: ['AI plant identification', 'Personal garden', 'Gardening community'],
     heroTitle: 'Green world — for the future',
     heroText: 'Identify plants, care for your garden and share with the community.',
@@ -643,9 +644,9 @@ function LeftPanel({ copy, lang }) {
           </div>
         </div>
         <div className="profile-stats">
-          <div><Sprout size={18} /><strong>{platformStats.plants === null ? '—' : platformStats.plants.toLocaleString(lang)}</strong><span>{copy.statsPlants}</span></div>
-          <div><Heart size={18} /><strong>{platformStats.users === null ? '—' : platformStats.users.toLocaleString(lang)}</strong><span>{copy.statsUsers}</span></div>
-          <div><Leaf size={18} /><strong>{platformStats.trees === null ? '—' : platformStats.trees.toLocaleString(lang)}</strong><span>{copy.statsTrees}</span></div>
+          <div><Sprout size={18} /><strong>{displayProjectStat(platformStats.plants, PROJECT_STATS.plants, lang)}</strong><span>{copy.statsPlants}</span></div>
+          <div><Heart size={18} /><strong>{displayProjectStat(platformStats.users, PROJECT_STATS.users, lang)}</strong><span>{copy.statsUsers}</span></div>
+          <div><Leaf size={18} /><strong>{displayProjectStat(platformStats.trees, PROJECT_STATS.trees, lang)}</strong><span>{copy.statsTrees}</span></div>
         </div>
         <p className="profile-stats-note">{copy.statsTreesNote}</p>
       </div>
