@@ -37,20 +37,24 @@
 
 /* Background plant image on the left panel */
 .profile-card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  background:
-    url('https://images.unsplash.com/photo-1463154545680-d8e1b97e9d5a?auto=format&fit=crop&w=900&q=80') center / cover no-repeat;
+  background: url("https://images.unsplash.com/photo-1463154545680-d8e1b97e9d5a?auto=format&fit=crop&w=900&q=80")
+    center / cover no-repeat;
   opacity: 0.28;
   z-index: 0;
 }
 
 .profile-card::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, rgba(10, 31, 20, 0.5) 0%, rgba(10, 31, 20, 0.85) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(10, 31, 20, 0.5) 0%,
+    rgba(10, 31, 20, 0.85) 100%
+  );
   z-index: 1;
 }
 
@@ -171,6 +175,14 @@
   text-transform: uppercase;
 }
 
+.profile-stats-note {
+  margin: -20px 0 0;
+  color: rgba(168, 215, 160, 0.62);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+
 /* ── Right panel — auth form ── */
 .auth-card {
   display: flex;
@@ -227,7 +239,10 @@
   color: var(--text-secondary);
   font-weight: 800;
   font-size: 14px;
-  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
 }
 
 .auth-tabs button.active {
@@ -278,7 +293,10 @@
   padding: 0 14px 0 44px;
   outline: none;
   font-size: 15px;
-  transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    background 0.18s;
   box-sizing: border-box;
 }
 
@@ -327,8 +345,11 @@
   background: linear-gradient(135deg, #0e4a28 0%, #16a34a 100%);
   color: #fff;
   border: 0;
-  box-shadow: 0 4px 20px rgba(14, 74, 40, 0.30);
-  transition: opacity 0.18s, transform 0.18s, box-shadow 0.18s;
+  box-shadow: 0 4px 20px rgba(14, 74, 40, 0.3);
+  transition:
+    opacity 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
 }
 
 .auth-card .button.full:hover:not(:disabled),
@@ -389,7 +410,7 @@
 
 .auth-divider::before,
 .auth-divider::after {
-  content: '';
+  content: "";
   flex: 1;
   height: 1px;
   background: var(--border);
@@ -473,8 +494,14 @@
 }
 
 @keyframes vscreen-pop {
-  from { opacity: 0; transform: scale(0.7); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .vscreen-title {
@@ -565,7 +592,10 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.18s, border-color 0.18s, color 0.18s;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s;
 }
 
 .vscreen-resend:not(:disabled):hover {
@@ -681,7 +711,10 @@
   border-radius: 16px;
   background: var(--bg-surface-2);
   text-decoration: none;
-  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    border-color 0.18s;
 }
 
 .pscreen-stat:hover {
@@ -698,9 +731,18 @@
   border-radius: 12px;
 }
 
-.pscreen-stat-icon--green  { background: rgba(16, 185, 129, 0.12); color: #059669; }
-.pscreen-stat-icon--blue   { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
-.pscreen-stat-icon--violet { background: rgba(139, 92, 246, 0.12); color: #7c3aed; }
+.pscreen-stat-icon--green {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+.pscreen-stat-icon--blue {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+.pscreen-stat-icon--violet {
+  background: rgba(139, 92, 246, 0.12);
+  color: #7c3aed;
+}
 
 .pscreen-stat strong {
   font-size: 22px;
@@ -738,7 +780,10 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
 }
 
 .pscreen-nav-item:not(:disabled):hover {
@@ -778,7 +823,10 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.18s, border-color 0.18s, color 0.18s;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s;
 }
 
 .pscreen-logout:hover:not(:disabled) {
@@ -862,7 +910,9 @@
   background: var(--bg-surface-2);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .reset-close:hover {
@@ -917,7 +967,9 @@
   background: var(--bg-surface-2);
   color: var(--text-muted);
   padding: 0 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .reset-field:focus-within {
@@ -926,7 +978,9 @@
   color: var(--accent);
 }
 
-.reset-field--error { border-color: #ef4444; }
+.reset-field--error {
+  border-color: #ef4444;
+}
 
 .reset-field input {
   flex: 1;
@@ -964,15 +1018,47 @@
 }
 
 .reset-back:hover,
-.reset-resend:not(:disabled):hover { color: var(--accent); }
-.reset-resend:disabled { opacity: 0.6; cursor: default; }
+.reset-resend:not(:disabled):hover {
+  color: var(--accent);
+}
+.reset-resend:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
-.reset-spin { animation: reset-spin 0.8s linear infinite; }
+.reset-spin {
+  animation: reset-spin 0.8s linear infinite;
+}
 
-@keyframes reset-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes reset-pop  { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes reset-spin { to { transform: rotate(360deg); } }
+@keyframes reset-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes reset-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reset-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .reset-backdrop, .reset-modal, .reset-icon--success, .reset-spin { animation: none; }
+  .reset-backdrop,
+  .reset-modal,
+  .reset-icon--success,
+  .reset-spin {
+    animation: none;
+  }
 }

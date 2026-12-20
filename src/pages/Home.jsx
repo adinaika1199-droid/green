@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Camera, Leaf, Droplets, Sprout, Brain,
          HeartHandshake, Scan, TreePine, CalendarDays,
-         Users, BarChart3, Sparkles } from 'lucide-react'
+         Users, BarChart3 } from 'lucide-react'
 import { LOCAL_FALLBACK_PLANTS, localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 import { useEffect, useState } from 'react'
-import { collection, onSnapshot, limit, query } from 'firebase/firestore'
+import { collection, getCountFromServer, onSnapshot, limit, query } from 'firebase/firestore'
 import { db } from '../services/firebase'
+import { subscribeToTreeCount } from '../services/treeStats'
 
 /* ── Localized copy ───────────────────────────────────────────── */
 const L = {
@@ -18,8 +19,7 @@ const L = {
     more:    'Кеңири окуу',
     start:   'Баштоо',
     badge2:  'Келечек үчүн жаратылыш',
-    trust:   '578М +',
-    trustL:  'Активдүү колдонуучулар',
+    trustL:  'Катталган колдонуучулар',
     innov:   'Инновациялык жаратылыш',
     innovT:  'Планетаны сактоого арналган.',
     howSub:  'Үч кадам',
@@ -34,11 +34,10 @@ const L = {
     waterT:  'Бүгүн сугаруу керек:',
     waterN:  'өсүмдүк',
     waterBtn:'Бакчаны ачуу',
-    s1v: '12K+',  s1l: 'Өсімдүк',
-    s2v: '2.4K',  s2l: 'Колдонуучу',
-    s3v: '98%',   s3l: 'AI тактыгы',
-    s4v: '26',    s4l: 'Дарак тигилди',
-    s5v: '500+',  s5l: 'Коомчулук постторы',
+    s1l: 'Өсүмдүктөр каталогдо',
+    s2l: 'Колдонуучулар',
+    s3l: 'Дарактар',
+    statsNote: 'Бактардын саны колдонуучулар кошкон жазуулардан алынат.',
     steps: [
       { icon: Camera,         t: 'Сүрөткө тартыңыз',          d: 'Өсүмдүктүн сүрөтүн жүктөңүз.' },
       { icon: Brain,          t: 'AI анализ жасайт',           d: 'Түрүн жана абалын аныктайт.' },
@@ -53,8 +52,7 @@ const L = {
     more:    'Узнать больше',
     start:   'Начать',
     badge2:  'Природа для будущего',
-    trust:   '578М +',
-    trustL:  'Активных пользователей',
+    trustL:  'Зарегистрированные пользователи',
     innov:   'Инновационная природа',
     innovT:  'Посвящаем себя сохранению планеты.',
     howSub:  'Три шага',
@@ -69,11 +67,10 @@ const L = {
     waterT:  'Сегодня нужен полив:',
     waterN:  'растений',
     waterBtn:'Открыть сад',
-    s1v: '12K+',  s2l: 'Растений',
-    s2v: '2.4K',  s2l: 'Пользователей',
-    s3v: '98%',   s3l: 'Точность AI',
-    s4v: '26',    s4l: 'Деревьев посажено',
-    s5v: '500+',  s5l: 'Постов сообщества',
+    s1l: 'Растений в каталоге',
+    s2l: 'Пользователи',
+    s3l: 'Деревья',
+    statsNote: 'В счёт входят деревья, добавленные пользователями; посадки отдельно не проверяются.',
     steps: [
       { icon: Camera,         t: 'Сфотографируйте',    d: 'Загрузите фото растения.' },
       { icon: Brain,          t: 'AI анализирует',     d: 'Определяет вид и состояние.' },
@@ -88,8 +85,7 @@ const L = {
     more:    'Read More',
     start:   'Get Started',
     badge2:  'Nature for a sustainable future',
-    trust:   '578M +',
-    trustL:  'Clients Active',
+    trustL:  'Registered users',
     innov:   'Innovative nature',
     innovT:  'Dedicated to preserving the planet.',
     howSub:  'Three steps',
@@ -104,11 +100,10 @@ const L = {
     waterT:  'Need watering today:',
     waterN:  'plants',
     waterBtn:'Open Garden',
-    s1v: '12K+',  s1l: 'Plants',
-    s2v: '2.4K',  s2l: 'Users',
-    s3v: '98%',   s3l: 'AI accuracy',
-    s4v: '26',    s4l: 'Trees planted',
-    s5v: '500+',  s5l: 'Community posts',
+    s1l: 'Plants in catalog',
+    s2l: 'Users',
+    s3l: 'Trees',
+    statsNote: 'Tree total counts user-submitted records; actual planting is not independently verified.',
     steps: [
       { icon: Camera,         t: 'Take a photo',      d: 'Upload a plant photo.' },
       { icon: Brain,          t: 'AI analyses',       d: 'Identifies species & health.' },
@@ -122,16 +117,12 @@ export default function Home() {
   const lang = ['ky', 'ru', 'en'].includes(language) ? language : 'ky'
   const t = L[lang]
 
-  const [featured, setFeatured] = useState([])
-  const [plantsLoading, setPlantsLoading] = useState(true)
-  const [stats, setStats] = useState({ plants: 0, users: 0 })
+  const [featured, setFeatured] = useState(() => db ? [] : LOCAL_FALLBACK_PLANTS.slice(0, 6))
+  const [plantsLoading, setPlantsLoading] = useState(() => Boolean(db))
+  const [stats, setStats] = useState({ plants: null, users: null, trees: null })
 
   useEffect(() => {
-    if (!db) {
-      setFeatured(LOCAL_FALLBACK_PLANTS.slice(0, 6))
-      setPlantsLoading(false)
-      return undefined
-    }
+    if (!db) return undefined
 
     let settled = false
     const timeoutId = window.setTimeout(() => {
@@ -163,19 +154,25 @@ export default function Home() {
   useEffect(() => {
     if (!db) return
 
-    const qPlants = query(collection(db, 'plants'))
-    const qUsers = query(collection(db, 'users'))
-
-    const unsubPlants = onSnapshot(qPlants, (snap) => {
-      setStats((s) => ({ ...s, plants: snap.size }))
-    })
-    const unsubUsers = onSnapshot(qUsers, (snap) => {
-      setStats((s) => ({ ...s, users: snap.size }))
-    })
+    let active = true
+    const loadCount = async (field, collectionName) => {
+      try {
+        const snapshot = await getCountFromServer(collection(db, collectionName))
+        if (active) setStats((current) => ({ ...current, [field]: snapshot.data().count }))
+      } catch {
+        // Keep unavailable counts as null instead of presenting a false zero.
+      }
+    }
+    void loadCount('plants', 'plants')
+    void loadCount('users', 'users')
+    const stopTreeCount = subscribeToTreeCount(
+      (trees) => setStats((current) => ({ ...current, trees })),
+      () => setStats((current) => ({ ...current, trees: null })),
+    )
 
     return () => {
-      unsubPlants()
-      unsubUsers()
+      active = false
+      stopTreeCount()
     }
   }, [])
 
@@ -212,7 +209,7 @@ export default function Home() {
             {/* Trust pill */}
             <div className="tn-trust">
               <div>
-                <strong>{t.trust}</strong>
+                <strong>{stats.users === null ? '—' : stats.users.toLocaleString(lang)}</strong>
                 <small>{t.trustL}</small>
               </div>
             </div>
@@ -425,11 +422,9 @@ export default function Home() {
           </div>
           <div className="tn-stats-grid">
             {[
-              { v: stats.plants.toLocaleString(lang), l: t.s1l, icon: Leaf },
-              { v: stats.users.toLocaleString(lang), l: t.s2l, icon: Users },
-              { v: t.s3v, l: t.s3l, icon: Sparkles },
-              { v: t.s4v, l: t.s4l, icon: TreePine },
-              { v: t.s5v, l: t.s5l, icon: BarChart3 },
+              { v: stats.plants === null ? '—' : stats.plants.toLocaleString(lang), l: t.s1l, icon: Leaf },
+              { v: stats.users === null ? '—' : stats.users.toLocaleString(lang), l: t.s2l, icon: Users },
+              { v: stats.trees === null ? '—' : stats.trees.toLocaleString(lang), l: t.s3l, icon: TreePine },
             ].map(({ v, l, icon: Icon }) => (
               <div className="tn-stat" key={l}>
                 <span className="tn-stat-icon"><Icon size={20} /></span>
@@ -438,6 +433,7 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="tn-stats-note">{t.statsNote}</p>
         </div>
       </section>
     </>

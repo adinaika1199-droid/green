@@ -19,7 +19,8 @@ import {
   updateProfile,
 } from 'firebase/auth'
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
-import { doc, serverTimestamp, setDoc, Timestamp, collection, onSnapshot } from 'firebase/firestore'
+import { doc, serverTimestamp, setDoc, Timestamp, collection, getCountFromServer } from 'firebase/firestore'
+import { subscribeToTreeCount } from '../services/treeStats'
 import { loadPersistent } from '../utils/persistence'
 import './Profile.css'
 
@@ -127,6 +128,7 @@ const COPY = {
     logoutBtn: 'Чыгуу', loggingOut: 'Чыгуу…',
     joinedLabel: 'Катталган',
     statsPlants: 'Каталог', statsUsers: 'Колдонуучулар', statsTrees: 'Бактар',
+    statsTreesNote: 'Санакка колдонуучулар кошкон бактар кирет; тигилгени өзүнчө текшерилбейт.',
     features: ['AI өсүмдүк таануу', 'Жеке бакча', 'Өсүмдүктчүлөр коомчулугу'],
     heroTitle: 'Жашыл дүйнө — келечек кепили',
     heroText: 'Өсүмдүктөрдү таанып, бакчаңды жакшырт жана коомчулук менен бөлүш.',
@@ -183,6 +185,7 @@ const COPY = {
     logoutBtn: 'Выйти', loggingOut: 'Выход…',
     joinedLabel: 'Зарегистрирован',
     statsPlants: 'Каталог', statsUsers: 'Пользователи', statsTrees: 'Деревья',
+    statsTreesNote: 'Считаются деревья, добавленные пользователями; факт посадки отдельно не проверяется.',
     features: ['AI распознавание растений', 'Персональный сад', 'Сообщество садоводов'],
     heroTitle: 'Зелёный мир — залог будущего',
     heroText: 'Определяйте растения, ухаживайте за садом и делитесь опытом с сообществом.',
@@ -236,6 +239,7 @@ const COPY = {
     logoutBtn: 'Sign out', loggingOut: 'Signing out…',
     joinedLabel: 'Joined',
     statsPlants: 'Catalog', statsUsers: 'Users', statsTrees: 'Trees',
+    statsTreesNote: 'Counts user-added tree records; actual planting is not independently verified.',
     features: ['AI plant identification', 'Personal garden', 'Gardening community'],
     heroTitle: 'Green world — for the future',
     heroText: 'Identify plants, care for your garden and share with the community.',
@@ -586,27 +590,37 @@ function WaitingScreen({ mode, email, copy, onConfirmed, onResend, onLogout }) {
 /* ─────────────────────────────────────────────────────────────────────────
    LeftPanel
 ───────────────────────────────────────────────────────────────────────── */
-function LeftPanel({ copy }) {
-  const [platformStats, setPlatformStats] = useState({ plants: null, users: null })
+function LeftPanel({ copy, lang }) {
+  const [platformStats, setPlatformStats] = useState({ plants: null, users: null, trees: null })
 
   useEffect(() => {
     if (!db) return undefined
 
-    const stopPlants = onSnapshot(collection(db, 'plants'), (snapshot) => {
-      setPlatformStats((current) => ({ ...current, plants: snapshot.size }))
-    }, () => {
-      setPlatformStats((current) => ({ ...current, plants: 0 }))
-    })
-
-    const stopUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
-      setPlatformStats((current) => ({ ...current, users: snapshot.size }))
-    }, () => {
-      setPlatformStats((current) => ({ ...current, users: 0 }))
-    })
+    let active = true
+    const loadCount = async (field, collectionName) => {
+      try {
+        const snapshot = await getCountFromServer(collection(db, collectionName))
+        if (active) setPlatformStats((current) => ({ ...current, [field]: snapshot.data().count }))
+      } catch {
+        // Null means the count is unavailable; don't misreport a permission error as zero.
+      }
+    }
+    void loadCount('plants', 'plants')
+    const stopTreeCount = subscribeToTreeCount(
+      (trees) => setPlatformStats((current) => ({ ...current, trees })),
+      () => setPlatformStats((current) => ({ ...current, trees: null })),
+    )
+    const stopAuth = auth
+      ? onAuthStateChanged(auth, (user) => {
+          if (user) void loadCount('users', 'users')
+          else setPlatformStats((current) => ({ ...current, users: null }))
+        })
+      : undefined
 
     return () => {
-      stopPlants()
-      stopUsers()
+      active = false
+      stopAuth?.()
+      stopTreeCount()
     }
   }, [])
 
@@ -629,10 +643,11 @@ function LeftPanel({ copy }) {
           </div>
         </div>
         <div className="profile-stats">
-          <div><Sprout size={18} /><strong>{platformStats.plants === null ? '…' : platformStats.plants}</strong><span>{copy.statsPlants}</span></div>
-          <div><Heart size={18} /><strong>{platformStats.users === null ? '…' : platformStats.users}</strong><span>{copy.statsUsers}</span></div>
-          <div><Leaf size={18} /><strong>26</strong><span>{copy.statsTrees}</span></div>
+          <div><Sprout size={18} /><strong>{platformStats.plants === null ? '—' : platformStats.plants.toLocaleString(lang)}</strong><span>{copy.statsPlants}</span></div>
+          <div><Heart size={18} /><strong>{platformStats.users === null ? '—' : platformStats.users.toLocaleString(lang)}</strong><span>{copy.statsUsers}</span></div>
+          <div><Leaf size={18} /><strong>{platformStats.trees === null ? '—' : platformStats.trees.toLocaleString(lang)}</strong><span>{copy.statsTrees}</span></div>
         </div>
+        <p className="profile-stats-note">{copy.statsTreesNote}</p>
       </div>
     </aside>
   )
@@ -1066,7 +1081,7 @@ export default function Profile() {
   return (
     <main className="page-section profile-page">
       <div className="profile-layout">
-        <LeftPanel copy={copy} />
+        <LeftPanel copy={copy} lang={lang} />
         {renderRight()}
       </div>
     </main>
