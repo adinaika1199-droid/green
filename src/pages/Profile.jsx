@@ -20,7 +20,6 @@ import {
 } from 'firebase/auth'
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
 import { doc, serverTimestamp, setDoc, Timestamp, collection, getCountFromServer } from 'firebase/firestore'
-import { subscribeToTreeCount } from '../services/treeStats'
 import { loadPersistent } from '../utils/persistence'
 import './Profile.css'
 
@@ -127,9 +126,8 @@ const COPY = {
     plants: 'Өсүмдүктөр', favorites: 'Сүйүктүүлөр', garden: 'Бакча',
     logoutBtn: 'Чыгуу', loggingOut: 'Чыгуу…',
     joinedLabel: 'Катталган',
-    statsPlants: 'Каталог', statsUsers: 'Колдонуучулар', statsTrees: 'Бактар',
+    statsPlants: 'Каталог', statsUsers: 'Колдонуучулар',
     statsSignIn: 'Кириңиз',
-    statsTreesNote: 'Колдонуучулардын саны киргенден кийин көрүнөт; дарактардын жалпы саны сервердик эсептегич күйгөндө чыгат.',
     features: ['AI өсүмдүк таануу', 'Жеке бакча', 'Өсүмдүктчүлөр коомчулугу'],
     heroTitle: 'Жашыл дүйнө — келечек кепили',
     heroText: 'Өсүмдүктөрдү таанып, бакчаңды жакшырт жана коомчулук менен бөлүш.',
@@ -185,9 +183,8 @@ const COPY = {
     plants: 'Растения', favorites: 'Избранное', garden: 'Сад',
     logoutBtn: 'Выйти', loggingOut: 'Выход…',
     joinedLabel: 'Зарегистрирован',
-    statsPlants: 'Каталог', statsUsers: 'Пользователи', statsTrees: 'Деревья',
+    statsPlants: 'Каталог', statsUsers: 'Пользователи',
     statsSignIn: 'Войдите',
-    statsTreesNote: 'Число пользователей появится после входа; общий счётчик деревьев требует включённой серверной функции Firebase.',
     features: ['AI распознавание растений', 'Персональный сад', 'Сообщество садоводов'],
     heroTitle: 'Зелёный мир — залог будущего',
     heroText: 'Определяйте растения, ухаживайте за садом и делитесь опытом с сообществом.',
@@ -240,9 +237,8 @@ const COPY = {
     plants: 'Plants', favorites: 'Favorites', garden: 'Garden',
     logoutBtn: 'Sign out', loggingOut: 'Signing out…',
     joinedLabel: 'Joined',
-    statsPlants: 'Catalog', statsUsers: 'Users', statsTrees: 'Trees',
+    statsPlants: 'Catalog', statsUsers: 'Users',
     statsSignIn: 'Sign in',
-    statsTreesNote: 'User total appears after sign-in; the global tree total requires the Firebase counter function to be deployed.',
     features: ['AI plant identification', 'Personal garden', 'Gardening community'],
     heroTitle: 'Green world — for the future',
     heroText: 'Identify plants, care for your garden and share with the community.',
@@ -594,7 +590,7 @@ function WaitingScreen({ mode, email, copy, onConfirmed, onResend, onLogout }) {
    LeftPanel
 ───────────────────────────────────────────────────────────────────────── */
 function LeftPanel({ copy }) {
-  const [platformStats, setPlatformStats] = useState({ plants: null, users: null, trees: null })
+  const [platformStats, setPlatformStats] = useState({ plants: null, users: null })
 
   useEffect(() => {
     if (!db) return undefined
@@ -615,15 +611,9 @@ function LeftPanel({ copy }) {
           else setPlatformStats((current) => ({ ...current, users: null }))
         })
       : undefined
-    const stopTrees = subscribeToTreeCount(
-      (trees) => setPlatformStats((current) => ({ ...current, trees })),
-      () => setPlatformStats((current) => ({ ...current, trees: null })),
-    )
-
     return () => {
       active = false
       stopAuth?.()
-      stopTrees()
     }
   }, [])
 
@@ -648,9 +638,7 @@ function LeftPanel({ copy }) {
         <div className="profile-stats">
           <div><Sprout size={18} /><strong>{platformStats.plants === null ? '…' : platformStats.plants.toLocaleString()}</strong><span>{copy.statsPlants}</span></div>
           <div><Heart size={18} /><strong>{platformStats.users === null ? copy.statsSignIn : platformStats.users.toLocaleString()}</strong><span>{copy.statsUsers}</span></div>
-          <div><Leaf size={18} /><strong>{platformStats.trees === null ? '—' : platformStats.trees.toLocaleString()}</strong><span>{copy.statsTrees}</span></div>
         </div>
-        <p className="profile-stats-note">{copy.statsTreesNote}</p>
       </div>
     </aside>
   )

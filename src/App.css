@@ -5986,6 +5986,11 @@ body {
   background: #060e09;
 }
 
+.tn-stats-section .tn-stats-grid,
+.adl-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .tn-stats-grid {
   grid-template-columns: repeat(3, 1fr);
 }

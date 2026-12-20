@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { collection, getCountFromServer } from 'firebase/firestore'
-import { Leaf, LockKeyhole, Mail, Shield, Sprout, Users, TreePine } from 'lucide-react'
+import { Leaf, LockKeyhole, Mail, Shield, Sprout, Users } from 'lucide-react'
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
 import { isAdmin } from '../utils/adminAccess'
-import { subscribeToTreeCount } from '../services/treeStats'
 
 const messages = {
   'auth/invalid-credential':     'Неверный email или пароль.',
@@ -22,7 +21,7 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('')
   const [error,    setError]    = useState('')
   const [loading,  setLoading]  = useState(false)
-  const [stats, setStats] = useState({ plants: null, users: null, trees: null })
+  const [stats, setStats] = useState({ plants: null, users: null })
 
   useEffect(() => {
     if (!db) return undefined
@@ -42,14 +41,9 @@ export default function AdminLogin() {
           else setStats((current) => ({ ...current, users: null }))
         })
       : undefined
-    const stopTrees = subscribeToTreeCount(
-      (trees) => setStats((current) => ({ ...current, trees })),
-      () => setStats((current) => ({ ...current, trees: null })),
-    )
     return () => {
       active = false
       stopAuth?.()
-      stopTrees()
     }
   }, [])
   if (isAdmin(auth?.currentUser)) return <Navigate to="/admin" replace />
@@ -112,7 +106,6 @@ export default function AdminLogin() {
             {[
               { icon: Sprout, value: stats.plants, label: 'Каталог' },
               { icon: Users, value: stats.users, label: 'Пользователи' },
-              { icon: TreePine, value: stats.trees, label: 'Деревья' },
             ].map(({ icon: Icon, value, label }) => (
               <div className="adl-stat" key={label}>
                 <span className="adl-stat-icon"><Icon size={16} /></span>

@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { collection, getCountFromServer, onSnapshot, limit, query } from 'firebase/firestore'
 import { auth, db } from '../services/firebase'
-import { subscribeToTreeCount } from '../services/treeStats'
 
 /* ── Localized copy ───────────────────────────────────────────── */
 const L = {
@@ -37,7 +36,6 @@ const L = {
     waterBtn:'Бакчаны ачуу',
     s1l: 'Өсүмдүктөр каталогдо',
     s2l: 'Колдонуучулар',
-    s3l: 'Дарактар',
     statsNote: 'Каталогдун саны жалпыга ачык; колдонуучулардын саны киргенден кийин көрсөтүлөт.',
     steps: [
       { icon: Camera,         t: 'Сүрөткө тартыңыз',          d: 'Өсүмдүктүн сүрөтүн жүктөңүз.' },
@@ -70,7 +68,6 @@ const L = {
     waterBtn:'Открыть сад',
     s1l: 'Растений в каталоге',
     s2l: 'Пользователи',
-    s3l: 'Деревья',
     statsNote: 'Каталог открыт всем; число пользователей показывается после входа в аккаунт.',
     steps: [
       { icon: Camera,         t: 'Сфотографируйте',    d: 'Загрузите фото растения.' },
@@ -103,7 +100,6 @@ const L = {
     waterBtn:'Open Garden',
     s1l: 'Plants in catalog',
     s2l: 'Users',
-    s3l: 'Trees',
     statsNote: 'Catalog count is public; user total appears after signing in.',
     steps: [
       { icon: Camera,         t: 'Take a photo',      d: 'Upload a plant photo.' },
@@ -120,7 +116,7 @@ export default function Home() {
 
   const [featured, setFeatured] = useState(() => db ? [] : LOCAL_FALLBACK_PLANTS.slice(0, 6))
   const [plantsLoading, setPlantsLoading] = useState(() => Boolean(db))
-  const [stats, setStats] = useState({ plants: null, users: null, trees: null })
+  const [stats, setStats] = useState({ plants: null, users: null })
   useEffect(() => {
     if (!db) return undefined
 
@@ -140,15 +136,9 @@ export default function Home() {
           else setStats((current) => ({ ...current, users: null }))
         })
       : undefined
-    const stopTrees = subscribeToTreeCount(
-      (trees) => setStats((current) => ({ ...current, trees })),
-      () => setStats((current) => ({ ...current, trees: null })),
-    )
-
     return () => {
       active = false
       stopAuth?.()
-      stopTrees()
     }
   }, [])
 
@@ -430,7 +420,6 @@ export default function Home() {
             {[
               { v: stats.plants === null ? '…' : stats.plants.toLocaleString(lang), l: t.s1l, icon: Leaf },
               { v: stats.users === null ? '—' : stats.users.toLocaleString(lang), l: t.s2l, icon: Users },
-              { v: stats.trees === null ? '—' : stats.trees.toLocaleString(lang), l: t.s3l, icon: TreePine },
             ].map(({ v, l, icon: Icon }) => (
               <div className="tn-stat" key={l}>
                 <span className="tn-stat-icon"><Icon size={20} /></span>
