@@ -5,8 +5,9 @@ import { ArrowRight, Camera, Leaf, Droplets, Sprout, Brain,
 import { LOCAL_FALLBACK_PLANTS, localizedPlantText } from '../data/plants'
 import { useApp } from '../context/useApp'
 import { useEffect, useState } from 'react'
+import { onAuthStateChanged } from 'firebase/auth'
 import { collection, getCountFromServer, onSnapshot, limit, query } from 'firebase/firestore'
-import { db } from '../services/firebase'
+import { auth, db } from '../services/firebase'
 import { subscribeToTreeCount } from '../services/treeStats'
 
 /* ── Localized copy ───────────────────────────────────────────── */
@@ -37,7 +38,7 @@ const L = {
     s1l: 'Өсүмдүктөр каталогдо',
     s2l: 'Колдонуучулар',
     s3l: 'Дарактар',
-    statsNote: 'Бактардын саны колдонуучулар кошкон жазуулардан алынат.',
+    statsNote: 'Колдонуучулардын саны киргенде көрүнөт; дарактардын саны кошулган жазуулардан алынат.',
     steps: [
       { icon: Camera,         t: 'Сүрөткө тартыңыз',          d: 'Өсүмдүктүн сүрөтүн жүктөңүз.' },
       { icon: Brain,          t: 'AI анализ жасайт',           d: 'Түрүн жана абалын аныктайт.' },
@@ -70,7 +71,7 @@ const L = {
     s1l: 'Растений в каталоге',
     s2l: 'Пользователи',
     s3l: 'Деревья',
-    statsNote: 'В счёт входят деревья, добавленные пользователями; посадки отдельно не проверяются.',
+    statsNote: 'Число пользователей доступно после входа; деревья считаются по записям пользователей.',
     steps: [
       { icon: Camera,         t: 'Сфотографируйте',    d: 'Загрузите фото растения.' },
       { icon: Brain,          t: 'AI анализирует',     d: 'Определяет вид и состояние.' },
@@ -103,7 +104,7 @@ const L = {
     s1l: 'Plants in catalog',
     s2l: 'Users',
     s3l: 'Trees',
-    statsNote: 'Tree total counts user-submitted records; actual planting is not independently verified.',
+    statsNote: 'User total is available after sign-in; trees count user-submitted records.',
     steps: [
       { icon: Camera,         t: 'Take a photo',      d: 'Upload a plant photo.' },
       { icon: Brain,          t: 'AI analyses',       d: 'Identifies species & health.' },
@@ -164,7 +165,12 @@ export default function Home() {
       }
     }
     void loadCount('plants', 'plants')
-    void loadCount('users', 'users')
+    const stopAuth = auth
+      ? onAuthStateChanged(auth, (user) => {
+          if (user) void loadCount('users', 'users')
+          else setStats((current) => ({ ...current, users: null }))
+        })
+      : undefined
     const stopTreeCount = subscribeToTreeCount(
       (trees) => setStats((current) => ({ ...current, trees })),
       () => setStats((current) => ({ ...current, trees: null })),
@@ -172,6 +178,7 @@ export default function Home() {
 
     return () => {
       active = false
+      stopAuth?.()
       stopTreeCount()
     }
   }, [])
