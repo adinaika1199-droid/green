@@ -19,7 +19,7 @@ import {
   updateProfile,
 } from 'firebase/auth'
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
-import { doc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore'
+import { doc, serverTimestamp, setDoc, Timestamp, collection, onSnapshot } from 'firebase/firestore'
 import { loadPersistent } from '../utils/persistence'
 import './Profile.css'
 
@@ -127,7 +127,7 @@ const COPY = {
     logoutBtn: 'Чыгуу', loggingOut: 'Чыгуу…',
     joinedLabel: 'Катталган',
     statsPlants: 'Каталог', statsUsers: 'Колдонуучулар', statsTrees: 'Бактар',
-    features: ['AI өсүмдүк таануу', 'Жеке бакча', 'Өсүмдүкчүлөр коомчулугу'],
+    features: ['AI өсүмдүк таануу', 'Жеке бакча', 'Өсүмдүктчүлөр коомчулугу'],
     heroTitle: 'Жашыл дүйнө — келечек кепили',
     heroText: 'Өсүмдүктөрдү таанып, бакчаңды жакшырт жана коомчулук менен бөлүш.',
     // auth errors
@@ -587,6 +587,29 @@ function WaitingScreen({ mode, email, copy, onConfirmed, onResend, onLogout }) {
    LeftPanel
 ───────────────────────────────────────────────────────────────────────── */
 function LeftPanel({ copy }) {
+  const [platformStats, setPlatformStats] = useState({ plants: null, users: null })
+
+  useEffect(() => {
+    if (!db) return undefined
+
+    const stopPlants = onSnapshot(collection(db, 'plants'), (snapshot) => {
+      setPlatformStats((current) => ({ ...current, plants: snapshot.size }))
+    }, () => {
+      setPlatformStats((current) => ({ ...current, plants: 0 }))
+    })
+
+    const stopUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
+      setPlatformStats((current) => ({ ...current, users: snapshot.size }))
+    }, () => {
+      setPlatformStats((current) => ({ ...current, users: 0 }))
+    })
+
+    return () => {
+      stopPlants()
+      stopUsers()
+    }
+  }, [])
+
   return (
     <aside className="profile-card">
       <div className="profile-card-inner">
@@ -606,8 +629,8 @@ function LeftPanel({ copy }) {
           </div>
         </div>
         <div className="profile-stats">
-          <div><Sprout size={18} /><strong>12K+</strong><span>{copy.statsPlants}</span></div>
-          <div><Heart size={18} /><strong>2.4K</strong><span>{copy.statsUsers}</span></div>
+          <div><Sprout size={18} /><strong>{platformStats.plants === null ? '…' : platformStats.plants}</strong><span>{copy.statsPlants}</span></div>
+          <div><Heart size={18} /><strong>{platformStats.users === null ? '…' : platformStats.users}</strong><span>{copy.statsUsers}</span></div>
           <div><Leaf size={18} /><strong>26</strong><span>{copy.statsTrees}</span></div>
         </div>
       </div>

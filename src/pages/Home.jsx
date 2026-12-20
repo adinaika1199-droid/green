@@ -77,7 +77,7 @@ const L = {
     steps: [
       { icon: Camera,         t: 'Сфотографируйте',    d: 'Загрузите фото растения.' },
       { icon: Brain,          t: 'AI анализирует',     d: 'Определяет вид и состояние.' },
-      { icon: HeartHandshake, t: 'Советы по уходу',    d: 'Получите персональный план.' },
+      { icon: HeartHandshake, t: 'Советы по уходе',    d: 'Получите персональный план.' },
     ],
   },
   en: {
@@ -124,6 +124,7 @@ export default function Home() {
 
   const [featured, setFeatured] = useState([])
   const [plantsLoading, setPlantsLoading] = useState(true)
+  const [stats, setStats] = useState({ plants: 0, users: 0 })
 
   useEffect(() => {
     if (!db) {
@@ -156,6 +157,25 @@ export default function Home() {
     return () => {
       window.clearTimeout(timeoutId)
       unsub()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!db) return
+
+    const qPlants = query(collection(db, 'plants'))
+    const qUsers = query(collection(db, 'users'))
+
+    const unsubPlants = onSnapshot(qPlants, (snap) => {
+      setStats((s) => ({ ...s, plants: snap.size }))
+    })
+    const unsubUsers = onSnapshot(qUsers, (snap) => {
+      setStats((s) => ({ ...s, users: snap.size }))
+    })
+
+    return () => {
+      unsubPlants()
+      unsubUsers()
     }
   }, [])
 
@@ -405,8 +425,8 @@ export default function Home() {
           </div>
           <div className="tn-stats-grid">
             {[
-              { v: t.s1v, l: t.s1l, icon: Leaf },
-              { v: t.s2v, l: t.s2l, icon: Users },
+              { v: stats.plants.toLocaleString(lang), l: t.s1l, icon: Leaf },
+              { v: stats.users.toLocaleString(lang), l: t.s2l, icon: Users },
               { v: t.s3v, l: t.s3l, icon: Sparkles },
               { v: t.s4v, l: t.s4l, icon: TreePine },
               { v: t.s5v, l: t.s5l, icon: BarChart3 },
