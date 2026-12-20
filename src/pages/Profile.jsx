@@ -19,9 +19,8 @@ import {
   updateProfile,
 } from 'firebase/auth'
 import { auth, db, isFirebaseConfigured } from '../services/firebase'
-import { doc, serverTimestamp, setDoc, Timestamp, collection, getCountFromServer } from 'firebase/firestore'
-import { subscribeToTreeCount } from '../services/treeStats'
-import { displayProjectStat, PROJECT_STATS } from '../data/projectStats'
+import { doc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore'
+import { PROJECT_STATS } from '../data/projectStats'
 import { loadPersistent } from '../utils/persistence'
 import './Profile.css'
 
@@ -129,7 +128,7 @@ const COPY = {
     logoutBtn: 'Чыгуу', loggingOut: 'Чыгуу…',
     joinedLabel: 'Катталган',
     statsPlants: 'Каталог', statsUsers: 'Колдонуучулар', statsTrees: 'Бактар',
-    statsTreesNote: 'Так маалымат жүктөлгөнгө чейин долбоордогу баштапкы сандар көрсөтүлөт.',
+    statsTreesNote: 'Долбоордогу көрсөткүчтөр: 12K+ өсүмдүк, 2.4K колдонуучу, 26 дарак.',
     features: ['AI өсүмдүк таануу', 'Жеке бакча', 'Өсүмдүктчүлөр коомчулугу'],
     heroTitle: 'Жашыл дүйнө — келечек кепили',
     heroText: 'Өсүмдүктөрдү таанып, бакчаңды жакшырт жана коомчулук менен бөлүш.',
@@ -186,7 +185,7 @@ const COPY = {
     logoutBtn: 'Выйти', loggingOut: 'Выход…',
     joinedLabel: 'Зарегистрирован',
     statsPlants: 'Каталог', statsUsers: 'Пользователи', statsTrees: 'Деревья',
-    statsTreesNote: 'Пока нет точных данных, показаны исходные значения проекта.',
+    statsTreesNote: 'Показаны значения проекта: 12K+ растений, 2.4K пользователей, 26 деревьев.',
     features: ['AI распознавание растений', 'Персональный сад', 'Сообщество садоводов'],
     heroTitle: 'Зелёный мир — залог будущего',
     heroText: 'Определяйте растения, ухаживайте за садом и делитесь опытом с сообществом.',
@@ -240,7 +239,7 @@ const COPY = {
     logoutBtn: 'Sign out', loggingOut: 'Signing out…',
     joinedLabel: 'Joined',
     statsPlants: 'Catalog', statsUsers: 'Users', statsTrees: 'Trees',
-    statsTreesNote: 'Project defaults are shown until accurate live totals are available.',
+    statsTreesNote: 'Project figures shown: 12K+ plants, 2.4K users, 26 trees.',
     features: ['AI plant identification', 'Personal garden', 'Gardening community'],
     heroTitle: 'Green world — for the future',
     heroText: 'Identify plants, care for your garden and share with the community.',
@@ -591,40 +590,7 @@ function WaitingScreen({ mode, email, copy, onConfirmed, onResend, onLogout }) {
 /* ─────────────────────────────────────────────────────────────────────────
    LeftPanel
 ───────────────────────────────────────────────────────────────────────── */
-function LeftPanel({ copy, lang }) {
-  const [platformStats, setPlatformStats] = useState({ plants: null, users: null, trees: null })
-
-  useEffect(() => {
-    if (!db) return undefined
-
-    let active = true
-    const loadCount = async (field, collectionName) => {
-      try {
-        const snapshot = await getCountFromServer(collection(db, collectionName))
-        if (active) setPlatformStats((current) => ({ ...current, [field]: snapshot.data().count }))
-      } catch {
-        // Null means the count is unavailable; don't misreport a permission error as zero.
-      }
-    }
-    void loadCount('plants', 'plants')
-    const stopTreeCount = subscribeToTreeCount(
-      (trees) => setPlatformStats((current) => ({ ...current, trees })),
-      () => setPlatformStats((current) => ({ ...current, trees: null })),
-    )
-    const stopAuth = auth
-      ? onAuthStateChanged(auth, (user) => {
-          if (user) void loadCount('users', 'users')
-          else setPlatformStats((current) => ({ ...current, users: null }))
-        })
-      : undefined
-
-    return () => {
-      active = false
-      stopAuth?.()
-      stopTreeCount()
-    }
-  }, [])
-
+function LeftPanel({ copy }) {
   return (
     <aside className="profile-card">
       <div className="profile-card-inner">
@@ -644,9 +610,9 @@ function LeftPanel({ copy, lang }) {
           </div>
         </div>
         <div className="profile-stats">
-          <div><Sprout size={18} /><strong>{displayProjectStat(platformStats.plants, PROJECT_STATS.plants, lang)}</strong><span>{copy.statsPlants}</span></div>
-          <div><Heart size={18} /><strong>{displayProjectStat(platformStats.users, PROJECT_STATS.users, lang)}</strong><span>{copy.statsUsers}</span></div>
-          <div><Leaf size={18} /><strong>{displayProjectStat(platformStats.trees, PROJECT_STATS.trees, lang)}</strong><span>{copy.statsTrees}</span></div>
+          <div><Sprout size={18} /><strong>{PROJECT_STATS.plants}</strong><span>{copy.statsPlants}</span></div>
+          <div><Heart size={18} /><strong>{PROJECT_STATS.users}</strong><span>{copy.statsUsers}</span></div>
+          <div><Leaf size={18} /><strong>{PROJECT_STATS.trees}</strong><span>{copy.statsTrees}</span></div>
         </div>
         <p className="profile-stats-note">{copy.statsTreesNote}</p>
       </div>
@@ -1082,7 +1048,7 @@ export default function Profile() {
   return (
     <main className="page-section profile-page">
       <div className="profile-layout">
-        <LeftPanel copy={copy} lang={lang} />
+        <LeftPanel copy={copy} />
         {renderRight()}
       </div>
     </main>

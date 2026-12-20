@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { collection, getCountFromServer } from 'firebase/firestore'
 import { Leaf, LockKeyhole, Mail, Shield, Sprout, Users, TreePine } from 'lucide-react'
-import { auth, db, isFirebaseConfigured } from '../services/firebase'
+import { auth, isFirebaseConfigured } from '../services/firebase'
 import { isAdmin } from '../utils/adminAccess'
-import { subscribeToTreeCount } from '../services/treeStats'
-import { displayProjectStat, PROJECT_STATS } from '../data/projectStats'
+import { PROJECT_STATS } from '../data/projectStats'
 
 const messages = {
   'auth/invalid-credential':     'Неверный email или пароль.',
@@ -23,31 +21,6 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('')
   const [error,    setError]    = useState('')
   const [loading,  setLoading]  = useState(false)
-  const [stats, setStats] = useState({ plants: null, users: null, trees: null })
-
-  useEffect(() => {
-    if (!db) return undefined
-    let active = true
-    const readCount = async (field) => {
-      try {
-        const result = await getCountFromServer(collection(db, field))
-        if (active) setStats((current) => ({ ...current, [field]: result.data().count }))
-      } catch {
-        // Keep unavailable metrics blank rather than displaying a made-up value.
-      }
-    }
-    void readCount('plants')
-    void readCount('users')
-    const stopTrees = subscribeToTreeCount(
-      (trees) => setStats((current) => ({ ...current, trees })),
-      () => setStats((current) => ({ ...current, trees: null })),
-    )
-    return () => {
-      active = false
-      stopTrees()
-    }
-  }, [])
-
   if (isAdmin(auth?.currentUser)) return <Navigate to="/admin" replace />
 
   const handleSubmit = async (e) => {
@@ -106,9 +79,9 @@ export default function AdminLogin() {
           {/* Stats row */}
           <div className="adl-stats">
             {[
-              { icon: Sprout, value: displayProjectStat(stats.plants, PROJECT_STATS.plants), label: 'Каталог' },
-              { icon: Users, value: displayProjectStat(stats.users, PROJECT_STATS.users), label: 'Пользователи' },
-              { icon: TreePine, value: displayProjectStat(stats.trees, PROJECT_STATS.trees), label: 'Деревья' },
+              { icon: Sprout, value: PROJECT_STATS.plants, label: 'Каталог' },
+              { icon: Users, value: PROJECT_STATS.users, label: 'Пользователи' },
+              { icon: TreePine, value: PROJECT_STATS.trees, label: 'Деревья' },
             ].map(({ icon: Icon, value, label }) => (
               <div className="adl-stat" key={label}>
                 <span className="adl-stat-icon"><Icon size={16} /></span>

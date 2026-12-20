@@ -3,13 +3,11 @@ import { ArrowRight, Camera, Leaf, Droplets, Sprout, Brain,
          HeartHandshake, Scan, TreePine, CalendarDays,
          Users, BarChart3 } from 'lucide-react'
 import { LOCAL_FALLBACK_PLANTS, localizedPlantText } from '../data/plants'
+import { PROJECT_STATS } from '../data/projectStats'
 import { useApp } from '../context/useApp'
 import { useEffect, useState } from 'react'
-import { onAuthStateChanged } from 'firebase/auth'
-import { collection, getCountFromServer, onSnapshot, limit, query } from 'firebase/firestore'
-import { auth, db } from '../services/firebase'
-import { subscribeToTreeCount } from '../services/treeStats'
-import { displayProjectStat, PROJECT_STATS } from '../data/projectStats'
+import { collection, onSnapshot, limit, query } from 'firebase/firestore'
+import { db } from '../services/firebase'
 
 /* ── Localized copy ───────────────────────────────────────────── */
 const L = {
@@ -39,7 +37,7 @@ const L = {
     s1l: 'Өсүмдүктөр каталогдо',
     s2l: 'Колдонуучулар',
     s3l: 'Дарактар',
-    statsNote: 'Базадагы так сан жүктөлгөндө жаңыртылат; азыр долбоордогу баштапкы көрсөткүчтөр көрсөтүлүүдө.',
+    statsNote: 'Долбоордогу көрсөткүчтөр: 12K+ өсүмдүк, 2.4K колдонуучу, 26 дарак.',
     steps: [
       { icon: Camera,         t: 'Сүрөткө тартыңыз',          d: 'Өсүмдүктүн сүрөтүн жүктөңүз.' },
       { icon: Brain,          t: 'AI анализ жасайт',           d: 'Түрүн жана абалын аныктайт.' },
@@ -72,7 +70,7 @@ const L = {
     s1l: 'Растений в каталоге',
     s2l: 'Пользователи',
     s3l: 'Деревья',
-    statsNote: 'Когда база вернёт точные числа, они обновятся; пока показаны исходные значения проекта.',
+    statsNote: 'Показаны значения проекта: 12K+ растений, 2.4K пользователей, 26 деревьев.',
     steps: [
       { icon: Camera,         t: 'Сфотографируйте',    d: 'Загрузите фото растения.' },
       { icon: Brain,          t: 'AI анализирует',     d: 'Определяет вид и состояние.' },
@@ -105,7 +103,7 @@ const L = {
     s1l: 'Plants in catalog',
     s2l: 'Users',
     s3l: 'Trees',
-    statsNote: 'Live database totals replace these project defaults when available.',
+    statsNote: 'Project figures shown: 12K+ plants, 2.4K users, 26 trees.',
     steps: [
       { icon: Camera,         t: 'Take a photo',      d: 'Upload a plant photo.' },
       { icon: Brain,          t: 'AI analyses',       d: 'Identifies species & health.' },
@@ -121,8 +119,6 @@ export default function Home() {
 
   const [featured, setFeatured] = useState(() => db ? [] : LOCAL_FALLBACK_PLANTS.slice(0, 6))
   const [plantsLoading, setPlantsLoading] = useState(() => Boolean(db))
-  const [stats, setStats] = useState({ plants: null, users: null, trees: null })
-
   useEffect(() => {
     if (!db) return undefined
 
@@ -150,37 +146,6 @@ export default function Home() {
     return () => {
       window.clearTimeout(timeoutId)
       unsub()
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!db) return
-
-    let active = true
-    const loadCount = async (field, collectionName) => {
-      try {
-        const snapshot = await getCountFromServer(collection(db, collectionName))
-        if (active) setStats((current) => ({ ...current, [field]: snapshot.data().count }))
-      } catch {
-        // Keep unavailable counts as null instead of presenting a false zero.
-      }
-    }
-    void loadCount('plants', 'plants')
-    const stopAuth = auth
-      ? onAuthStateChanged(auth, (user) => {
-          if (user) void loadCount('users', 'users')
-          else setStats((current) => ({ ...current, users: null }))
-        })
-      : undefined
-    const stopTreeCount = subscribeToTreeCount(
-      (trees) => setStats((current) => ({ ...current, trees })),
-      () => setStats((current) => ({ ...current, trees: null })),
-    )
-
-    return () => {
-      active = false
-      stopAuth?.()
-      stopTreeCount()
     }
   }, [])
 
@@ -217,7 +182,7 @@ export default function Home() {
             {/* Trust pill */}
             <div className="tn-trust">
               <div>
-                <strong>{displayProjectStat(stats.users, PROJECT_STATS.users, lang)}</strong>
+                <strong>{PROJECT_STATS.users}</strong>
                 <small>{t.trustL}</small>
               </div>
             </div>
@@ -430,9 +395,9 @@ export default function Home() {
           </div>
           <div className="tn-stats-grid">
             {[
-              { v: displayProjectStat(stats.plants, PROJECT_STATS.plants, lang), l: t.s1l, icon: Leaf },
-              { v: displayProjectStat(stats.users, PROJECT_STATS.users, lang), l: t.s2l, icon: Users },
-              { v: displayProjectStat(stats.trees, PROJECT_STATS.trees, lang), l: t.s3l, icon: TreePine },
+              { v: PROJECT_STATS.plants, l: t.s1l, icon: Leaf },
+              { v: PROJECT_STATS.users, l: t.s2l, icon: Users },
+              { v: PROJECT_STATS.trees, l: t.s3l, icon: TreePine },
             ].map(({ v, l, icon: Icon }) => (
               <div className="tn-stat" key={l}>
                 <span className="tn-stat-icon"><Icon size={20} /></span>
