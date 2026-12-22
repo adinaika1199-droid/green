@@ -91,11 +91,8 @@ export async function requestAiJson(path, options = {}, { timeoutMs = 90_000 } =
         'AI_NOT_CONFIGURED', 'AI_AUTH', 'AI_RATE_LIMIT', 'AI_BAD_IMAGE',
       ].includes(lastError.code)
 
-      const transient = !permanentProviderError && (
-        lastError.code === 'API_UNREACHABLE' ||
-        lastError.code === 'API_TIMEOUT' ||
-        RETRYABLE_STATUSES.has(lastError.status)
-      )
+      // Avoid duplicate provider work when the client timed out or lost its connection.
+      const transient = !permanentProviderError && RETRYABLE_STATUSES.has(lastError.status)
 
       if (!transient || attempt === MAX_ATTEMPTS || options.signal?.aborted) {
         throw lastError
@@ -119,7 +116,7 @@ export function getAiErrorKind(error) {
   if (['AI_NOT_CONFIGURED', 'AI_AUTH', 'AI_RATE_LIMIT', 'AI_PROVIDER'].includes(error?.code)) {
     return error.code
   }
-  if (error?.code === 'API_TIMEOUT')   return 'API_TIMEOUT'
+  if (error?.code === 'API_TIMEOUT') return 'API_TIMEOUT'
   if (error?.code === 'API_UNREACHABLE' || error?.code === 'API_BAD_RESPONSE' || error?.code === 'API_ERROR') {
     return 'API_UNAVAILABLE'
   }

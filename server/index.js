@@ -11,6 +11,7 @@ if (process.env.OPENAI_MODEL !== undefined) process.env.OPENAI_MODEL = process.e
 const PORT = Number(process.env.API_PORT || 8787)
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 const MAX_BODY_BYTES = 14 * 1024 * 1024
+const AI_REQUEST_TIMEOUT_MS = 75_000
 const WINDOW_MS = 10 * 60 * 1000
 const REQUEST_LIMIT = 20
 const requestsByIp = new Map()
@@ -120,6 +121,18 @@ function send(res, status, payload) {
     'cache-control': 'no-store',
   })
   res.end(JSON.stringify(payload))
+}
+
+function aiRequestTimeoutError() {
+  return Object.assign(new Error('The AI request exceeded the 75 second server limit. Please try again.'), {
+    status: 504,
+    code: 'API_TIMEOUT',
+  })
+}
+
+function withTimeout(signal, timeoutMs) {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs)
+  return signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal
 }
 
 function readJson(req) {
@@ -254,7 +267,7 @@ function imageInfo(dataUrl) {
   return validSignature ? { mime, dataUrl } : null
 }
 
-async function callOpenAI(input, format) {
+async function callOpenAI(input, format, signal) {
   if (!process.env.OPENAI_API_KEY?.trim()) {
     const error = new Error('AI кызматы серверде конфигурацияланган эмес. OPENAI_API_KEY кошуңуз.')
     error.status = 503
@@ -263,6 +276,7 @@ async function callOpenAI(input, format) {
   }
   let response
   try {
+    if (signal?.aborted) throw signal.reason || aiRequestTimeoutError()
     response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'content-type': 'application/json' },
@@ -272,15 +286,16 @@ async function callOpenAI(input, format) {
         ...(format ? { text: { format } } : {}),
         max_output_tokens: 5000,
       }),
-      signal: AbortSignal.timeout(90_000),
+      signal: withTimeout(signal, 60_000),
     })
   } catch (providerError) {
-    const timedOut = providerError?.name === 'TimeoutError'
+    if (signal?.aborted) throw signal.reason || aiRequestTimeoutError()
+    const timedOut = ['TimeoutError', 'AbortError'].includes(providerError?.name)
     const error = new Error(timedOut
-      ? 'AI API жообун 90 секунд ичинде кайтара алган жок. Кайра аракет кылыңыз.'
+      ? 'AI API жообун 60 секунд ичинде кайтара алган жок. Кайра аракет кылыңыз.'
       : 'AI API серверине туташуу катасы. Интернет байланышын текшериңиз.')
-    error.status = 502
-    error.code = 'AI_PROVIDER'
+    error.status = timedOut ? 504 : 502
+    error.code = timedOut ? 'API_TIMEOUT' : 'AI_PROVIDER'
     throw error
   }
   const data = await response.json().catch(() => ({}))
@@ -300,7 +315,7 @@ async function callOpenAI(input, format) {
   return output
 }
 
-async function callGemini(promptText, imageDataUrl, systemInstruction = 'You are a careful botanical plant-identification assistant. Return only valid JSON that exactly follows the requested plant report structure.') {
+async function callGemini(promptText, imageDataUrl, systemInstruction = 'You are a careful botanical plant-identification assistant. Return only valid JSON that exactly follows the requested plant report structure.', signal) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim()
   if (!apiKey) {
     throw Object.assign(new Error('Gemini API key is missing. Set GEMINI_API_KEY in the server .env file.'), {
@@ -350,18 +365,21 @@ async function callGemini(promptText, imageDataUrl, systemInstruction = 'You are
     for (let attempt = 0; attempt <= modelRetryLimit; attempt += 1) {
       let response
       try {
+        if (signal?.aborted) throw signal.reason || aiRequestTimeoutError()
         response = await fetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: requestBody,
-          signal: AbortSignal.timeout(30_000),
+          signal: withTimeout(signal, 25_000),
         })
       } catch (providerError) {
+        if (signal?.aborted) throw signal.reason || aiRequestTimeoutError()
         const retryable = ['TimeoutError', 'AbortError', 'TypeError'].includes(providerError?.name)
         lastError = Object.assign(new Error(providerError?.name === 'TimeoutError'
-          ? 'Gemini request timed out after 90 seconds.'
+          ? 'Gemini request timed out after 25 seconds.'
           : 'Could not connect to the Gemini API.'), {
-          status: 502, code: 'AI_PROVIDER', retryable,
+          status: providerError?.name === 'TimeoutError' ? 504 : 502,
+          code: providerError?.name === 'TimeoutError' ? 'API_TIMEOUT' : 'AI_PROVIDER', retryable,
         })
       }
 
@@ -509,7 +527,7 @@ async function callPlantNet(imageDataUrl, language) {
   }
 }
 
-async function handleIdentify(body) {
+async function handleIdentify(body, signal) {
   const image = imageInfo(body.image)
   if (!image) throw Object.assign(new Error('PNG, JPG, JPEG же WEBP форматындагы 10 MB чейинки жарактуу сүрөт тандаңыз.'), { status: 400 })
   const language = ['ky', 'ru', 'en'].includes(body.language) ? body.language : 'ky'
@@ -556,7 +574,7 @@ Separate visible evidence from species-level general knowledge. condition fields
   const openAICall = () => callOpenAI([{
     role: 'user',
     content: [{ type: 'input_text', text: prompt }, { type: 'input_image', image_url: image.dataUrl, detail: 'high' }],
-  }], { type: 'json_schema', name: 'plant_identification', strict: true, schema: plantSchema })
+  }], { type: 'json_schema', name: 'plant_identification', strict: true, schema: plantSchema }, signal)
 
   if (preferredProvider === 'openai' && hasOpenAI) {
     try {
@@ -565,12 +583,12 @@ Separate visible evidence from species-level general knowledge. condition fields
     } catch (openAIError) {
       if (!hasGemini || openAIError.code === 'AI_RATE_LIMIT') throw openAIError
       log('warn', `OpenAI failed, falling back to Gemini: ${openAIError.message}`)
-      raw = await callGemini(`${prompt}\n\nReturn JSON matching this exact structure: ${JSON.stringify(plantSchema)}`, image.dataUrl)
+      raw = await callGemini(`${prompt}\n\nReturn JSON matching this exact structure: ${JSON.stringify(plantSchema)}`, image.dataUrl, undefined, signal)
       source = plantNetHint ? 'plantnet+gemini' : 'gemini'
     }
   } else if (hasGemini) {
     try {
-      raw = await callGemini(`${prompt}\n\nReturn JSON matching this exact structure: ${JSON.stringify(plantSchema)}`, image.dataUrl)
+      raw = await callGemini(`${prompt}\n\nReturn JSON matching this exact structure: ${JSON.stringify(plantSchema)}`, image.dataUrl, undefined, signal)
       source = plantNetHint ? 'plantnet+gemini' : 'gemini'
     } catch (geminiError) {
       if (!hasOpenAI || geminiError.code === 'AI_RATE_LIMIT') throw geminiError
@@ -627,7 +645,7 @@ Separate visible evidence from species-level general knowledge. condition fields
   return result
 }
 
-async function handleQuestion(body) {
+async function handleQuestion(body, signal) {
   const { question, language, plant, history } = body
   if (typeof question !== 'string' || !question.trim() || question.length > 8000) {
     throw Object.assign(new Error('Question must contain between 1 and 8000 characters.'), { status: 400 })
@@ -654,22 +672,22 @@ async function handleQuestion(body) {
   let text
   if (useGemini && hasGemini) {
     try {
-      text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.')
+      text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.', signal)
     } catch (providerError) {
       if (!hasOpenAI || providerError.code === 'AI_RATE_LIMIT') throw providerError
       log('warn', `Gemini plant-care answer failed; falling back to OpenAI: ${providerError.message}`)
-      text = await callOpenAI([{ role: 'user', content: prompt }])
+      text = await callOpenAI([{ role: 'user', content: prompt }], undefined, signal)
     }
   } else if (hasOpenAI) {
     try {
-      text = await callOpenAI([{ role: 'user', content: prompt }])
+      text = await callOpenAI([{ role: 'user', content: prompt }], undefined, signal)
     } catch (providerError) {
       if (!hasGemini || providerError.code === 'AI_RATE_LIMIT') throw providerError
       log('warn', `OpenAI plant-care answer failed; falling back to Gemini: ${providerError.message}`)
-      text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.')
+      text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.', signal)
     }
   } else {
-    text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.')
+    text = await callGemini(prompt, undefined, 'You are GREEN WORLD’s friendly, knowledgeable plant-care chat assistant. Respond naturally in clear conversational text, not JSON. Give practical plant-care advice. Carefully read and answer the exact latest question; do not say details are missing when the user supplied them. If useful details really are missing, first give safe general guidance, then ask one brief follow-up.', signal)
   }
   return { answer: text }
 }
@@ -718,7 +736,7 @@ const searchResultSchema = {
   additionalProperties: false,
 }
 
-async function handleSearch(body) {
+async function handleSearch(body, signal) {
   const rawQuery = typeof body.query === 'string' ? body.query.trim() : ''
   if (!rawQuery || rawQuery.length > 300) {
     throw Object.assign(new Error('Суроо 1–300 белгинин ичинде болушу керек.'), { status: 400 })
@@ -746,6 +764,7 @@ Never invent fictional plants.`
   const raw = await callOpenAI(
     [{ role: 'user', content: prompt }],
     { type: 'json_schema', name: 'plant_search', strict: true, schema: searchResultSchema },
+    signal,
   )
 
   let result
@@ -796,21 +815,35 @@ const server = http.createServer(async (req, res) => {
 
   log('info', `→ ${req.method} ${req.url} | IP: ${req.socket.remoteAddress} | Content-Length: ${req.headers['content-length'] || '?'} bytes`)
 
+  const requestController = new AbortController()
+  const timeoutId = setTimeout(() => requestController.abort(aiRequestTimeoutError()), AI_REQUEST_TIMEOUT_MS)
+  res.once('close', () => {
+    if (!res.writableEnded) requestController.abort(new Error('The client disconnected.'))
+  })
+
   try {
     const isMultipart = (req.headers['content-type'] || '').startsWith('multipart/form-data')
     const body = isMultipart ? await readMultipart(req) : await readJson(req)
+    if (requestController.signal.aborted) throw requestController.signal.reason || aiRequestTimeoutError()
     let result
-    if (req.url === '/api/plant/identify') result = await handleIdentify(body)
-    else if (req.url === '/api/plant/ask') result = await handleQuestion(body)
-    else result = await handleSearch(body)
+    if (req.url === '/api/plant/identify') result = await handleIdentify(body, requestController.signal)
+    else if (req.url === '/api/plant/ask') result = await handleQuestion(body, requestController.signal)
+    else result = await handleSearch(body, requestController.signal)
     log('info', `← 200 OK ${req.url}`)
-    send(res, 200, result)
+    if (!res.destroyed) send(res, 200, result)
   } catch (error) {
-    log('error', `← ${error.status || 500} ${req.url} — ${error.message}`)
-    send(res, error.status || 500, {
-      error: error.status ? error.message : 'Серверде ката кетти. Кийин кайра аракет кылыңыз.',
-      ...(error.code ? { code: error.code } : {}),
-    })
+    const requestError = requestController.signal.aborted && requestController.signal.reason?.status
+      ? requestController.signal.reason
+      : error
+    log('error', `← ${requestError.status || 500} ${req.url} — ${requestError.message}`)
+    if (!res.destroyed) {
+      send(res, requestError.status || 500, {
+        error: requestError.status ? requestError.message : 'Серверде ката кетти. Кийин кайра аракет кылыңыз.',
+        ...(requestError.code ? { code: requestError.code } : {}),
+      })
+    }
+  } finally {
+    clearTimeout(timeoutId)
   }
 })
 
